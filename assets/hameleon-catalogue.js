@@ -271,7 +271,8 @@ if (!customElements.get('hameleon-catalogue')) {
           const pattern = svg.querySelector('[data-room-pattern]');
           const id = pattern.closest('pattern').id;
           if (color.image) {
-            pattern.setAttribute('href', color.image);
+            /* The wall uses the seamless room-scale tile (hm-mzw-…), not the close-up swatch photo. */
+            pattern.setAttribute('href', color.image.replace('/hm-mz-', '/hm-mzw-'));
             wall.style.fill = `url(#${id})`;
           } else {
             wall.style.fill = 'var(--wall)';

@@ -1,7 +1,7 @@
 {%- comment -%}
   Хамелеон: a living room drawn in SVG whose back wall takes the chosen colour.
-  The wall colour is the CSS variable --wall on any parent. For a plaster photo, JS sets
-  [data-room-pattern] (an <image>) and switches [data-room-wall] to fill="url(#…-tex)".
+  The wall colour is the CSS variable --wall on any parent. For a plaster, JS sets
+  [data-room-pattern] (an <image>) to the colour's wall tile and switches [data-room-wall] to fill="url(#…-tex)".
   Accepts:
   - id: {String} unique id for the SVG gradients (required when there are two rooms on a page)
   - scene: {String} living (default) or bedroom
@@ -28,8 +28,14 @@
       <stop offset="1" stop-color="#ddd6cb"/>
     </linearGradient>
     <filter id="{{ rid }}-blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
-    <pattern id="{{ rid }}-tex" patternUnits="userSpaceOnUse" width="400" height="400">
-      <image data-room-pattern width="400" height="400" preserveAspectRatio="xMidYMid slice" href=""/>
+    {%- comment -%}
+      Plaster wall: a seamless 256px tile (assets/hm-mzw-<code>.jpg, lighting removed from the
+      sample photo) repeated every 120 of 800 units, so the grain reads at room scale.
+      The flat colour under it shows until the tile loads.
+    {%- endcomment -%}
+    <pattern id="{{ rid }}-tex" patternUnits="userSpaceOnUse" width="120" height="120">
+      <rect width="120" height="120" style="fill: var(--wall, #e8e2d6);"/>
+      <image data-room-pattern width="120" height="120" preserveAspectRatio="none" href=""/>
     </pattern>
   </defs>
 
