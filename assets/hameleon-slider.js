@@ -31,6 +31,12 @@ if (!customElements.get('hameleon-slider')) {
           { passive: true }
         );
 
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver((entries) => {
+            this.onScreen = entries[entries.length - 1].isIntersecting;
+          }).observe(this);
+        }
+
         this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         this.delay = Math.max(3, Number(this.dataset.interval) || 6) * 1000;
         ['mouseenter', 'focusin', 'touchstart'].forEach((e) => this.addEventListener(e, () => this.stop(), { passive: true }));
@@ -46,7 +52,10 @@ if (!customElements.get('hameleon-slider')) {
       start() {
         if (this.reduced || this.slides.length < 2) return;
         this.stop();
-        this.timer = setInterval(() => this.go(this.index + 1), this.delay);
+        /* Skip a turn while the slider is off screen, so it doesn't scroll (and lay out) unseen. */
+        this.timer = setInterval(() => {
+          if (this.onScreen !== false) this.go(this.index + 1);
+        }, this.delay);
       }
 
       stop() {

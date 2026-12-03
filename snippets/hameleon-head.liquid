@@ -1,11 +1,56 @@
 {%- comment -%}
   Хамелеон: self-hosted brand fonts and design tokens.
   Rendered in layout/theme.liquid right after base.css.
+  The @font-face rules sit here, not in hameleon-tokens.css, so their URLs carry the same ?v= as the
+  preloads; otherwise every font was downloaded twice. All four files are needed on every page:
+  the Latin files hold spaces, digits and punctuation.
 {%- endcomment -%}
+{%- liquid
+  assign f_mont_cyr = 'hameleon-montserrat-cyrillic.woff2' | asset_url
+  assign f_mont_lat = 'hameleon-montserrat-latin.woff2' | asset_url
+  assign f_man_cyr = 'hameleon-manrope-cyrillic.woff2' | asset_url
+  assign f_man_lat = 'hameleon-manrope-latin.woff2' | asset_url
+-%}
 {% comment %}theme-check-disable AssetPreload{% endcomment %}
-<link rel="preload" as="font" href="{{ 'hameleon-manrope-cyrillic.woff2' | asset_url }}" type="font/woff2" crossorigin>
-<link rel="preload" as="font" href="{{ 'hameleon-montserrat-cyrillic.woff2' | asset_url }}" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="{{ f_mont_cyr }}" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="{{ f_mont_lat }}" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="{{ f_man_cyr }}" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="{{ f_man_lat }}" type="font/woff2" crossorigin>
 {% comment %}theme-check-enable AssetPreload{% endcomment %}
+<style>
+  @font-face {
+    font-family: 'Montserrat';
+    font-style: normal;
+    font-weight: 500 800;
+    font-display: swap;
+    src: url('{{ f_mont_cyr }}') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  }
+  @font-face {
+    font-family: 'Montserrat';
+    font-style: normal;
+    font-weight: 500 800;
+    font-display: swap;
+    src: url('{{ f_mont_lat }}') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: 'Manrope';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('{{ f_man_cyr }}') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  }
+  @font-face {
+    font-family: 'Manrope';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('{{ f_man_lat }}') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+</style>
 {{ 'hameleon-tokens.css' | asset_url | stylesheet_tag }}
 <script>document.documentElement.classList.add('hm-motion');</script>
 <script src="{{ 'hameleon-motion.js' | asset_url }}" defer="defer"></script>

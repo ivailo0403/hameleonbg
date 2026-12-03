@@ -26,7 +26,19 @@ if (!customElements.get('hameleon-hero')) {
           i++;
         };
         show();
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.timer = setInterval(show, 2800);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        /* Skip the colour change while the hero is scrolled away or the tab is hidden: nobody sees it,
+           and each change repaints the room. It carries on from the same colour when it is back. */
+        this.onScreen = true;
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver((entries) => {
+            this.onScreen = entries[entries.length - 1].isIntersecting;
+          }).observe(this);
+        }
+        this.timer = setInterval(() => {
+          if (this.onScreen && !document.hidden) show();
+        }, 2800);
       }
 
       findByHex(hex) {

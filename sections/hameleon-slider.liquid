@@ -465,8 +465,17 @@
                     {%- assign img_style = 'object-position: ' | append: pos | append: ' center' -%}
                     {{ block.settings.image | image_url: width: 2400 | image_tag: class: 'hm-slide__img', widths: '600, 900, 1200, 1800, 2400', sizes: '(min-width: 1200px) 1200px, 100vw', alt: block.settings.alt, style: img_style, loading: 'eager' }}
                   {%- elsif block.settings.asset != blank -%}
-                    <span class="hm-slide__blur" style="background-image: url('{{ block.settings.asset | asset_url }}');" aria-hidden="true"></span>
-                    <img class="hm-slide__img" src="{{ block.settings.asset | asset_url }}" alt="{{ block.settings.alt | escape }}" width="1600" height="800" style="object-position: {{ pos }} center;"{% unless forloop.first %} loading="lazy"{% endunless %}>
+                    {%- comment -%} Resized copies so a phone gets ~600–900 px, not the 1600 px original. The blur only needs 400 px. {%- endcomment -%}
+                    {%- liquid
+                      assign a = block.settings.asset
+                      assign a_600 = a | asset_img_url: '600x'
+                      assign a_900 = a | asset_img_url: '900x'
+                      assign a_1200 = a | asset_img_url: '1200x'
+                      assign a_full = a | asset_url
+                      assign a_srcset = a_600 | append: ' 600w, ' | append: a_900 | append: ' 900w, ' | append: a_1200 | append: ' 1200w, ' | append: a_full | append: ' 1600w'
+                    -%}
+                    <span class="hm-slide__blur" style="background-image: url('{{ a | asset_img_url: '400x' }}');" aria-hidden="true"></span>
+                    <img class="hm-slide__img" src="{{ a | asset_url }}" srcset="{{ a_srcset }}" sizes="(min-width: 1200px) 1200px, 100vw" alt="{{ block.settings.alt | escape }}" width="1600" height="800" style="object-position: {{ pos }} center;"{% unless forloop.first %} loading="lazy"{% endunless %} decoding="async">
                   {%- endif -%}
                 </a>
               {%- when 'offer' -%}
