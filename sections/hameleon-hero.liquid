@@ -266,70 +266,152 @@
   }
 
 
-  /* The store is more than paint: a floating "tools" card on the room. */
-  .hm-toolcard {
+  /* The store is more than paint: a light glass "tools" card on the room, three shortcuts in it. */
+  .hm-tools {
     position: absolute;
-    right: 0.8rem;
-    bottom: 0;
+    left: -4.8rem;
+    bottom: -2.4rem;
+    z-index: 3;
+    width: 31rem;
+    padding: 1.2rem;
+    border: 1px solid rgba(25, 165, 74, 0.18);
+    border-radius: 2rem;
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 18px 40px -12px rgba(15, 110, 51, 0.35), 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+
+  .hm-tools__head {
     display: flex;
     align-items: center;
-    gap: 1.2rem;
-    max-width: 30rem;
-    padding: 1rem 1.6rem 1rem 1rem;
-    border-radius: 1.6rem;
-    background: #141618;
-    color: #ffffff;
-    text-decoration: none;
-    box-shadow: var(--hm-shadow-lg);
-    animation: hm-float 6s ease-in-out 1.2s infinite;
-    transition: transform 0.25s var(--hm-ease);
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0.2rem 1rem;
   }
 
-  .hm-toolcard__icons {
-    display: flex;
-    flex: none;
-  }
-
-  .hm-toolcard__icons span {
-    display: grid;
-    place-items: center;
-    width: 4rem;
-    height: 4rem;
-    border: 2px solid #141618;
-    border-radius: 50%;
-    background: var(--hm-gradient, linear-gradient(135deg, #19a54a, #00aac1));
-    color: #ffffff;
-  }
-
-  .hm-toolcard__icons span + span {
-    margin-left: -1.2rem;
-    background: #2a2f33;
-  }
-
-  .hm-toolcard__icons svg {
-    width: 2rem;
-    height: 2rem;
-  }
-
-  .hm-toolcard strong {
+  .hm-tools__eyebrow {
     display: block;
     font-family: var(--hm-font-display);
-    font-size: 1.4rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--hm-primary);
   }
 
-  .hm-toolcard small {
+  .hm-tools__title {
     display: block;
-    font-size: 1.25rem;
-    color: #b9c0bd;
+    margin: 0.3rem 0 0;
+    font-family: var(--hm-font-display);
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--hm-text-strong);
   }
 
-  .hm-toolcard__go {
-    margin-left: 0.4rem;
+  .hm-tools__all {
+    flex: none;
+    font-family: var(--hm-font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--hm-link);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .hm-tools__all span {
+    display: inline-block;
     transition: transform 0.25s var(--hm-ease);
   }
 
-  .hm-toolcard:hover .hm-toolcard__go {
-    transform: translateX(4px);
+  .hm-tools__all:hover span {
+    transform: translateX(3px);
+  }
+
+  .hm-tools__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hm-tools__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    height: 100%;
+    padding: 1rem 0.4rem 0.8rem;
+    box-sizing: border-box;
+    border-radius: 1.4rem;
+    background: var(--hm-surface-sunken);
+    color: var(--hm-text-strong);
+    font-family: var(--hm-font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+    transition: transform 0.25s var(--hm-ease), background 0.25s, box-shadow 0.25s;
+  }
+
+  @media (hover: hover) {
+    .hm-tools__item:hover {
+      transform: translateY(-3px);
+      background: #ffffff;
+      box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  .hm-tools__icon {
+    display: grid;
+    place-items: center;
+    width: 3.8rem;
+    height: 3.8rem;
+    border-radius: 1.2rem;
+    background: var(--hm-gradient);
+    color: #ffffff;
+    box-shadow: 0 6px 14px -6px rgba(0, 170, 193, 0.7);
+  }
+
+  .hm-tools__list li:nth-child(2) .hm-tools__icon {
+    background: linear-gradient(225deg, #ffb547, #e0700f);
+    box-shadow: 0 6px 14px -6px rgba(240, 124, 27, 0.7);
+  }
+
+  .hm-tools__list li:nth-child(3) .hm-tools__icon {
+    background: linear-gradient(225deg, #96bc5e, #217553);
+    box-shadow: 0 6px 14px -6px rgba(33, 117, 83, 0.7);
+  }
+
+  .hm-tools__icon svg {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .hm-tools__stock {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1rem 0.2rem 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--hm-text-muted);
+  }
+
+  .hm-tools__stock::before {
+    content: '';
+    flex: none;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--hm-brand-green);
+    box-shadow: 0 0 0 4px rgba(25, 165, 74, 0.18);
   }
 
   @media screen and (max-width: 749px) {
@@ -391,22 +473,26 @@
       bottom: auto;
     }
 
-    .hm-toolcard {
+    .hm-tools {
       position: relative;
-      right: auto;
+      left: auto;
       bottom: auto;
-      max-width: none;
+      width: auto;
       margin-top: 28.2rem;
-      padding: 0.8rem 1.2rem 0.8rem 0.8rem;
+      background: #ffffff;
     }
 
-    .hm-toolcard__icons span {
-      width: 3.4rem;
-      height: 3.4rem;
+    .hm-tools__title {
+      font-size: 1.6rem;
     }
 
-    .hm-toolcard__go {
-      margin-left: auto;
+    .hm-tools__icon {
+      width: 4.4rem;
+      height: 4.4rem;
+    }
+
+    .hm-tools__item {
+      padding: 1.2rem 0.4rem 1rem;
     }
 
     .hm-wall__label .hm-wall__code {
@@ -499,15 +585,6 @@
       white-space: nowrap;
     }
 
-    .hm-toolcard {
-      right: 8.8rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hm-toolcard {
-      animation: none;
-    }
   }
 {%- endstyle -%}
 
@@ -589,17 +666,49 @@
           </div>
         {%- endif -%}
         {%- if section.settings.tools_title != blank -%}
-          <a class="hm-toolcard" href="{{ section.settings.tools_link | default: '/collections/elektroinstrumenti' }}">
-            <span class="hm-toolcard__icons" aria-hidden="true">
-              <span>{%- render 'hameleon-icon', icon: 'power' -%}</span>
-              <span>{%- render 'hameleon-icon', icon: 'hand' -%}</span>
-            </span>
-            <span>
-              <strong>{{ section.settings.tools_title | escape }}</strong>
-              {%- if section.settings.tools_text != blank -%}<small>{{ section.settings.tools_text | escape }}</small>{%- endif -%}
-            </span>
-            <span class="hm-toolcard__go" aria-hidden="true">→</span>
-          </a>
+          <div class="hm-tools">
+            <div class="hm-tools__head">
+              <div>
+                {%- if section.settings.tools_eyebrow != blank -%}
+                  <span class="hm-tools__eyebrow">{{ section.settings.tools_eyebrow | escape }}</span>
+                {%- endif -%}
+                <p class="hm-tools__title">{{ section.settings.tools_title | escape }}</p>
+              </div>
+              {%- if section.settings.tools_all_label != blank -%}
+                <a class="hm-tools__all" href="{{ section.settings.tools_link | default: '/#kategorii' }}">{{ section.settings.tools_all_label | escape }} <span aria-hidden="true">→</span></a>
+              {%- endif -%}
+            </div>
+            <ul class="hm-tools__list" role="list">
+              {%- for i in (1..3) -%}
+                {%- liquid
+                  assign t_label = section.settings['tool_label_' | append: i]
+                  assign t_link = section.settings['tool_link_' | append: i]
+                  case i
+                    when 1
+                      assign t_icon = 'power'
+                      assign t_default = '/collections/elektroinstrumenti'
+                    when 2
+                      assign t_icon = 'hand'
+                      assign t_default = '/collections/ruchni-instrumenti'
+                    else
+                      assign t_icon = 'garden'
+                      assign t_default = '/collections/gradina'
+                  endcase
+                -%}
+                {%- if t_label != blank -%}
+                  <li>
+                    <a class="hm-tools__item" href="{{ t_link | default: t_default }}">
+                      <span class="hm-tools__icon" aria-hidden="true">{%- render 'hameleon-icon', icon: t_icon -%}</span>
+                      {{ t_label | escape }}
+                    </a>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+            {%- if section.settings.tools_text != blank -%}
+              <p class="hm-tools__stock">{{ section.settings.tools_text | escape }}</p>
+            {%- endif -%}
+          </div>
         {%- endif -%}
       </div>
     </div>
@@ -708,9 +817,17 @@
       "label": "\"All colours\" button link (defaults to the paint catalogue)"
     },
     { "type": "header", "content": "Tools card on the room" },
+    { "type": "text", "id": "tools_eyebrow", "label": "Small label", "default": "Не само бои" },
     { "type": "text", "id": "tools_title", "label": "Tools card title", "default": "Инструменти за ремонта" },
-    { "type": "text", "id": "tools_text", "label": "Tools card text", "default": "Електро и ръчни, на склад" },
-    { "type": "url", "id": "tools_link", "label": "Tools card link" }
+    { "type": "text", "id": "tools_all_label", "label": "\"All\" link text", "default": "Всички" },
+    { "type": "url", "id": "tools_link", "label": "\"All\" link", "info": "Empty = the categories on the home page." },
+    { "type": "text", "id": "tool_label_1", "label": "Tile 1 (power tools icon)", "default": "Електро" },
+    { "type": "url", "id": "tool_link_1", "label": "Tile 1 link", "info": "Empty = Електроинструменти." },
+    { "type": "text", "id": "tool_label_2", "label": "Tile 2 (hand tools icon)", "default": "Ръчни" },
+    { "type": "url", "id": "tool_link_2", "label": "Tile 2 link", "info": "Empty = Ръчни инструменти." },
+    { "type": "text", "id": "tool_label_3", "label": "Tile 3 (garden icon)", "default": "Градина" },
+    { "type": "url", "id": "tool_link_3", "label": "Tile 3 link", "info": "Empty = Градина." },
+    { "type": "text", "id": "tools_text", "label": "Stock line", "default": "На склад във Велико Търново" }
   ],
   "presets": [
     {

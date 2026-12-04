@@ -18,8 +18,13 @@
         "card_link_label": "Всички 2016 цвята",
         "button_link_1": "/#kategorii",
         "button_link_2": "/pages/katalog-tsvetove",
+        "tools_eyebrow": "Не само бои",
         "tools_title": "Инструменти за ремонта",
-        "tools_text": "Електро и ръчни, на склад във В. Търново"
+        "tools_all_label": "Всички",
+        "tool_label_1": "Електро",
+        "tool_label_2": "Ръчни",
+        "tool_label_3": "Градина",
+        "tools_text": "На склад във Велико Търново"
       }
     },
     "how_it_works": {
