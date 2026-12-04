@@ -1587,6 +1587,29 @@
         "id": "cart_color_scheme",
         "label": "t:sections.all.colors.label",
         "default": "scheme-1"
+      },
+      {
+        "type": "header",
+        "content": "Безплатна доставка"
+      },
+      {
+        "type": "checkbox",
+        "id": "hm_free_ship_enabled",
+        "label": "Show the free shipping bar",
+        "default": true,
+        "info": "Match the free-shipping discount and courier rates in Shopify admin."
+      },
+      {
+        "type": "number",
+        "id": "hm_free_ship_min",
+        "label": "Free shipping from (€)",
+        "default": 100
+      },
+      {
+        "type": "number",
+        "id": "hm_free_ship_max_kg",
+        "label": "Only up to (kg)",
+        "default": 15
       }
     ]
   },

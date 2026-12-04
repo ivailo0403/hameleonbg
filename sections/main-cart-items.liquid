@@ -24,6 +24,8 @@
 {%- endunless -%}
 
 <script src="{{ 'quantity-popover.js' | asset_url }}" defer="defer"></script>
+{{ 'hameleon-ship-bar.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'hameleon-ship-bar.js' | asset_url }}" defer="defer"></script>
 
 <cart-items
   class="gradient color-{{ section.settings.color_scheme }} isolate{% if cart == empty %} is-empty{% else %} section-{{ section.id }}-padding{% endif %}"
@@ -54,6 +56,7 @@
     <form action="{{ routes.cart_url }}" class="cart__contents critical-hidden" method="post" id="cart">
       <div class="cart__items" id="main-cart-items" data-id="{{ section.id }}">
         <div class="js-contents">
+          {%- render 'hameleon-ship-bar', context: 'page' -%}
           {%- if cart != empty -%}
             <table class="cart-items">
               <caption class="visually-hidden">
