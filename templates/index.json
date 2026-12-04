@@ -19,7 +19,10 @@
         "button_link_1": "/#kategorii",
         "button_link_2": "/pages/katalog-tsvetove",
         "tools_title": "Инструменти за ремонта",
-        "tools_text": "Електро и ръчни, на склад във В. Търново"
+        "tools_text": "На склад във Велико Търново",
+        "tool_label_1": "Инструменти",
+        "tool_label_2": "Бои",
+        "tool_label_3": "Материали"
       }
     },
     "how_it_works": {
