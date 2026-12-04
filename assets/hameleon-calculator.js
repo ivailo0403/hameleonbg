@@ -2,7 +2,7 @@
   Хамелеон: paint calculator (snippets/hameleon-paint-calc.liquid).
   litres = area × coats ÷ (m² per litre), then the mix of the product's pack sizes
   (plaster: always 1 coat, plus 1 coat of primer tinted to the plaster's formula, from Theme settings)
-  with the least paint left over (fewest packs on a tie).
+  that costs the least when the sizes have prices (least left over, then fewest packs, without prices).
   The colour comes from a "hameleon:color" event on document ({ code, name, hex, catalogue, image })
   or from ?color= in the address. "Add to cart" posts one line per pack size, each carrying the colour.
 */
@@ -42,6 +42,7 @@ if (!customElements.get('hameleon-paint-calc')) {
     class HameleonPaintCalc extends HTMLElement {
       connectedCallback() {
         this.areaInput = this.querySelector('[data-area]');
+        this.bar = this.bar || this.querySelector('[data-r-bar]');
         this.color = null;
         this.combo = [];
 
@@ -61,7 +62,8 @@ if (!customElements.get('hameleon-paint-calc')) {
               .filter((n) => n > 0);
             input.dataset.sizes = [...new Set(sizes)].join(',');
           }
-          /* Sizes sold only in white (e.g. Vito 15 л) are never tinted, so a tintable paint leaves them out. */
+          input.dataset.sizesAll = input.dataset.sizes;
+          /* Sizes sold only in white (e.g. Vito 15 л) are never tinted, so a tinted paint leaves them out (white mode keeps them). */
           const white = String(input.dataset.whiteSizes || '')
             .split(',')
             .map((s) => this.num(s))
@@ -133,6 +135,26 @@ if (!customElements.get('hameleon-paint-calc')) {
         const fromPage = window.Hameleon.currentColor || window.Hameleon.findColor(params.get('color'), params.get('tab'));
         if (fromPage) this.color = fromPage;
         this.update();
+        this.watchBar();
+      }
+
+      /* The phone bar shows while the form is on screen and the result is not. */
+      watchBar() {
+        const bar = this.bar;
+        if (!bar || !('IntersectionObserver' in window)) return;
+        /* Moved to <body> so no animated (transformed) parent can pin it inside the section. */
+        document.body.appendChild(bar);
+        const result = this.querySelector('.hm-pc__result');
+        bar.querySelector('[data-bar-go]').addEventListener('click', () => result.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.target === result) this.resultInView = entry.isIntersecting;
+            else this.formInView = entry.isIntersecting;
+          });
+          this.toggleBar();
+        });
+        observer.observe(this.querySelector('.hm-pc__form'));
+        observer.observe(result);
       }
 
       num(value) {
@@ -184,6 +206,16 @@ if (!customElements.get('hameleon-paint-calc')) {
               this.showCategory('plaster');
               this.querySelectorAll('[data-product]').forEach((p) => (p.checked = p === match));
             }
+          }
+        }
+        /* A Vitex colour while a plaster is chosen: back to paint for walls (the list page only; a product page has one product). */
+        if (color && !color.base && !color.white && !color.custom && color.catalogue === 'Vitex') {
+          const current = this.querySelector('[data-product]:checked');
+          const interior = this.querySelector('[data-cat][value="interior"]');
+          if (current && current.dataset.catValue === 'plaster' && interior) {
+            interior.checked = true;
+            this.querySelectorAll('[data-product]').forEach((p) => (p.checked = false));
+            this.showCategory('interior');
           }
         }
         this.update();
@@ -275,13 +307,7 @@ if (!customElements.get('hameleon-paint-calc')) {
         );
         this.style.setProperty('--pc-glow', color && color.hex ? `${color.hex}88` : '');
 
-        const sizes = product
-          ? String(product.dataset.sizes || '')
-              .split(',')
-              .map((s) => this.num(s))
-              .filter((n) => n > 0)
-              .sort((a, b) => b - a)
-          : [];
+        const sizes = product ? this.sizesFor(product, !tintable || Boolean(color && color.white)) : [];
         const packL = product ? this.num(product.dataset.packL) : 0;
         const packSqm = product ? this.num(product.dataset.packSqm) : 0;
 
@@ -295,12 +321,14 @@ if (!customElements.get('hameleon-paint-calc')) {
           this.querySelector('[data-r-litres]').textContent = '0';
           detail.textContent = product ? 'Въведете площта в м².' : 'Изберете боя и площ.';
           this.renderActions(product, tintable, color);
+          this.barReady = false;
+          this.toggleBar();
           return;
         }
 
         const totalArea = area * coats;
         const litres = totalArea / (packSqm / packL);
-        const combo = this.packs(litres, sizes);
+        const combo = this.packs(litres, sizes, this.prices(product, sizes));
         const total = combo.reduce((sum, p) => sum + p.count * p.size, 0);
         this.combo = combo;
 
@@ -322,7 +350,7 @@ if (!customElements.get('hameleon-paint-calc')) {
 
         const ratio = Math.min(litres / total, 1);
         this.querySelector('[data-r-use-bar]').style.width = `${Math.round(ratio * 100)}%`;
-        this.querySelector('[data-r-use]').textContent = `Използвате ${Math.round(ratio * 100)}% от купената боя`;
+        this.querySelector('[data-r-use]').textContent = `Използвате ${Math.round(ratio * 100)}% от купената ${plaster ? 'мазилка' : product.hasAttribute('data-one-coat') ? 'опаковка' : 'боя'}`;
 
         const tinColor = tintable ? (color && color.hex ? color.hex : '#19A54A') : '#E4E8E6';
         this.querySelector('[data-r-packs]').innerHTML = combo
@@ -335,6 +363,52 @@ if (!customElements.get('hameleon-paint-calc')) {
 
         this.renderPrice(product, combo);
         this.renderActions(product, tintable, color);
+        this.renderBar(total, combo);
+      }
+
+      /* The product's pack sizes, largest first. white: sizes sold only untinted count too. Sold-out sizes are left out while another size is in stock. */
+      sizesFor(product, white) {
+        const list = String((white && product.dataset.sizesAll) || product.dataset.sizes || '')
+          .split(',')
+          .map((s) => this.num(s))
+          .filter((n) => n > 0)
+          .sort((a, b) => b - a);
+        const variants = this.variantsOf(product);
+        const inStock = list.filter((size) => {
+          const v = this.variantFor(variants, size);
+          return !v || v.available !== false;
+        });
+        return inStock.length ? inStock : list;
+      }
+
+      /* Price in cents for each size, or null when any size has no price yet (then the least-left-over rule decides). */
+      prices(product, sizes) {
+        const variants = this.variantsOf(product);
+        const out = sizes.map((size) => {
+          const v = this.variantFor(variants, size);
+          return v && v.price > 0 ? v.price : 0;
+        });
+        return out.every((c) => c > 0) ? out : null;
+      }
+
+      /* Phones: a bar at the bottom with the answer while the visitor is still filling in the form. */
+      renderBar(total, combo) {
+        const bar = this.bar;
+        if (!bar) return;
+        const packs = combo.reduce((sum, p) => sum + p.count, 0);
+        const price = this.querySelector('[data-r-price]');
+        const priceText = price && !price.hidden ? price.querySelector('strong').textContent : '';
+        bar.querySelector('[data-bar-text]').innerHTML =
+          `<strong>${this.format(total)} л</strong> · ${packs} ${packs === 1 ? 'опаковка' : 'опаковки'}${priceText ? ` · ${priceText}` : ''}`;
+        this.barReady = combo.length > 0;
+        this.toggleBar();
+      }
+
+      toggleBar() {
+        const bar = this.bar;
+        if (!bar) return;
+        const show = Boolean(this.barReady && this.formInView && !this.resultInView);
+        bar.hidden = !show;
       }
 
       /* Plaster goes on in one coat only: lock the coats to 1 and swap the hints; paint gets its last choice back. */
@@ -377,7 +451,7 @@ if (!customElements.get('hameleon-paint-calc')) {
           return 0;
         }
         const litres = area / (packSqm / packL);
-        const combo = this.packs(litres, sizes);
+        const combo = this.packs(litres, sizes, this.prices(primer, sizes));
         /* Unticked by default: the visitor ticks it to add the tinted primer with the plaster. */
         const toggle = this.querySelector('[data-r-primer-on]');
         const on = Boolean(toggle && toggle.checked);
@@ -413,7 +487,7 @@ if (!customElements.get('hameleon-paint-calc')) {
           : [];
         const variants = primer ? this.variantsOf(primer) : [];
         const litres = packL && packSqm ? area / (packSqm / packL) : 0;
-        const combo = litres ? this.packs(litres, sizes) : [];
+        const combo = litres ? this.packs(litres, sizes, this.prices(primer, sizes)) : [];
         /* Only offered when the primer can actually go in the cart. */
         if (!combo.length || !combo.every((p) => this.variantFor(variants, p.size))) {
           box.hidden = true;
@@ -450,20 +524,20 @@ if (!customElements.get('hameleon-paint-calc')) {
         link.hidden = false;
         if (color && color.custom) {
           chip.style.background = window.Hameleon.customSwatch || '#F4F4F0';
-          name.textContent = `Код ${color.code} · друг каталог`;
+          name.textContent = `„${color.code}“ · друг каталог`;
           link.textContent = 'Смени';
         } else if (color && color.white) {
           chip.style.background = '#FFFFFF';
           name.textContent = 'Бяла';
           link.textContent = 'Тонирай';
         } else if (color) {
-          chip.style.background = color.image ? `center / cover url("${color.image}")` : color.hex;
+          chip.style.background = color.image ? `center / cover url("${String(color.image).replace('/hm-mz-', '/hm-mzt-')}")` : color.hex;
           name.textContent = `${color.code} · ${color.name || `Vitex ${color.collection}`}`;
           link.textContent = 'Смени';
         } else {
           chip.style.background = '';
           const base = this.baseFor(product) && window.Hameleon.motivo.base(this.baseFor(product));
-          name.textContent = catalogue === 'Motivo' ? (base ? `Не е избран (кодове ${base.prefix}-…)` : 'Не е избран (Motivo)') : 'Не е избран';
+          name.textContent = catalogue === 'Motivo' && base ? `Не е избран (${base.prefix}-…)` : 'Не е избран';
           link.textContent = 'Изберете';
         }
       }
@@ -608,28 +682,32 @@ if (!customElements.get('hameleon-paint-calc')) {
         }
       }
 
-      /* Pack sizes (largest first) that cover the litres with the least left over, then the fewest packs. */
-      packs(litres, sizes) {
+      /* Pack sizes (largest first) that cover the litres: the cheapest mix when prices (cents per size) are given,
+         then the least left over, then the fewest packs. */
+      packs(litres, sizes, prices) {
         let best = null;
         const counts = sizes.map(() => 0);
-        const search = (i, total) => {
+        const better = (a, b) => {
+          if (prices && Math.abs(a.cost - b.cost) > 0.5) return a.cost < b.cost;
+          if (Math.abs(a.total - b.total) > 1e-9) return a.total < b.total;
+          return a.n < b.n;
+        };
+        const search = (i, total, cost) => {
           if (i === sizes.length) {
             if (total + 1e-9 < litres) return;
-            const n = counts.reduce((a, b) => a + b, 0);
-            if (!best || total < best.total - 1e-9 || (Math.abs(total - best.total) < 1e-9 && n < best.n)) {
-              best = { total, n, counts: counts.slice() };
-            }
+            const found = { total, cost, n: counts.reduce((a, b) => a + b, 0) };
+            if (!best || better(found, best)) best = { ...found, counts: counts.slice() };
             return;
           }
           const max = Math.ceil(litres / sizes[i]);
           for (let c = 0; c <= max; c++) {
             counts[i] = c;
-            search(i + 1, total + c * sizes[i]);
+            search(i + 1, total + c * sizes[i], cost + (prices ? c * prices[i] : 0));
             if (total + c * sizes[i] + 1e-9 >= litres) break;
           }
           counts[i] = 0;
         };
-        search(0, 0);
+        search(0, 0, 0);
         if (!best) return [{ size: sizes[0], count: 1 }];
         return sizes.map((size, i) => ({ size, count: best.counts[i] })).filter((p) => p.count > 0);
       }
@@ -639,26 +717,27 @@ if (!customElements.get('hameleon-paint-calc')) {
         const from = this.num(el.dataset.value);
         el.dataset.value = to;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || from === to) {
-          el.textContent = this.format(to);
+          el.textContent = this.format(to, 3);
           return;
         }
         const start = performance.now();
         const step = (now) => {
           const p = Math.min((now - start) / 600, 1);
           const v = from + (to - from) * (1 - Math.pow(1 - p, 3));
-          el.textContent = this.format(p < 1 && Number.isInteger(to) ? Math.round(v) : v);
+          el.textContent = this.format(p < 1 && Number.isInteger(to) ? Math.round(v) : v, 3);
           if (p < 1) requestAnimationFrame(step);
-          else el.textContent = this.format(to);
+          else el.textContent = this.format(to, 3);
         };
         requestAnimationFrame(step);
       }
 
       size(litres) {
-        return litres < 1 ? `${Math.round(litres * 1000)} мл` : `${this.format(litres)} л`;
+        return litres < 1 ? `${Math.round(litres * 1000)} мл` : `${this.format(litres, 3)} л`;
       }
 
-      format(n) {
-        return (Math.round(n * 100) / 100).toLocaleString('bg-BG', { maximumFractionDigits: 2 });
+      format(n, digits = 2) {
+        const f = Math.pow(10, digits);
+        return (Math.round(n * f) / f).toLocaleString('bg-BG', { maximumFractionDigits: digits });
       }
     }
   );

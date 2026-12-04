@@ -552,11 +552,10 @@
 }
 
 .hm-pc__color-text strong {
-  overflow: hidden;
   font-family: var(--hm-font-display);
   font-size: 1.5rem;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .hm-pc__color-link {
@@ -745,6 +744,146 @@
   from {
     opacity: 0;
     transform: translateY(6px) scale(0.96);
+  }
+}
+
+/* Phones: the paints are one swipeable row of small cards, so the answer is not three screens down. */
+@media screen and (max-width: 749px) {
+  .hm-pc__products {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 13.2rem;
+    gap: 0.8rem;
+    margin: 0 -1.6rem;
+    padding: 0.4rem 1.6rem 0.8rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 1.6rem;
+    scrollbar-width: none;
+  }
+
+  .hm-pc__products::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hm-pc__product {
+    scroll-snap-align: start;
+  }
+
+  .hm-pc__card {
+    border-radius: 1.4rem;
+  }
+
+  .hm-pc__media {
+    height: 8.6rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .hm-pc__media img {
+    max-height: 7.8rem;
+  }
+
+  .hm-pc__tin {
+    font-size: 0.7rem;
+  }
+
+  .hm-pc__check {
+    top: 0.6rem;
+    right: 0.6rem;
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .hm-pc__info {
+    padding: 0.8rem 1rem 1rem;
+  }
+
+  .hm-pc__p-name {
+    font-size: 1.35rem;
+  }
+
+  .hm-pc__p-class {
+    font-size: 1.2rem;
+  }
+
+  .hm-pc__p-tags {
+    padding-top: 0.6rem;
+  }
+
+  .hm-pc__p-cov,
+  .hm-pc__p-note {
+    font-size: 1.1rem;
+  }
+
+  .hm-pc__product:hover .hm-pc__card {
+    transform: none;
+  }
+}
+
+/* Phones: the answer at the bottom of the screen while the form is being filled in. */
+.hm-pc-bar {
+  position: fixed;
+  right: 1.2rem;
+  bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+  left: 1.2rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 0.8rem 0.8rem 1.6rem;
+  border-radius: var(--hm-radius-pill);
+  background: #1b1f21;
+  color: #ffffff;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.28);
+  font-size: 1.4rem;
+  animation: hm-pc-bar-in 0.3s var(--hm-ease);
+}
+
+.hm-pc-bar[hidden] {
+  display: none;
+}
+
+.hm-pc-bar__text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.hm-pc-bar__text strong {
+  font-family: var(--hm-font-display);
+  font-size: 1.7rem;
+}
+
+.hm-pc-bar__go {
+  flex: 0 0 auto;
+  min-height: 4.4rem;
+  padding: 0 1.6rem;
+  border: 0;
+  border-radius: var(--hm-radius-pill);
+  background: var(--hm-primary);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@keyframes hm-pc-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .hm-pc-bar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-pc-bar {
+    animation: none;
   }
 }
 

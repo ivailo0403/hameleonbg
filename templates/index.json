@@ -11,7 +11,7 @@
         "button_label_2": "Изберете цвят",
         "trust_1": "Поръчка онлайн 24/7",
         "trust_2": "Боя готова за 30 минути",
-        "trust_3": "Куриер до 3 работни дни",
+        "trust_3": "Куриер 1–3 работни дни",
         "wall_colors": "Blue Bliss|#0095AB\nAquadazzle|#217553\nZambia|#FE9A28\nPurple Hollyhock|#D771AF\nHappy Face|#FED426\nCherished One|#F89495\nJob's Tears|#00627E\nGlass Bottle|#96BC5E",
         "ready_title": "",
         "ready_text": "Тонирана и чака Ви на щанда",
@@ -32,7 +32,7 @@
         "step_2_title": "Изчислете количеството",
         "step_2_text": "Квадратура, ръце и разходна норма. Без излишни кофи.",
         "step_3_title": "Поръчайте онлайн",
-        "step_3_text": "Добавете боята в количката с кода на цвета. В магазина е готова до 30 минути в работно време, с куриер пристига до 3 работни дни."
+        "step_3_text": "Добавете боята в количката с кода на цвета. В магазина е готова до 30 минути в работно време, с куриер пристига за 1–3 работни дни."
       }
     },
     "calculator": {
@@ -157,7 +157,7 @@
             "name": "Vitex Motivo Silver",
             "class": "База",
             "pack_litres": "0.905",
-            "pack_sqm": "12",
+            "pack_sqm": "9.05",
             "sizes": "0.905, 2.715",
             "product": "vitex-motivo-silver-dekorativna-mazilka"
           }
@@ -169,7 +169,7 @@
             "name": "Vitex Motivo Gold",
             "class": "База",
             "pack_litres": "0.905",
-            "pack_sqm": "12",
+            "pack_sqm": "9.05",
             "sizes": "0.905, 2.715",
             "product": "vitex-motivo-gold-dekorativna-mazilka"
           }
@@ -181,7 +181,7 @@
             "name": "Vitex Motivo Titanium",
             "class": "База",
             "pack_litres": "0.905",
-            "pack_sqm": "12",
+            "pack_sqm": "9.05",
             "sizes": "0.905, 2.715",
             "product": "vitex-motivo-titanium-dekorativna-mazilka"
           }
@@ -311,7 +311,7 @@
       "type": "hameleon-cta",
       "settings": {
         "heading": "Поръчайте сега. Боята е готова след 30 минути.",
-        "text": "Боята, тонирана по Вашия код, е готова за взимане до 30 минути. Инструментите пристигат с куриер до 3 работни дни.",
+        "text": "Боята, тонирана по Вашия код, е готова за взимане до 30 минути. С куриер всичко пристига за 1–3 работни дни.",
         "button_label_1": "Изберете цвят",
         "button_label_2": "Обадете се: 089 500 10 44"
       }
