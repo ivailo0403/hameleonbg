@@ -23,6 +23,18 @@ window.Hameleon.tinHTML = (name, size, color) => {
   );
 };
 
+/* Analytics: sends a custom event to Shopify's customer events (Settings → Customer events), where a
+   custom pixel can pass it on to Meta and Google. Events: hameleon_calculation, hameleon_call, hameleon_directions… */
+window.Hameleon.track =
+  window.Hameleon.track ||
+  ((name, data) => {
+    try {
+      if (window.Shopify && window.Shopify.analytics && window.Shopify.analytics.publish) window.Shopify.analytics.publish(`hameleon_${name}`, data || {});
+    } catch (e) {
+      /* analytics must never break the page */
+    }
+  });
+
 /* Any paint can be bought white, without tinting. */
 window.Hameleon.whiteColor =
   window.Hameleon.whiteColor || { code: 'Бяла', name: 'без тониране', hex: '#FFFFFF', catalogue: 'Без тониране', white: true };
@@ -81,16 +93,19 @@ if (!customElements.get('hameleon-paint-calc')) {
           if (event.target.matches('[data-cat]')) this.showCategory(event.target.value);
           if (event.target.matches('[data-room]')) return this.roomArea();
           this.update();
+          this.trackOnce();
         });
         this.addEventListener('input', (event) => {
           if (event.target.matches('[data-room]')) this.roomArea();
           if (event.target === this.areaInput) this.update();
+          this.trackOnce();
         });
         this.querySelectorAll('[data-area-step]').forEach((button) =>
           button.addEventListener('click', () => {
             const next = Math.max(1, Math.round(this.num(this.areaInput.value)) + parseInt(button.dataset.areaStep, 10) * 5);
             this.areaInput.value = next;
             this.update();
+            this.trackOnce();
           })
         );
         this.querySelector('[data-r-add]').addEventListener('click', () => this.addToCart());
@@ -274,6 +289,23 @@ if (!customElements.get('hameleon-paint-calc')) {
         } catch (e) {
           return [];
         }
+      }
+
+      /* One "calculation" event per page view, after the visitor has changed something and paused. */
+      trackOnce() {
+        if (this.tracked) return;
+        clearTimeout(this.trackTimer);
+        this.trackTimer = setTimeout(() => {
+          if (this.tracked) return;
+          this.tracked = true;
+          const product = this.querySelector('[data-product]:checked');
+          window.Hameleon.track('calculation', {
+            paint: product ? product.dataset.name : '',
+            area: this.num(this.areaInput.value),
+            color: this.color ? this.color.code : '',
+            page: window.location.pathname,
+          });
+        }, 1500);
       }
 
       /* The pack size in litres written in a variant title, e.g. "9 л", "0,905 L", "905 мл". */
