@@ -209,7 +209,7 @@ if (!customElements.get('hameleon-paint-calc')) {
       setColor(color) {
         this.color = color || null;
         if (color && !color.white) this.lastTint = color;
-        /* A Motivo colour belongs to one base: switch the calculator to that plaster (SS → Silver, GG → Gold, TT → Titanium). */
+        /* A Motivo colour belongs to one base: switch the calculator to that plaster (S → Silver, G → Gold, T → Titanium). */
         if (color && color.base) {
           const current = this.querySelector('[data-product]:checked');
           if (!current || this.baseFor(current) !== color.base) {

@@ -164,7 +164,7 @@
           {%- comment -%} A real Google map of the store address (no API key needed), loaded when it scrolls into view. {%- endcomment -%}
           <iframe
             class="hm-map hm-map--real"
-            src="https://maps.google.com/maps?q={{ settings.hm_store_address | url_encode }}&z=16&hl=bg&output=embed"
+            src="https://maps.google.com/maps?q={{ settings.hm_store_map_point | default: settings.hm_store_address | url_encode }}&z=17&hl=bg&output=embed"
             title="Карта: {{ settings.hm_store_address | escape }}"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
@@ -195,7 +195,7 @@
         </div>
         {%- render 'hameleon-hours' -%}
         <div class="hm-store-card__buttons">
-          {%- assign destination = settings.hm_store_address | url_encode -%}
+          {%- assign destination = settings.hm_store_map_point | default: settings.hm_store_address | url_encode -%}
           {%- assign directions = 'https://www.google.com/maps/dir/?api=1&destination=' | append: destination -%}
           <a class="hm-btn hm-btn--primary" href="{{ settings.hm_store_maps_link | default: directions }}" target="_blank" rel="noopener">Упътване</a>
           <a class="hm-btn hm-btn--secondary" href="{{ section.settings.page_link | default: '#' }}">

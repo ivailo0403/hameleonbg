@@ -1,8 +1,10 @@
 /* Хамелеон: category bar + mega panel (sections/hameleon-category-bar.liquid) */
 
+/* z-index 2: under the header (Dawn gives it 3) so the search overlay, the mobile drawer and the
+   sticky header on scroll-up all cover this bar; it still sits above the page sections. */
 .hm-catbar {
   position: relative;
-  z-index: 4;
+  z-index: 2;
   background: var(--hm-gradient-deep, linear-gradient(225deg, #007a8a, #0f6e33));
   color: #fff;
   font-family: var(--hm-font-body);

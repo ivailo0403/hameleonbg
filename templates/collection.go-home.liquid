@@ -1,0 +1,19 @@
+{%- layout none -%}
+{%- comment -%}
+  Хамелеон: the "Home page" (frontpage) collection uses this template.
+  Shopify's customer account sends "Пазарувайте сега" to /collections/frontpage; this sends the visitor to the home page.
+{%- endcomment -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex">
+    <meta http-equiv="refresh" content="0; url={{ routes.root_url }}">
+    <link rel="canonical" href="{{ shop.url }}{{ routes.root_url }}">
+    <title>{{ shop.name | escape }}</title>
+    <script>location.replace({{ routes.root_url | json }});</script>
+  </head>
+  <body>
+    <a href="{{ routes.root_url }}">Към началната страница</a>
+  </body>
+</html>

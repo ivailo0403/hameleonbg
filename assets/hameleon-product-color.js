@@ -157,7 +157,7 @@ if (!customElements.get('hameleon-product-color')) {
       find(code) {
         const value = String(code || '').trim().replace(/^№\s*/, '');
         if (!value) return null;
-        /* Motivo: "12" means 12 in this product's base; "SS-012" or "S12" must be this base too. */
+        /* Motivo: "12" means 12 in this product's base; "S-012" or "S12" must be this base too. */
         if (this.catalogue === 'Motivo' && window.Hameleon.motivo) {
           const color = window.Hameleon.motivo.find(value, this.dataset.base, this.dataset.motivoBase);
           return color && (!this.dataset.base || color.base === this.dataset.base) ? color : null;
@@ -174,7 +174,7 @@ if (!customElements.get('hameleon-product-color')) {
         /* Any text up to 20 characters: a code from any fan deck or a short description of the colour. */
         const value = String(code || '').replace(/[<>"]/g, '').trim().slice(0, 20);
         if (!value) return;
-        /* A Motivo code from another base (e.g. SS-012 on Motivo Gold) is a mistake, not a custom colour. */
+        /* A Motivo code from another base (e.g. S-012 on Motivo Gold) is a mistake, not a custom colour. */
         if (this.catalogue === 'Motivo' && this.dataset.base && window.Hameleon.motivo) {
           const other = window.Hameleon.motivo.find(value, '', '');
           if (other && other.base !== this.dataset.base) {
