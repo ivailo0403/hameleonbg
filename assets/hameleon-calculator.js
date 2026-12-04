@@ -135,7 +135,19 @@ if (!customElements.get('hameleon-paint-calc')) {
         const fromPage = window.Hameleon.currentColor || window.Hameleon.findColor(params.get('color'), params.get('tab'));
         if (fromPage) this.color = fromPage;
         this.update();
+        this.revealProduct();
         this.watchBar();
+      }
+
+      /* Phones: the paints are a swipe row; scroll it (not the page) so the chosen one is in view. */
+      revealProduct() {
+        const row = this.querySelector('.hm-pc__products');
+        const card = this.querySelector('[data-product]:checked')?.closest('.hm-pc__product');
+        if (!row || !card || row.scrollWidth <= row.clientWidth) return;
+        const left = card.offsetLeft - row.offsetLeft;
+        if (left < row.scrollLeft || left + card.offsetWidth > row.scrollLeft + row.clientWidth) {
+          row.scrollTo({ left: Math.max(0, left - 16), behavior: 'auto' });
+        }
       }
 
       /* The phone bar shows while the form is on screen and the result is not. */
@@ -162,6 +174,8 @@ if (!customElements.get('hameleon-paint-calc')) {
       }
 
       showCategory(cat) {
+        const row = this.querySelector('.hm-pc__products');
+        if (row) row.scrollLeft = 0;
         let firstShown = null;
         this.querySelectorAll('[data-product-cat]').forEach((label) => {
           const match = label.dataset.productCat === cat;
@@ -219,6 +233,7 @@ if (!customElements.get('hameleon-paint-calc')) {
           }
         }
         this.update();
+        this.revealProduct();
       }
 
       /* silver, gold or titanium for a Motivo plaster, from its name. */

@@ -103,7 +103,7 @@
         inputmode="text"
         autocomplete="off"
         maxlength="20"
-        placeholder="{% if catalogue == 'motivo' %}Код, напр. {{ base_prefix | default: 'SS' }}-012{% else %}Код от всеки каталог, напр. 0675, RAL 9010{% endif %}"
+        placeholder="{% if catalogue == 'motivo' %}Код, напр. {{ base_prefix | default: 'SS' }}-012{% else %}Код от всеки каталог{% endif %}"
         data-code-input
       >
       <button type="submit" class="hm-pcol__apply">Приложи</button>

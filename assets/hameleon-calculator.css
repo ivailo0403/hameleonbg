@@ -1,6 +1,7 @@
 /* Хамелеон: paint calculator (snippets/hameleon-paint-calc.liquid). */
 .hm-pc {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.6rem;
   align-items: start;
 }
@@ -745,6 +746,12 @@
     opacity: 0;
     transform: translateY(6px) scale(0.96);
   }
+}
+
+/* A fieldset is as wide as its content by default: the swipe row below would widen the page. */
+.hm-pc__form,
+.hm-pc__step {
+  min-width: 0;
 }
 
 /* Phones: the paints are one swipeable row of small cards, so the answer is not three screens down. */
