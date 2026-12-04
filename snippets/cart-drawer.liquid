@@ -10,10 +10,20 @@
 
 <script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'quantity-popover.js' | asset_url }}" defer="defer"></script>
+<link rel="stylesheet" href="{{ 'hameleon-ship-bar.css' | asset_url }}" media="print" onload="this.media='all'">
+<script src="{{ 'hameleon-ship-bar.js' | asset_url }}" defer="defer"></script>
 
 <style>
   .drawer {
     visibility: hidden;
+  }
+
+  .hm-ship-drawer {
+    padding: 0 1.5rem;
+  }
+
+  .hm-ship-drawer:empty {
+    display: none;
   }
 </style>
 
@@ -74,6 +84,7 @@
           </span>
         </button>
       </div>
+      <div class="hm-ship-drawer">{%- render 'hameleon-ship-bar', context: 'drawer' -%}</div>
       <cart-drawer-items
         view-event-payload="{{ cart | standard_event_data: 'view', context: 'dialog' | escape }}"
         view-event-trigger="manual"

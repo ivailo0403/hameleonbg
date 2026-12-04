@@ -1,0 +1,100 @@
+{%- comment -%}
+  Хамелеон: "X € до безплатна доставка" bar (cart page, cart drawer, "added to cart" pop-up).
+  The rule itself lives in Shopify admin: an automatic free-shipping discount (minimum 100 €) that
+  skips courier rates above a price cap, and the courier rate for parcels over 15 кг sits above that cap.
+  This bar only explains the rule; keep the numbers in Theme settings > Количка in step with admin.
+  Accepts:
+  - context: {String} 'page', 'drawer' or 'popup' (only changes spacing)
+  Needs assets hameleon-ship-bar.css and hameleon-ship-bar.js (loaded by the caller).
+{%- endcomment -%}
+{%- if settings.hm_free_ship_enabled and cart != empty -%}
+  {%- liquid
+    assign hm_min = settings.hm_free_ship_min | default: 100 | times: 100
+    assign hm_max_g = settings.hm_free_ship_max_kg | default: 15 | times: 1000
+    assign hm_total = cart.total_price
+    assign hm_weight = cart.total_weight
+    assign hm_left = hm_min | minus: hm_total
+    assign hm_pct = hm_total | times: 100 | divided_by: hm_min
+    if hm_pct > 100
+      assign hm_pct = 100
+    endif
+
+    if hm_weight > hm_max_g
+      assign hm_state = 'heavy'
+      assign hm_pct = 100
+    elsif hm_left <= 0
+      assign hm_state = 'free'
+    elsif hm_pct >= 75
+      assign hm_state = 'close'
+    else
+      assign hm_state = 'progress'
+    endif
+
+    assign hm_kg = hm_weight | divided_by: 100.0 | round | divided_by: 10.0 | append: '' | replace: '.', ','
+    assign hm_kg = hm_kg | remove: ',0'
+    assign hm_max_kg = settings.hm_free_ship_max_kg | default: 15
+    assign hm_min_money = hm_min | money_without_trailing_zeros
+  -%}
+  <hm-ship-bar
+    class="hm-ship hm-ship--{{ context | default: 'page' }}"
+    data-state="{{ hm_state }}"
+    data-pct="{{ hm_pct }}"
+    data-left="{{ hm_left }}"
+    style="--p: {{ hm_pct }};"
+  >
+    <div class="hm-ship__head">
+      <span class="hm-ship__icon" aria-hidden="true">
+        {%- if hm_state == 'heavy' -%}
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11l2.5 12H4z"/><circle cx="12" cy="5" r="2.5"/></svg>
+        {%- elsif hm_state == 'free' -%}
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        {%- else -%}
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h4.5l3.5 3.5V16h-8z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>
+        {%- endif -%}
+      </span>
+      <p class="hm-ship__msg" role="status">
+        {%- case hm_state -%}
+          {%- when 'heavy' -%}
+            Пратката тежи <strong>{{ hm_kg }} кг</strong>. Безплатната доставка важи до {{ hm_max_kg }} кг.
+          {%- when 'free' -%}
+            Доставката с куриер е <strong class="hm-ship__grad">безплатна!</strong>
+          {%- when 'close' -%}
+            Почти! Още <strong class="hm-ship__left">{{ hm_left | money }}</strong> до <span class="hm-ship__grad">безплатна доставка</span>
+          {%- else -%}
+            Още <strong class="hm-ship__left">{{ hm_left | money }}</strong> до <span class="hm-ship__grad">безплатна доставка</span>
+        {%- endcase -%}
+      </p>
+    </div>
+
+    <div class="hm-ship__track" aria-hidden="true">
+      <span class="hm-ship__rail">
+        <span class="hm-ship__fill"><span class="hm-ship__sheen"></span></span>
+      </span>
+      <span class="hm-ship__lane">
+        {%- comment -%} A paint roller rides the end of the stripe it paints. {%- endcomment -%}
+        <span class="hm-ship__knob">
+          <svg class="hm-ship__roller" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="15" height="6" rx="2"/><path d="M18 6h2.5v5.5H12V15"/><rect x="10.5" y="15" width="3" height="6" rx="1"/></svg>
+          <svg class="hm-ship__check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+          <span class="hm-ship__burst">
+            {%- for i in (1..12) -%}<i style="--i: {{ i }};"></i>{%- endfor -%}
+          </span>
+        </span>
+      </span>
+    </div>
+    <div class="hm-ship__scale" aria-hidden="true">
+      <span>0 €</span>
+      <span class="hm-ship__goal">{{ hm_min_money }}</span>
+    </div>
+
+    <p class="hm-ship__note">
+      {%- case hm_state -%}
+        {%- when 'heavy' -%}
+          Вземете поръчката от магазина безплатно или я разделете на пратки до {{ hm_max_kg }} кг.
+        {%- when 'free' -%}
+          Пратка до {{ hm_max_kg }} кг · Доставка за 1–3 работни дни
+        {%- else -%}
+          Над {{ hm_min_money }} и до {{ hm_max_kg }} кг · Вземането от магазина е винаги безплатно
+      {%- endcase -%}
+    </p>
+  </hm-ship-bar>
+{%- endif -%}
