@@ -93,7 +93,7 @@
         "type": "text",
         "id": "hm_primer_sqm",
         "label": "Coverage: … covers this many m²",
-        "default": "10"
+        "default": "8"
       },
       {
         "type": "text",

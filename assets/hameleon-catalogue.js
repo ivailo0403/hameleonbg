@@ -15,6 +15,23 @@ window.Hameleon.customColor =
 /* The stripes shown for a colour we cannot draw on screen. */
 window.Hameleon.customSwatch = 'repeating-linear-gradient(135deg, #f4f4f0 0 8px, #e2e5e3 8px 16px)';
 
+/* Small Motivo photo for chips (assets/hm-mzt-<code>.jpg, 220px); the 360px hm-mz- photo stays for the cart line. */
+window.Hameleon.thumb = (url) => String(url || '').replace('/hm-mz-', '/hm-mzt-');
+
+/* Colour words people type (синьо, бяла, червено) to the catalogue families. */
+window.Hameleon.familyWords = {
+  white: ['бял', 'бел'],
+  beige: ['беж', 'крем'],
+  yellow: ['жълт'],
+  orange: ['оранж', 'праскова'],
+  red: ['червен', 'розов', 'бордо'],
+  purple: ['виолет', 'лилав', 'лила', 'розов'],
+  blue: ['син', 'тюркоаз', 'небес'],
+  green: ['зелен', 'мента', 'маслин'],
+  brown: ['кафяв', 'шоколад'],
+  gray: ['сив', 'графит', 'антрацит'],
+};
+
 if (!customElements.get('hameleon-catalogue')) {
   customElements.define(
     'hameleon-catalogue',
@@ -33,7 +50,8 @@ if (!customElements.get('hameleon-catalogue')) {
 
         this.querySelectorAll('[data-tab]').forEach((tab) => tab.addEventListener('click', () => this.setTab(tab.dataset.tab)));
         this.querySelector('[data-search]').addEventListener('input', (event) => {
-          this.query = event.target.value.trim().toLowerCase();
+          this.rawQuery = event.target.value.replace(/[<>"]/g, '').trim();
+          this.query = this.rawQuery.toLowerCase();
           this.render();
         });
         this.querySelectorAll('[data-scene-btn]').forEach((button) =>
@@ -41,8 +59,14 @@ if (!customElements.get('hameleon-catalogue')) {
         );
         this.grid.addEventListener('click', (event) => {
           if (event.target.closest('[data-custom-code]')) {
-            const code = this.querySelector('[data-search]').value.replace(/[<>"]/g, '').trim().slice(0, 40).toUpperCase();
+            /* Any text up to 20 characters: a code from any fan deck or a short description. */
+            const code = (this.rawQuery || '').slice(0, 20);
             if (code) this.select(window.Hameleon.customColor(code), true);
+            return;
+          }
+          const goto = event.target.closest('[data-goto-tab]');
+          if (goto) {
+            this.setTab(goto.dataset.gotoTab);
             return;
           }
           if (event.target.closest('[data-more]')) {
@@ -59,6 +83,8 @@ if (!customElements.get('hameleon-catalogue')) {
         });
         this.querySelector('[data-now-go]').addEventListener('click', (event) => {
           event.preventDefault();
+          /* The colour on the wall was only a preview: going to the calculator from it means "this one". */
+          if (this.preview && this.current) this.select(this.current, true);
           this.querySelector('#kalkulator').scrollIntoView({ behavior: 'smooth' });
         });
         document.addEventListener('hameleon:open-catalogue', (event) => {
@@ -72,6 +98,10 @@ if (!customElements.get('hameleon-catalogue')) {
         /* A code typed elsewhere on the page (the colour box next to "Add to cart"). */
         document.addEventListener('hameleon:pick-code', (event) => {
           const detail = event.detail || {};
+          if (detail.color && detail.color.custom) {
+            this.select(detail.color, true);
+            return;
+          }
           const color = (detail.color && !detail.color.custom && detail.color) || this.colorFromCode(detail.code);
           if (color) this.select(color, true);
         });
@@ -85,10 +115,12 @@ if (!customElements.get('hameleon-catalogue')) {
         this.renderBases();
         this.setTab(this.tab);
         /* On the product page nothing is chosen until the visitor picks, so the order never gets a colour they did not choose. */
+        /* The catalogue page paints a sample colour on the wall, but the calculator only gets a colour the visitor chose. */
         const fallback = this.hasAttribute('data-no-default') ? null : this.colorFromCode(this.tab === 'motivo' ? 'SS-001' : '0675', 'global');
-        const first = this.colorFromCode(params.get('color')) || fallback;
+        const fromUrl = this.colorFromCode(params.get('color'));
         /* Wait a tick so the calculator (defined in another deferred script) hears the first colour. */
-        setTimeout(() => this.select(first, false), 0);
+        setTimeout(() => this.select(fromUrl || fallback, false, Boolean(fromUrl)), 0);
+        this.restoreRecent();
         this.loadOrder();
       }
 
@@ -207,23 +239,26 @@ if (!customElements.get('hameleon-catalogue')) {
             .filter((m) => !q || m[0] === typed || m[0].toLowerCase().includes(q) || (/^\d+$/.test(q) && String(parseInt(m[0].slice(3), 10)).startsWith(q)))
             .map((m) => {
               const color = M.find(m[0], '', this.dataset.motivoBase);
-              return { code: m[0], label: m[0], name: color.name, style: `background-image:url('${color.image}');background-color:#${m[1]}` };
+              return { code: m[0], label: m[0], name: color.name, style: `background-image:url('${window.Hameleon.thumb(color.image)}');background-color:#${m[1]}` };
             });
         } else {
           const V = window.Hameleon.vitex;
           const collection = V.collection(this.tab);
           const families = this.families();
           const pool = this.family === 'all' || q ? families : families.filter((f) => f.key === this.family);
-          /* "893" finds 0893; "cl1" finds CL 11…; Global colours also by name. */
+          /* "893" finds 0893; "cl1" finds CL 11…; Global colours also by name; "синьо" shows the blue family. */
           const key = V.key(q);
+          const words = window.Hameleon.familyWords;
+          const hit = q.length >= 3 ? Object.keys(words).filter((k) => words[k].some((w) => q.startsWith(w) || w.startsWith(q))) : [];
           items = pool
-            .flatMap((f) => f.items.map((c) => ({ c, family: f.name })))
-            .filter(({ c }) => {
+            .flatMap((f) => f.items.map((c) => ({ c, family: f.name, fkey: f.key })))
+            .filter(({ c, fkey }) => {
               if (!q) return true;
+              if (hit.includes(fkey)) return true;
               const code = V.key(c[0]);
               return code.startsWith(key) || code.replace(/^0+/, '').startsWith(key) || (c.length > 2 && c[1].toLowerCase().includes(q));
             })
-            .sort((a, b) => (q ? String(a.c[0]).localeCompare(String(b.c[0]), 'en', { numeric: true }) : 0))
+            .sort((a, b) => (q && !hit.length ? String(a.c[0]).localeCompare(String(b.c[0]), 'en', { numeric: true }) : 0))
             .map(({ c, family }) => {
               const color = V.color(collection, c, { name: family });
               return { code: color.code, col: collection.key, label: `№ ${color.code}`, name: color.name || family, style: `background:${color.hex}` };
@@ -244,13 +279,13 @@ if (!customElements.get('hameleon-catalogue')) {
                   `<span class="hm-chip__meta"><span class="hm-chip__code">${i.label}</span><span class="hm-chip__name">${i.name}</span></span></button>`
               )
               .join('')
-          : `<div class="hm-cat__empty"><p>Няма такъв цвят в каталога ${this.tab === 'motivo' ? 'Motivo' : `Vitex ${window.Hameleon.vitex.collection(this.tab).name}`}. Ако кодът е от друг каталог (RAL, NCS, друга марка), пак можем да тонираме по него.</p>` +
-            `<button type="button" class="hm-btn hm-btn--primary" data-custom-code>Поръчайте с код „${this.escape(this.query.toUpperCase())}“</button></div>`;
+          : `<div class="hm-cat__empty">${this.elsewhere()}<p>Няма такъв цвят в каталога ${this.tab === 'motivo' ? 'Motivo' : `Vitex ${window.Hameleon.vitex.collection(this.tab).name}`}. Ако цветът е от друг каталог (RAL, NCS, друга марка) или имате само описание, пак можем да тонираме по него.</p>` +
+            `<button type="button" class="hm-btn hm-btn--primary" data-custom-code>Поръчайте с „${this.escape((this.rawQuery || '').slice(0, 20))}“</button></div>`;
         /* Any text works as a code: a colour from another fan deck (RAL, NCS, another brand) or a description. */
         if (items.length && q) {
           this.grid.insertAdjacentHTML(
             'afterbegin',
-            `<button type="button" class="hm-cat__custom" data-custom-code><span>Цветът е от друг каталог? <strong>Поръчайте с код „${this.escape(this.query.toUpperCase())}“</strong></span><span aria-hidden="true">→</span></button>`
+            `<button type="button" class="hm-cat__custom" data-custom-code><span>Цветът е от друг каталог? <strong>Поръчайте с „${this.escape((this.rawQuery || '').slice(0, 20))}“</strong></span><span aria-hidden="true">→</span></button>`
           );
         }
         if (items.length > shown.length) {
@@ -261,9 +296,30 @@ if (!customElements.get('hameleon-catalogue')) {
         }
       }
 
-      select(color, userAction) {
+      /* A code that is not in this tab but is in another catalogue on the page: offer to switch. */
+      elsewhere() {
+        if (this.dataset.only || !this.rawQuery) return '';
+        const q = this.rawQuery;
+        const V = window.Hameleon.vitex;
+        const candidates =
+          this.tab === 'motivo'
+            ? [['global', V.findIn('global', q)], ['colourful', V.findIn('colourful', q)]]
+            : [
+                [this.tab === 'global' ? 'colourful' : 'global', V.findIn(this.tab === 'global' ? 'colourful' : 'global', q)],
+                ['motivo', /^[sgt]/i.test(q) ? window.Hameleon.motivo.find(q, '', '') : null],
+              ];
+        const found = candidates.find(([, c]) => c);
+        if (!found) return '';
+        const [tab, c] = found;
+        const where = tab === 'motivo' ? 'мазилките Motivo' : `Vitex ${V.collection(tab).name}`;
+        return `<button type="button" class="hm-cat__custom hm-cat__elsewhere" data-goto-tab="${tab}"><span><i style="background:${c.hex}"></i>${this.escape(c.code)} е в каталога <strong>${where}</strong>. Покажи</span><span aria-hidden="true">→</span></button>`;
+      }
+
+      /* announce false: the colour is only a preview on the wall; the calculator and the order do not get it. */
+      select(color, userAction, announce = true) {
         if (!color) return;
         this.current = color;
+        this.preview = !announce;
         this.style.setProperty('--wall', color.hex || '#e8e2d6');
 
         this.querySelectorAll('[data-room-svg]').forEach((svg) => {
@@ -280,7 +336,7 @@ if (!customElements.get('hameleon-catalogue')) {
         });
 
         const chip = this.querySelector('[data-now-chip]');
-        chip.style.backgroundImage = color.image ? `url('${color.image}')` : color.custom ? window.Hameleon.customSwatch : '';
+        chip.style.backgroundImage = color.image ? `url('${window.Hameleon.thumb(color.image)}')` : color.custom ? window.Hameleon.customSwatch : '';
         this.querySelector('[data-now-code]').textContent = color.custom
           ? 'Друг каталог'
           : color.catalogue === 'Motivo'
@@ -290,7 +346,7 @@ if (!customElements.get('hameleon-catalogue')) {
               : `Vitex ${color.collection}`;
         /* Colourful colours have no name: the code is the big line ("№ NC 110", never split). */
         this.querySelector('[data-now-name]').textContent = color.custom
-          ? `Код ${color.code}`
+          ? color.code
           : color.name || `№ ${color.code}`.replace(/ /g, '\u00a0');
 
         this.grid.querySelectorAll('[aria-pressed="true"]').forEach((el) => el.setAttribute('aria-pressed', 'false'));
@@ -300,11 +356,16 @@ if (!customElements.get('hameleon-catalogue')) {
 
         if (userAction && !color.custom) {
           this.remember(color);
-          const url = new URL(window.location.href);
-          url.searchParams.set('color', color.code);
-          url.searchParams.set('tab', col || 'motivo');
-          window.history.replaceState(null, '', url.toString());
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('color', color.code);
+            url.searchParams.set('tab', col || 'motivo');
+            window.history.replaceState(null, '', url.toString());
+          } catch (e) {
+            /* The address is a convenience; the colour is chosen either way. */
+          }
         }
+        if (!announce) return;
         window.Hameleon = window.Hameleon || {};
         window.Hameleon.currentColor = color;
         document.dispatchEvent(new CustomEvent('hameleon:color', { detail: color }));
@@ -312,6 +373,34 @@ if (!customElements.get('hameleon-catalogue')) {
 
       remember(color) {
         this.recent = [color, ...this.recent.filter((c) => c.code !== color.code || c.collection !== color.collection)].slice(0, 8);
+        try {
+          const colOf = (c) => (c.collection ? window.Hameleon.vitex.collection(c.collection).key : '');
+          localStorage.setItem('hm-recent-colors', JSON.stringify(this.recent.map((c) => [c.code, colOf(c)])));
+        } catch (e) {
+          /* Private window or storage blocked: the list lasts for this visit only. */
+        }
+        this.renderRecent();
+      }
+
+      /* "Последно" survives a reload (this visitor's browser only); a product page keeps only its own catalogue. */
+      restoreRecent() {
+        let saved = [];
+        try {
+          saved = JSON.parse(localStorage.getItem('hm-recent-colors') || '[]');
+        } catch (e) {
+          saved = [];
+        }
+        if (!Array.isArray(saved)) return;
+        const fits = (c) =>
+          c && (this.dataset.only === 'motivo' ? c.catalogue === 'Motivo' : this.dataset.only === 'vitex' ? c.catalogue === 'Vitex' : true) && (!this.lockedBase || c.base === this.lockedBase);
+        this.recent = saved
+          .slice(0, 8)
+          .map((item) => (Array.isArray(item) ? this.colorFromCode(item[0], item[1] || undefined) : null))
+          .filter(fits);
+        this.renderRecent();
+      }
+
+      renderRecent() {
         const colKey = (c) => (c.collection ? window.Hameleon.vitex.collection(c.collection).key : '');
         const title = (c) => [c.code, c.name || (c.collection ? `Vitex ${c.collection}` : '')].filter(Boolean).join(' · ').replace(/"/g, '&quot;');
         const box = this.querySelector('[data-recent]');
@@ -321,7 +410,7 @@ if (!customElements.get('hameleon-catalogue')) {
           this.recent
             .map(
               (c) =>
-                `<button type="button" data-code="${c.code}"${colKey(c) ? ` data-col="${colKey(c)}"` : ''} title="${title(c)}" aria-label="${title(c)}" style="background:${c.hex}${c.image ? ` url('${c.image}') center/cover` : ''}"></button>`
+                `<button type="button" data-code="${c.code}"${colKey(c) ? ` data-col="${colKey(c)}"` : ''} title="${title(c)}" aria-label="${title(c)}" style="background:${c.hex}${c.image ? ` url('${window.Hameleon.thumb(c.image)}') center/cover` : ''}"></button>`
             )
             .join('');
       }

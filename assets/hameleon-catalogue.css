@@ -532,6 +532,24 @@
   background: #fff;
 }
 
+.hm-cat__elsewhere {
+  margin-bottom: 1.6rem;
+  border-style: solid;
+  border-color: var(--hm-primary);
+  background: #fff;
+  color: var(--hm-text-strong);
+}
+
+.hm-cat__elsewhere i {
+  display: inline-block;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-right: 0.8rem;
+  border-radius: 50%;
+  vertical-align: -0.3rem;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
 /* Calculator and cart summary */
 .hm-cat__calc {
   margin-top: 6.4rem;

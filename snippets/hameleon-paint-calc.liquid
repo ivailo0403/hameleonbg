@@ -44,7 +44,7 @@
   endif
   assign primer_name = settings.hm_primer_name | default: 'Vitex Motivo Primer'
   assign primer_l = settings.hm_primer_litres | default: '1'
-  assign primer_sqm = settings.hm_primer_sqm | default: '10'
+  assign primer_sqm = settings.hm_primer_sqm | default: '8'
   assign primer_sizes = settings.hm_primer_sizes | default: '1, 3'
   assign is_primer = false
   comment
@@ -299,11 +299,10 @@
           <button type="button" class="hm-pc__stepper" data-area-step="-1" aria-label="Намалете площта">{%- render 'hameleon-icon', icon: 'minus' -%}</button>
           <input
             id="HmPcArea-{{ section.id }}"
-            type="number"
+            type="text"
             inputmode="decimal"
-            min="1"
-            max="9999"
-            step="any"
+            autocomplete="off"
+            maxlength="6"
             value="{{ section.settings.default_area | default: 40 }}"
             data-area
           >
@@ -313,10 +312,10 @@
         <details class="hm-pc__room">
           <summary>{%- render 'hameleon-icon', icon: 'ruler' -%}Не знаете площта? Изчислете по размерите на стаята</summary>
           <div class="hm-pc__room-grid">
-            <label>Дължина<span><input type="number" inputmode="decimal" min="0" step="any" placeholder="4" data-room="l"> м</span></label>
-            <label>Ширина<span><input type="number" inputmode="decimal" min="0" step="any" placeholder="3,5" data-room="w"> м</span></label>
-            <label>Височина<span><input type="number" inputmode="decimal" min="0" step="any" value="2.6" data-room="h"> м</span></label>
-            <label>Врати и прозорци<span><input type="number" inputmode="numeric" min="0" step="1" value="2" data-room="o"> бр.</span></label>
+            <label>Дължина<span><input type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="4" data-room="l"> м</span></label>
+            <label>Ширина<span><input type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="3,5" data-room="w"> м</span></label>
+            <label>Височина<span><input type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="2,6" data-room="h"> м</span></label>
+            <label>Врати и прозорци<span><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" value="2" data-room="o"> бр.</span></label>
           </div>
           <label class="hm-pc__ceiling"><input type="checkbox" data-room="c"> С тавана</label>
           <p class="hm-pc__room-out" data-room-out></p>
@@ -427,4 +426,11 @@
       <p class="hm-pc__foot">{{ section.settings.footnote | escape }}</p>
     {%- endif -%}
   </aside>
+  {%- if product == blank -%}
+    {%- comment -%} Phones: the answer at the bottom of the screen while the form is being filled in (moved to <body> by the script). {%- endcomment -%}
+    <div class="hm-pc-bar" data-r-bar hidden>
+      <span class="hm-pc-bar__text" data-bar-text></span>
+      <button type="button" class="hm-pc-bar__go" data-bar-go>Сметката <span aria-hidden="true">↓</span></button>
+    </div>
+  {%- endif -%}
 </hameleon-paint-calc>

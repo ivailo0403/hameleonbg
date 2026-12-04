@@ -89,7 +89,7 @@ if (!customElements.get('hameleon-product-color')) {
 
         /* ?color=0675 (from the catalogue page) arrives already picked; ?custom=1 marks another fan deck's code. */
         const params = new URLSearchParams(window.location.search);
-        const fromUrl = String(params.get('color') || '').replace(/[<>"]/g, '').trim().slice(0, 40);
+        const fromUrl = String(params.get('color') || '').replace(/[<>"]/g, '').trim().slice(0, 20);
         if (fromUrl) {
           const color = params.get('custom') ? window.Hameleon.customColor(fromUrl) : this.find(fromUrl);
           if (color) {
@@ -171,7 +171,8 @@ if (!customElements.get('hameleon-product-color')) {
       }
 
       applyCode(code) {
-        const value = String(code || '').replace(/[<>"]/g, '').trim().slice(0, 40);
+        /* Any text up to 20 characters: a code from any fan deck or a short description of the colour. */
+        const value = String(code || '').replace(/[<>"]/g, '').trim().slice(0, 20);
         if (!value) return;
         /* A Motivo code from another base (e.g. SS-012 on Motivo Gold) is a mistake, not a custom colour. */
         if (this.catalogue === 'Motivo' && this.dataset.base && window.Hameleon.motivo) {
@@ -221,8 +222,8 @@ if (!customElements.get('hameleon-product-color')) {
           this.message('Добре, без тониране. Ако решите за цвят, въведете кода му или изберете от каталога.', false);
         } else if (color.custom) {
           chip.style.background = window.Hameleon.customSwatch;
-          name.textContent = `Код ${color.code} · друг каталог`;
-          this.message('Тонираме по Вашия код. Този цвят не можем да покажем на екрана, затова стаята остава неутрална.', false);
+          name.textContent = `„${color.code}“ · друг каталог`;
+          this.message('Тонираме по Вашия код или описание. Този цвят не можем да покажем на екрана, затова стаята остава неутрална.', false);
         } else {
           chip.style.background = color.image ? `center / cover url("${color.image}") ${color.hex}` : color.hex;
           name.textContent = color.catalogue === 'Motivo' ? `${color.code} · ${color.name}` : `№ ${color.code} · ${color.name || color.collection}`;
