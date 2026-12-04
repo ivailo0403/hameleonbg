@@ -435,27 +435,19 @@ a.hm-card:hover,
   transform: none;
 }
 
-/* The hero is on screen at load, so its reveal runs in CSS from the first paint instead of waiting
-   for hameleon-motion.js. Same distance, timing and stagger as the scroll reveal, so it looks the
-   same, but the headline (the page's LCP) paints about 3 s sooner on a phone. */
+/* The hero copy is on screen at load, so its reveal runs in CSS from the first paint instead of
+   waiting for hameleon-motion.js. Same distance, timing and stagger as the scroll reveal, so it looks
+   the same, but the headline (the page's LCP) paints seconds sooner on a phone. The room picture keeps
+   the scroll reveal, because on a phone it sits below the fold. */
 @media (prefers-reduced-motion: no-preference) {
-  .hm-motion .hm-hero [data-reveal] {
+  .hm-motion .hm-hero__copy [data-reveal] {
     animation: hm-reveal-in 0.8s var(--hm-ease) both;
     animation-delay: calc(var(--d, 0) * 90ms);
-  }
-
-  .hm-motion .hm-hero [data-reveal='scale'] {
-    animation-name: hm-reveal-scale;
   }
 }
 
 @keyframes hm-reveal-in {
   from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes hm-reveal-scale {
-  from { opacity: 0; transform: scale(0.94); }
   to { opacity: 1; transform: none; }
 }
 
