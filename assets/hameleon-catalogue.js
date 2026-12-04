@@ -121,6 +121,7 @@ if (!customElements.get('hameleon-catalogue')) {
         /* Wait a tick so the calculator (defined in another deferred script) hears the first colour. */
         setTimeout(() => this.select(fromUrl || fallback, false, Boolean(fromUrl)), 0);
         this.restoreRecent();
+        this.buildGuide(params);
         this.loadOrder();
       }
 
@@ -296,6 +297,89 @@ if (!customElements.get('hameleon-catalogue')) {
         }
       }
 
+      /*
+        The way back to the calculator (catalogue page only; a product page has its own float).
+        Came from a calculator (?paint= or ?area=): three steps under the title. After any pick: a bar at the
+        bottom with the colour and "Към сметката ↓" while the calculator is off screen.
+      */
+      buildGuide(params) {
+        if (this.hasAttribute('data-no-default')) return;
+        const calc = this.querySelector('#kalkulator');
+        if (!calc) return;
+        const esc = (t) => this.escape(String(t || '').slice(0, 60));
+        this.fromCalc = Boolean(params.get('paint') || params.get('area'));
+        if (this.fromCalc) {
+          const coats = params.get('coats');
+          const what = [params.get('paint'), params.get('area') ? `${esc(params.get('area')).replace('.', ',')} м²` : '', coats ? `${esc(coats)} ${coats === '1' ? 'ръка' : 'ръце'}` : '']
+            .filter(Boolean)
+            .map(esc)
+            .join(' · ');
+          this.classList.add('is-from-calc');
+          const step = (cls, num, long, short, small, attr) =>
+            `<li class="${cls}"${attr}><span class="hm-cat__guide-num" aria-hidden="true">${num}</span><span><strong><span class="hm-cat__guide-long">${long}</span><span class="hm-cat__guide-short">${short}</span></strong><small>${small}</small></span></li>`;
+          this.guide = document.createElement('div');
+          this.guide.className = 'hm-cat__guide';
+          this.guide.innerHTML =
+            '<ol>' +
+            step('is-done', '✓', 'Сметката е готова', 'Сметка', what || 'Калкулатор', '') +
+            step('is-now', '2', 'Изберете цвят', 'Цвят', 'Натиснете цвят от каталога', ' data-guide-pick') +
+            step('', '3', 'Добавете в количката', 'Количка', 'Сметката Ви чака по-долу', ' data-guide-cart') +
+            '</ol><p class="hm-cat__guide-hint" data-guide-hint>Натиснете цвят от каталога. После слезте до сметката, за да добавите боята в количката.</p>';
+          const head = this.querySelector('.hm-cat__head');
+          if (head) head.after(this.guide);
+        }
+        this.float = document.createElement('button');
+        this.float.type = 'button';
+        this.float.className = 'hm-pcol-float hm-cat-float';
+        this.float.hidden = true;
+        this.float.innerHTML =
+          '<span class="hm-pcol-float__chip" aria-hidden="true"></span>' +
+          '<span class="hm-pcol-float__text"><small>Избран цвят</small><strong></strong></span>' +
+          `<span class="hm-pcol-float__go">${this.fromCalc ? 'Към сметката' : 'Колко ми трябва?'} <span aria-hidden="true">↓</span></span>`;
+        this.float.addEventListener('click', () => {
+          /* From a calculator the numbers are already in: go straight to the result with "Добави в количката". */
+          const target = (this.fromCalc && this.querySelector('.hm-pc__result')) || calc;
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        document.body.appendChild(this.float);
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver((entries) => {
+            this.calcInView = entries[0].isIntersecting;
+            this.toggleGuideFloat();
+          }).observe(calc);
+        }
+      }
+
+      toggleGuideFloat() {
+        if (!this.float) return;
+        this.float.hidden = !(this.picked && !this.calcInView);
+      }
+
+      /* A colour the visitor chose: tick step 2, light step 3, show the bar. */
+      guidePicked(color) {
+        if (!this.float) return;
+        this.picked = true;
+        const chip = this.float.querySelector('.hm-pcol-float__chip');
+        chip.style.background = color.image
+          ? `center / cover url('${window.Hameleon.thumb(color.image)}') ${color.hex}`
+          : color.custom
+            ? window.Hameleon.customSwatch
+            : color.hex;
+        this.float.querySelector('strong').textContent = color.custom ? color.code : [color.catalogue === 'Motivo' ? color.code : `№ ${color.code}`, color.name].filter(Boolean).join(' · ');
+        if (this.guide) {
+          const pick = this.guide.querySelector('[data-guide-pick]');
+          pick.classList.replace('is-now', 'is-done');
+          pick.querySelector('.hm-cat__guide-num').textContent = '✓';
+          pick.querySelector('small').textContent = this.float.querySelector('strong').textContent;
+          this.guide.querySelector('[data-guide-cart]').classList.add('is-now');
+          this.guide.querySelector('[data-guide-hint]').textContent = 'Цветът е избран. Слезте до сметката и добавете боята в количката.';
+        }
+        this.toggleGuideFloat();
+        this.float.classList.remove('is-bump');
+        void this.float.offsetWidth;
+        this.float.classList.add('is-bump');
+      }
+
       /* A code that is not in this tab but is in another catalogue on the page: offer to switch. */
       elsewhere() {
         if (this.dataset.only || !this.rawQuery) return '';
@@ -366,6 +450,7 @@ if (!customElements.get('hameleon-catalogue')) {
           }
         }
         if (!announce) return;
+        if (userAction) this.guidePicked(color);
         window.Hameleon = window.Hameleon || {};
         window.Hameleon.currentColor = color;
         document.dispatchEvent(new CustomEvent('hameleon:color', { detail: color }));
