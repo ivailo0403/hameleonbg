@@ -686,3 +686,144 @@
     scrollbar-width: thin;
   }
 }
+
+/* Came from a calculator: where the visitor is in the three steps. The intro text steps aside. */
+.hm-cat.is-from-calc .hm-cat__head .hm-sub {
+  display: none;
+}
+
+.hm-cat__guide {
+  margin: 0 0 2.4rem;
+  padding: 0.6rem;
+  border-radius: 1.8rem;
+  background: var(--hm-surface-sunken);
+}
+
+.hm-cat__guide ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hm-cat__guide li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 1rem;
+  border-radius: 1.4rem;
+  color: var(--hm-text-muted);
+  font-size: 1.2rem;
+  line-height: 1.3;
+  transition: background-color 0.3s var(--hm-ease), box-shadow 0.3s var(--hm-ease);
+}
+
+.hm-cat__guide li > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.hm-cat__guide strong {
+  color: var(--hm-text-strong);
+  font-family: var(--hm-font-display);
+  font-size: 1.3rem;
+}
+
+.hm-cat__guide small {
+  overflow-wrap: anywhere;
+  font-size: 1.15rem;
+}
+
+.hm-cat__guide-short {
+  display: none;
+}
+
+.hm-cat__guide-num {
+  display: flex;
+  flex: 0 0 2.4rem;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--hm-text-muted);
+  font-size: 1.2rem;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px var(--hm-border);
+}
+
+.hm-cat__guide .is-done .hm-cat__guide-num {
+  background: var(--hm-in-stock-bg);
+  color: var(--hm-in-stock);
+  box-shadow: none;
+}
+
+.hm-cat__guide .is-now {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--hm-primary), var(--hm-shadow-sm);
+}
+
+.hm-cat__guide .is-now .hm-cat__guide-num {
+  background: var(--hm-primary);
+  color: #fff;
+  box-shadow: none;
+}
+
+.hm-cat__guide-hint {
+  display: none;
+  margin: 0.8rem 0.6rem 0.4rem;
+  color: var(--hm-text-strong);
+  font-size: 1.35rem;
+  line-height: 1.45;
+}
+
+/* Phones: three short steps in one row, the instruction underneath. */
+@media screen and (max-width: 749px) {
+  .hm-cat__guide li {
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.8rem 0.4rem;
+  }
+
+  .hm-cat__guide small,
+  .hm-cat__guide-long {
+    display: none;
+  }
+
+  .hm-cat__guide-short {
+    display: inline;
+  }
+
+  .hm-cat__guide-num {
+    flex-basis: 2.2rem;
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .hm-cat__guide-hint {
+    display: block;
+  }
+}
+
+/* The catalogue's "back to the calculator" bar nudges when a new colour is picked. */
+.hm-cat-float.is-bump .hm-pcol-float__go {
+  animation: hm-cat-bump 0.6s var(--hm-ease);
+}
+
+@keyframes hm-cat-bump {
+  40% {
+    transform: translateY(3px) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-cat-float.is-bump .hm-pcol-float__go {
+    animation: none;
+  }
+}
