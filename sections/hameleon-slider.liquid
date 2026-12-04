@@ -442,14 +442,15 @@
 {%- assign count = section.blocks.size -%}
 <section class="hm-section hm-slider-{{ section.id }}">
   <div class="page-width">
-    <hameleon-slider class="hm-slider" data-interval="{{ section.settings.interval }}" aria-roledescription="carousel" aria-label="{{ section.settings.label | escape }}">
-      <ul class="hm-slider__track" data-track>
+    <hameleon-slider class="hm-slider" role="region" data-interval="{{ section.settings.interval }}" aria-roledescription="carousel" aria-label="{{ section.settings.label | escape }}">
+      {%- comment -%} Divs, not ul/li: a list item can't carry role="group", and agents read the broken tree. {%- endcomment -%}
+      <div class="hm-slider__track" data-track>
         {%- for block in section.blocks -%}
           {%- liquid
             assign href = block.settings.link | default: '#'
             assign pos = block.settings.position | default: 'center'
           -%}
-          <li
+          <div
             class="hm-slide hm-slide--{{ block.type }}{% if block.type == 'offer' %} hm-slide--{{ block.settings.style }}{% endif %}"
             role="group"
             aria-roledescription="slide"
@@ -519,9 +520,9 @@
                   {%- endif -%}
                 </a>
             {%- endcase -%}
-          </li>
+          </div>
         {%- endfor -%}
-      </ul>
+      </div>
 
       {%- if count > 1 -%}
         <button type="button" class="hm-slider__arrow hm-slider__arrow--prev" data-prev aria-label="Предишен банер">←</button>

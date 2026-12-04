@@ -440,10 +440,17 @@ a.hm-card:hover,
    the same, but the headline (the page's LCP) paints seconds sooner on a phone. The room picture keeps
    the scroll reveal, because on a phone it sits below the fold. */
 @media (prefers-reduced-motion: no-preference) {
-  .hm-motion .hm-hero__copy [data-reveal] {
+  .hm-motion .hm-hero__copy [data-reveal]:not(.hm-hero__title) {
     animation: hm-reveal-in 0.8s var(--hm-ease) both;
     animation-delay: calc(var(--d, 0) * 90ms);
   }
+}
+
+/* The headline is the page's LCP: Chrome counts it only once a fade-in ends, so it is shown at once. */
+.hm-motion .hm-hero__title[data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
 
 @keyframes hm-reveal-in {
