@@ -681,8 +681,10 @@
             <ul class="hm-tools__list" role="list">
               {%- for i in (1..3) -%}
                 {%- liquid
-                  assign t_label = section.settings['tool_label_' | append: i]
-                  assign t_link = section.settings['tool_link_' | append: i]
+                  assign t_key = 'tool_label_' | append: i
+                  assign t_label = section.settings[t_key]
+                  assign t_key = 'tool_link_' | append: i
+                  assign t_link = section.settings[t_key]
                   case i
                     when 1
                       assign t_icon = 'power'
