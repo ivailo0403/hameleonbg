@@ -603,7 +603,10 @@
   .hm-catbar__inner { gap: 0.6rem; }
   .hm-catbar__toggle { padding: 0 1rem; font-size: 1.3rem; }
   .hm-catbar__chip { padding: 0 1rem; font-size: 1.25rem; }
-  .hm-catbar__chip svg { display: none; }
+}
+
+@media screen and (max-width: 359px) {
+  .hm-catbar__dots { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
