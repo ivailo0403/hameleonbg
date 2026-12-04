@@ -4,41 +4,7 @@
   Loaded after base.css so it can override Dawn's font variables.
 */
 
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 500 800;
-  font-display: swap;
-  src: url('hameleon-montserrat-cyrillic.woff2') format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 500 800;
-  font-display: swap;
-  src: url('hameleon-montserrat-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Manrope';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('hameleon-manrope-cyrillic.woff2') format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-
-@font-face {
-  font-family: 'Manrope';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('hameleon-manrope-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* @font-face rules live in snippets/hameleon-head.liquid so their URLs match the font preloads (one download each). */
 
 :root {
   --hm-primary: #12803a;
@@ -363,12 +329,29 @@ a.hm-btn--ghost-light:hover {
 }
 
 .hm-pill__dot {
+  position: relative;
   width: 0.8rem;
   height: 0.8rem;
   border-radius: 50%;
   background: var(--hm-brand-green);
-  box-shadow: 0 0 0 0 rgba(25, 165, 74, 0.5);
-  animation: hm-pulse 2s infinite;
+}
+
+/* The pulse ring as a scaled layer (GPU) instead of an animated box-shadow (a repaint every frame).
+   Same size and fade: 0.8rem dot + 1rem ring each side = 2.8rem = scale(3.5). */
+.hm-pill__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(25, 165, 74, 0.5);
+  opacity: 0;
+  animation: hm-pulse-ring 2s infinite;
+}
+
+@keyframes hm-pulse-ring {
+  0% { transform: scale(1); opacity: 1; }
+  70% { transform: scale(3.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 0; }
 }
 
 .hm-gradient-text {
@@ -450,6 +433,22 @@ a.hm-card:hover,
 .hm-motion [data-reveal].is-in {
   opacity: 1;
   transform: none;
+}
+
+/* The hero copy is on screen at load, so its reveal runs in CSS from the first paint instead of
+   waiting for hameleon-motion.js. Same distance, timing and stagger as the scroll reveal, so it looks
+   the same, but the headline (the page's LCP) paints seconds sooner on a phone. The room picture keeps
+   the scroll reveal, because on a phone it sits below the fold. */
+@media (prefers-reduced-motion: no-preference) {
+  .hm-motion .hm-hero__copy [data-reveal] {
+    animation: hm-reveal-in 0.8s var(--hm-ease) both;
+    animation-delay: calc(var(--d, 0) * 90ms);
+  }
+}
+
+@keyframes hm-reveal-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes hm-pulse {
