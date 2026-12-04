@@ -773,9 +773,28 @@
 }
 
 /* Phone: a gap between the filter row and the first cards; the count stays on one line. */
-@media screen and (max-width: 989px) {
+@media screen and (max-width: 749px) {
   .hm-grid .facets-container {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.2rem;
     margin-bottom: 1.6rem;
+  }
+
+  .hm-grid .facets-container > .active-facets-mobile {
+    flex: 1 0 100%;
+    order: 3;
+  }
+
+  .hm-grid .mobile-facets__open-label {
+    white-space: nowrap;
+  }
+
+  .hm-grid .facets-container > .product-count {
+    flex: none;
+    margin: 0;
   }
 }
 
