@@ -1,7 +1,7 @@
 {%- comment -%}
   Хамелеон: "X € до безплатна доставка" bar (cart page, cart drawer, "added to cart" pop-up).
   The rule itself lives in Shopify admin: an automatic free-shipping discount (minimum 100 €) that
-  skips courier rates above a price cap, and the courier rate for parcels over 15 кг sits above that cap.
+  skips courier rates above a price cap, and the courier rate for parcels over 20 кг sits above that cap.
   This bar only explains the rule; keep the numbers in Theme settings > Количка in step with admin.
   Accepts:
   - context: {String} 'page', 'drawer' or 'popup' (only changes spacing)
@@ -10,7 +10,7 @@
 {%- if settings.hm_free_ship_enabled and cart != empty -%}
   {%- liquid
     assign hm_min = settings.hm_free_ship_min | default: 100 | times: 100
-    assign hm_max_g = settings.hm_free_ship_max_kg | default: 15 | times: 1000
+    assign hm_max_g = settings.hm_free_ship_max_kg | default: 20 | times: 1000
     assign hm_total = cart.total_price
     assign hm_weight = cart.total_weight
     assign hm_left = hm_min | minus: hm_total
@@ -32,7 +32,7 @@
 
     assign hm_kg = hm_weight | divided_by: 100.0 | round | divided_by: 10.0 | append: '' | replace: '.', ','
     assign hm_kg = hm_kg | remove: ',0'
-    assign hm_max_kg = settings.hm_free_ship_max_kg | default: 15
+    assign hm_max_kg = settings.hm_free_ship_max_kg | default: 20
     assign hm_min_money = hm_min | money_without_trailing_zeros
   -%}
   <hm-ship-bar
@@ -89,7 +89,7 @@
     <p class="hm-ship__note">
       {%- case hm_state -%}
         {%- when 'heavy' -%}
-          Вземете я безплатно от магазина или поръчайте с доставка и ще ви се обадим, за да уточним цената&nbsp;ѝ.
+          Вземете поръчката безплатно от магазина.
         {%- when 'free' -%}
           Пратка до {{ hm_max_kg }} кг · Доставка за 1–3 работни дни
         {%- else -%}
