@@ -1184,3 +1184,17 @@ a.hm-card:hover,
 .hm-pickup-button:empty {
   display: none;
 }
+
+/* Phones: no zoom on tap. Double-tap zoom is off (pinch zoom still works, for accessibility),
+   and text fields are at least 16px, so iOS does not zoom in when one gets focus. */
+html {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}

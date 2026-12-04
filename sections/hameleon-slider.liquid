@@ -54,6 +54,10 @@
     text-decoration: none;
   }
 
+  .hm-slide picture {
+    display: contents;
+  }
+
   .hm-slide__img {
     position: relative;
     width: 100%;
@@ -377,6 +381,15 @@
       object-fit: contain;
     }
 
+    /* A phone banner is made for this frame: fill it, no blurred edges. */
+    .hm-slide--has-mobile .hm-slide__img {
+      object-fit: cover;
+    }
+
+    .hm-slide--has-mobile .hm-slide__blur {
+      display: none;
+    }
+
     .hm-slide__inner {
       justify-content: flex-start;
       max-width: none;
@@ -451,7 +464,7 @@
             assign pos = block.settings.position | default: 'center'
           -%}
           <div
-            class="hm-slide hm-slide--{{ block.type }}{% if block.type == 'offer' %} hm-slide--{{ block.settings.style }}{% endif %}"
+            class="hm-slide hm-slide--{{ block.type }}{% if block.type == 'offer' %} hm-slide--{{ block.settings.style }}{% endif %}{% if block.type == 'image' and block.settings.image != blank and block.settings.image_mobile != blank %} hm-slide--has-mobile{% endif %}"
             role="group"
             aria-roledescription="slide"
             aria-label="{{ forloop.index }} / {{ count }}"
@@ -464,7 +477,15 @@
                   {%- if block.settings.image != blank -%}
                     <span class="hm-slide__blur" style="background-image: url('{{ block.settings.image | image_url: width: 400 }}');" aria-hidden="true"></span>
                     {%- assign img_style = 'object-position: ' | append: pos | append: ' center' -%}
-                    {{ block.settings.image | image_url: width: 2400 | image_tag: class: 'hm-slide__img', widths: '600, 900, 1200, 1800, 2400', sizes: '(min-width: 1200px) 1200px, 100vw', alt: block.settings.alt, style: img_style, loading: 'eager' }}
+                    {%- if block.settings.image_mobile != blank -%}
+                      {%- comment -%} A separate phone banner: the browser downloads only the one that fits the screen. {%- endcomment -%}
+                      <picture>
+                        <source media="(max-width: 749px)" srcset="{{ block.settings.image_mobile | image_url: width: 600 }} 600w, {{ block.settings.image_mobile | image_url: width: 900 }} 900w, {{ block.settings.image_mobile | image_url: width: 1200 }} 1200w" sizes="100vw" width="{{ block.settings.image_mobile.width }}" height="{{ block.settings.image_mobile.height }}">
+                        {{ block.settings.image | image_url: width: 2400 | image_tag: class: 'hm-slide__img', widths: '900, 1200, 1800, 2400', sizes: '(min-width: 1200px) 1200px, 100vw', alt: block.settings.alt, style: img_style, loading: 'eager' }}
+                      </picture>
+                    {%- else -%}
+                      {{ block.settings.image | image_url: width: 2400 | image_tag: class: 'hm-slide__img', widths: '600, 900, 1200, 1800, 2400', sizes: '(min-width: 1200px) 1200px, 100vw', alt: block.settings.alt, style: img_style, loading: 'eager' }}
+                    {%- endif -%}
                   {%- elsif block.settings.asset != blank -%}
                     {%- comment -%} Resized copies so a phone gets ~600–900 px, not the 1600 px original. The blur only needs 400 px. {%- endcomment -%}
                     {%- liquid
@@ -556,7 +577,8 @@
       "type": "image",
       "name": "Image banner",
       "settings": [
-        { "type": "image_picker", "id": "image", "label": "Banner image", "info": "Finished artwork, 2:1 (e.g. 2400 × 1200)." },
+        { "type": "image_picker", "id": "image", "label": "Banner image (desktop)", "info": "Finished artwork, 2:1 (e.g. 2400 × 1200)." },
+        { "type": "image_picker", "id": "image_mobile", "label": "Banner image (phone)", "info": "Own artwork for phones, 1.15:1 (e.g. 1150 × 1000). Empty = the desktop image." },
         { "type": "text", "id": "asset", "label": "Or a theme asset file", "info": "Used when no image is picked, e.g. hm-brand-dewalt.jpg" },
         {
           "type": "select",

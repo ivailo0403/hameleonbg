@@ -263,6 +263,10 @@
   padding: 0.4rem 1.5rem 1.2rem;
   list-style: none;
   overflow-x: auto;
+  /* Only sideways: the tiles' lift and reveal must not make the strip scroll up and down on a phone. */
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
@@ -291,10 +295,22 @@
   transition: transform 0.3s var(--hm-ease), box-shadow 0.3s var(--hm-ease), border-color 0.3s;
 }
 
-.hm-subcat:hover {
-  transform: translateY(-3px);
-  border-color: var(--hm-brand-green);
-  box-shadow: var(--hm-shadow-md);
+/* Lift on hover only with a real mouse; on a phone a tap left the tile "stuck" up. */
+@media (hover: hover) {
+  .hm-subcat:hover {
+    transform: translateY(-3px);
+    border-color: var(--hm-brand-green);
+    box-shadow: var(--hm-shadow-md);
+  }
+}
+
+/* Phone: tiles in the sideways strip appear without the slide-up, which moved them while scrolling. */
+@media screen and (max-width: 749px) {
+  .hm-subcats > li[data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 .hm-subcat.is-active {
@@ -756,7 +772,15 @@
   font-weight: 700;
 }
 
+/* Phone: a gap between the filter row and the first cards; the count stays on one line. */
+@media screen and (max-width: 989px) {
+  .hm-grid .facets-container {
+    margin-bottom: 1.6rem;
+  }
+}
+
 .hm-grid .product-count__text {
+  white-space: nowrap;
   font-weight: 600;
   color: var(--hm-text-muted);
 }

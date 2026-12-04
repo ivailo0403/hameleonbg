@@ -260,33 +260,33 @@
         "finish-1": {
           "type": "finish",
           "settings": {
-            "name": "Motivo Gold GG-001",
+            "name": "Motivo Gold G-001",
             "texture": "gold",
-            "code": "GG-001"
+            "code": "G-001"
           }
         },
         "finish-2": {
           "type": "finish",
           "settings": {
-            "name": "Motivo Silver SS-012",
+            "name": "Motivo Silver S-012",
             "texture": "silver",
-            "code": "SS-012"
+            "code": "S-012"
           }
         },
         "finish-3": {
           "type": "finish",
           "settings": {
-            "name": "Motivo Titanium TT-007",
+            "name": "Motivo Titanium T-007",
             "texture": "titanium",
-            "code": "TT-007"
+            "code": "T-007"
           }
         },
         "finish-4": {
           "type": "finish",
           "settings": {
-            "name": "Motivo Silver SS-050",
+            "name": "Motivo Silver S-050",
             "texture": "motivo",
-            "code": "SS-050"
+            "code": "S-050"
           }
         }
       },

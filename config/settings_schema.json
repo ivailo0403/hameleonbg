@@ -39,6 +39,13 @@
         "default": "+359895001044"
       },
       {
+        "type": "text",
+        "id": "hm_store_map_point",
+        "label": "Map pin (lat,lng or place name)",
+        "default": "43.0787713,25.621173",
+        "info": "Where the map pin and Упътване point. Copy the numbers after @ from the store's Google Maps link."
+      },
+      {
         "type": "url",
         "id": "hm_store_maps_link",
         "label": "Google Maps link (for Упътване)"

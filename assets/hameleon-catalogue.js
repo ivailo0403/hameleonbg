@@ -116,7 +116,7 @@ if (!customElements.get('hameleon-catalogue')) {
         this.setTab(this.tab);
         /* On the product page nothing is chosen until the visitor picks, so the order never gets a colour they did not choose. */
         /* The catalogue page paints a sample colour on the wall, but the calculator only gets a colour the visitor chose. */
-        const fallback = this.hasAttribute('data-no-default') ? null : this.colorFromCode(this.tab === 'motivo' ? 'SS-001' : '0675', 'global');
+        const fallback = this.hasAttribute('data-no-default') ? null : this.colorFromCode(this.tab === 'motivo' ? 'S-001' : '0675', 'global');
         const fromUrl = this.colorFromCode(params.get('color'));
         /* Wait a tick so the calculator (defined in another deferred script) hears the first colour. */
         setTimeout(() => this.select(fromUrl || fallback, false, Boolean(fromUrl)), 0);
@@ -143,7 +143,7 @@ if (!customElements.get('hameleon-catalogue')) {
       colorFromCode(code, collection) {
         const value = String(code || '').trim();
         if (!value) return null;
-        /* Motivo codes carry their base letter (SS-012); a bare number counts only on a plaster page or tab. */
+        /* Motivo codes carry their base letter (S-012); a bare number counts only on a plaster page or tab. */
         const V = window.Hameleon.vitex;
         const wanted = V.collection(collection || '');
         if ((/^[sgt]/i.test(value) || this.tab === 'motivo') && !wanted) {
@@ -167,7 +167,7 @@ if (!customElements.get('hameleon-catalogue')) {
         }
         if (this.dataset.only !== 'motivo') {
           this.querySelector('[data-search]').placeholder = {
-            motivo: 'Код, напр. SS-012 или G5',
+            motivo: 'Код, напр. S-012 или G-5',
             global: 'Код или име, напр. 0675',
             colourful: 'Код, напр. CL 11 или 150-10 R',
           }[tab];
@@ -234,10 +234,10 @@ if (!customElements.get('hameleon-catalogue')) {
           const typed = q ? M.normalize(q, this.base === 'all' ? '' : this.base) : '';
           /* A typed base letter ("t7") searches that base, unless the page is locked to one. */
           let prefix = this.base === 'all' ? '' : M.base(this.base).prefix;
-          if (typed && /^[sgt]/i.test(q) && !this.lockedBase) prefix = typed.slice(0, 2);
+          if (typed && /^[sgt]/i.test(q) && !this.lockedBase) prefix = typed[0];
           items = this.motivo
             .filter((m) => !prefix || m[0].startsWith(prefix))
-            .filter((m) => !q || m[0] === typed || m[0].toLowerCase().includes(q) || (/^\d+$/.test(q) && String(parseInt(m[0].slice(3), 10)).startsWith(q)))
+            .filter((m) => !q || m[0] === typed || m[0].toLowerCase().includes(q) || (/^\d+$/.test(q) && String(parseInt(m[0].slice(2), 10)).startsWith(q)))
             .map((m) => {
               const color = M.find(m[0], '', this.dataset.motivoBase);
               return { code: m[0], label: m[0], name: color.name, style: `background-image:url('${window.Hameleon.thumb(color.image)}');background-color:#${m[1]}` };

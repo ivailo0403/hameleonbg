@@ -152,7 +152,18 @@
           {%- if block.settings.image != blank -%}
             {{ block.settings.image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '300, 500, 800', sizes: '(min-width: 990px) 25vw, 50vw', alt: block.settings.name }}
           {%- elsif block.settings.code != blank -%}
-            {%- assign file = 'hm-mz-' | append: block.settings.code | downcase | strip | append: '.jpg' -%}
+            {%- liquid
+              comment
+                Codes are S-012 / G-001 / T-007; the photo files keep the old double letter (hm-mz-ss-012.jpg).
+              endcomment
+              assign c = block.settings.code | downcase | strip
+              assign c_second = c | slice: 1
+              if c_second == '-'
+                assign c_first = c | slice: 0
+                assign c = c_first | append: c
+              endif
+              assign file = 'hm-mz-' | append: c | append: '.jpg'
+            -%}
             <img src="{{ file | asset_url }}" alt="{{ block.settings.name | escape }}" width="360" height="360" loading="lazy">
           {%- endif -%}
           <span class="hm-finish__name">{{ block.settings.name | escape }}</span>
@@ -196,7 +207,7 @@
             { "value": "motivo", "label": "Sand / Motivo" }
           ]
         },
-        { "type": "text", "id": "code", "label": "Motivo colour code (shows the real sample)", "info": "E.g. SS-012, GG-001 or TT-007. Used when there is no photo. Empty = the drawn texture." },
+        { "type": "text", "id": "code", "label": "Motivo colour code (shows the real sample)", "info": "E.g. S-012, G-001 or T-007. Used when there is no photo. Empty = the drawn texture." },
         { "type": "image_picker", "id": "image", "label": "Photo of the finish (optional)" }
       ]
     }
