@@ -1609,7 +1609,7 @@
         "type": "number",
         "id": "hm_free_ship_max_kg",
         "label": "Only up to (kg)",
-        "default": 15
+        "default": 20
       }
     ]
   },
