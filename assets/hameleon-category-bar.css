@@ -598,6 +598,14 @@
   .hm-catpanel__sub { padding: 1.5rem 1rem 1.5rem 2.6rem; font-size: 1.5rem; }
 }
 
+/* Small phones (under 390 px): tighter buttons so "Всички категории" and "Цветове" fit side by side. */
+@media screen and (max-width: 389px) {
+  .hm-catbar__inner { gap: 0.6rem; }
+  .hm-catbar__toggle { padding: 0 1rem; font-size: 1.3rem; }
+  .hm-catbar__chip { padding: 0 1rem; font-size: 1.25rem; }
+  .hm-catbar__chip svg { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hm-catpanel__card,
   .hm-catpanel__scrim,
