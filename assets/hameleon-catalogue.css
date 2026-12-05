@@ -1118,3 +1118,51 @@
     font-size: 1.15rem;
   }
 }
+
+/* Landing page, phones: fewer stacked blocks at the top. The store's category bar steps aside here
+   (ad visitors come for paint), the gift is a quiet line instead of a black pill, and the steps sit
+   apart from the headline as a slim progress row. Desktop is unchanged. */
+@media screen and (max-width: 749px) {
+  body:has(.hm-cat--funnel) [id$='__category-bar'] {
+    display: none;
+  }
+
+  .hm-cat--funnel {
+    padding-top: 2.4rem;
+  }
+
+  .hm-cat--funnel .hm-cat__head {
+    gap: 0.8rem;
+    margin-bottom: 2rem;
+  }
+
+  .hm-cat--funnel .hm-cat__teaser {
+    padding: 0;
+    background: none;
+    color: var(--hm-primary);
+    font-size: 1.45rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35rem;
+  }
+
+  .hm-cat--funnel .hm-cat__guide--funnel {
+    margin-left: 0;
+    margin-right: 0;
+    padding: 0.4rem;
+    border-radius: 1.4rem;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 0 0 1px var(--hm-border), 0 10px 24px -18px rgba(0, 0, 0, 0.5);
+  }
+
+  .hm-cat--funnel .hm-cat__guide--funnel button {
+    min-height: 3.8rem;
+    border-radius: 1rem;
+    font-size: 1.25rem;
+  }
+
+  .hm-cat--funnel .hm-cat__guide .is-now {
+    background: var(--hm-in-stock-bg);
+    box-shadow: none;
+  }
+}
