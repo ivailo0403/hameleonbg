@@ -436,6 +436,17 @@ if (!customElements.get('hameleon-catalogue')) {
               `<li><button type="button" data-code="${this.escape(color.code)}" data-col="global" aria-pressed="false" style="--c: ${this.escape(color.hex)}"><span class="hm-cat__popular-chip" aria-hidden="true"></span><span class="hm-cat__popular-name">${this.escape(color.name || '')}</span><span class="hm-cat__popular-code">№ ${this.escape(color.code)}</span></button></li>`
           )
           .join('');
+        const open = this.querySelector('[data-cat-all-open]');
+        const all = this.querySelector('[data-cat-all]');
+        if (open && all) {
+          open.addEventListener('click', () => {
+            all.hidden = false;
+            open.hidden = true;
+            open.setAttribute('aria-expanded', 'true');
+            this.render();
+            all.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
         row.addEventListener('click', (event) => {
           const chip = event.target.closest('[data-code]');
           if (chip) this.select(this.colorFromCode(chip.dataset.code, chip.dataset.col), true);
