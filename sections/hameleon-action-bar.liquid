@@ -46,12 +46,15 @@
     .hm-abar a:first-child { background: var(--hm-primary); }
     .hm-abar a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
     .hm-abar svg { width: 1.8rem; height: 1.8rem; }
+    .hm-abar__chip { width: 1.8rem; height: 1.8rem; border-radius: 50%; box-shadow: 0 0 0 2px #ffffff; }
+    .hm-abar a:first-child:has(.hm-abar__chip:not([hidden])) svg { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { .hm-abar { transition: none; } }
 {%- endstyle -%}
 <nav class="hm-abar" aria-label="Бързи действия" data-hm-abar>
   <a href="{{ section.settings.calc_link | default: '#kalkulator' }}" data-track="bar_calc">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>
+    <span class="hm-abar__chip" data-abar-chip hidden></span>
     {{- section.settings.calc_label | escape -}}
   </a>
   <a href="tel:{{ settings.hm_store_phone_link | escape }}" data-track="call">
@@ -84,6 +87,13 @@
     document.querySelectorAll('a[href*="google.com/maps"]:not([data-track])').forEach((a) =>
       a.addEventListener('click', () => track('directions', { page: window.location.pathname }))
     );
+    /* The chosen colour rides on the first button, so the visitor sees what the sum is for. */
+    const chip = bar.querySelector('[data-abar-chip]');
+    document.addEventListener('hameleon:color', (event) => {
+      const color = event.detail;
+      chip.hidden = !(color && color.hex && !color.custom);
+      if (!chip.hidden) chip.style.background = color.hex;
+    });
     const calc = document.getElementById('kalkulator');
     if (!calc || !('IntersectionObserver' in window)) return;
     new IntersectionObserver((entries) => {

@@ -298,6 +298,8 @@ if (!customElements.get('hameleon-paint-calc')) {
         this.trackTimer = setTimeout(() => {
           if (this.tracked) return;
           this.tracked = true;
+          /* The landing page ticks off its "Количество" step. */
+          document.dispatchEvent(new CustomEvent('hameleon:calc-done'));
           const product = this.querySelector('[data-product]:checked');
           window.Hameleon.track('calculation', {
             paint: product ? product.dataset.name : '',

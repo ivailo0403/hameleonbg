@@ -121,6 +121,7 @@ if (!customElements.get('hameleon-catalogue')) {
         /* Wait a tick so the calculator (defined in another deferred script) hears the first colour. */
         setTimeout(() => this.select(fromUrl || fallback, false, Boolean(fromUrl)), 0);
         this.restoreRecent();
+        this.renderPopular();
         this.buildGuide(params);
         this.loadOrder();
       }
@@ -226,7 +227,8 @@ if (!customElements.get('hameleon-catalogue')) {
       }
 
       render(keepLimit) {
-        if (!keepLimit) this.limit = window.matchMedia('(min-width: 990px)').matches ? 120 : 36;
+        /* The landing page keeps the phone grid short so the calculator stays close; "Покажи още" opens more. */
+        if (!keepLimit) this.limit = window.matchMedia('(min-width: 990px)').matches ? 120 : this.hasAttribute('data-funnel') ? 12 : 36;
         const q = this.query;
         let items;
         if (this.tab === 'motivo') {
@@ -308,6 +310,10 @@ if (!customElements.get('hameleon-catalogue')) {
         if (!calc) return;
         const esc = (t) => this.escape(String(t || '').slice(0, 60));
         this.fromCalc = Boolean(params.get('paint') || params.get('area'));
+        if (this.hasAttribute('data-funnel')) {
+          this.buildFunnel(calc);
+          return;
+        }
         if (this.fromCalc) {
           const coats = params.get('coats');
           const what = [params.get('paint'), params.get('area') ? `${esc(params.get('area')).replace('.', ',')} м²` : '', coats ? `${esc(coats)} ${coats === '1' ? 'ръка' : 'ръце'}` : '']
@@ -350,6 +356,92 @@ if (!customElements.get('hameleon-catalogue')) {
         }
       }
 
+      /*
+        Ad landing page: one page, three steps that stay on top (Цвят → Количество → Поръчка).
+        Each step is a button that scrolls to its part; they tick off as the visitor picks a colour,
+        gets a result and adds to the cart. The phone action bar does the "go to the calculator" job,
+        so there is no floating bar here.
+      */
+      buildFunnel(calc) {
+        const step = (key, num, long, short, small) =>
+          `<li data-step="${key}"><button type="button"><span class="hm-cat__guide-num" aria-hidden="true">${num}</span><span><strong><span class="hm-cat__guide-long">${long}</span><span class="hm-cat__guide-short">${short}</span></strong><small>${small}</small></span></button></li>`;
+        this.guide = document.createElement('nav');
+        this.guide.className = 'hm-cat__guide hm-cat__guide--funnel';
+        this.guide.setAttribute('aria-label', 'Стъпки');
+        this.guide.innerHTML =
+          '<ol>' +
+          step('color', '1', 'Изберете цвят', 'Цвят', 'Натиснете цвят') +
+          step('calc', '2', 'Изчислете количеството', 'Литри', 'Площ и брой ръце') +
+          step('cart', '3', 'Поръчайте и вземете', 'Поръчка', 'Готова до 30 минути') +
+          '</ol><p class="hm-cat__guide-hint" data-guide-hint></p>';
+        const head = this.querySelector('.hm-cat__head');
+        if (head) head.after(this.guide);
+        const targets = {
+          color: () => this.querySelector('.hm-cat__studio'),
+          calc: () => calc,
+          cart: () => this.querySelector('.hm-pc__result') || calc,
+        };
+        this.guide.querySelectorAll('[data-step]').forEach((li) =>
+          li.querySelector('button').addEventListener('click', () => {
+            const target = targets[li.dataset.step]();
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          })
+        );
+        this.funnelState = { color: false, calc: false, cart: false };
+        document.addEventListener('hameleon:calc-done', () => this.funnelDone('calc'));
+        document.addEventListener('hameleon:cart-updated', () => this.funnelDone('cart'));
+        this.renderFunnel();
+      }
+
+      funnelDone(key, small) {
+        if (!this.funnelState) return;
+        this.funnelState[key] = true;
+        if (small) this.guide.querySelector(`[data-step="${key}"] small`).textContent = small;
+        this.renderFunnel();
+      }
+
+      renderFunnel() {
+        const order = ['color', 'calc', 'cart'];
+        const now = order.find((key) => !this.funnelState[key]);
+        order.forEach((key, i) => {
+          const li = this.guide.querySelector(`[data-step="${key}"]`);
+          const done = this.funnelState[key];
+          li.classList.toggle('is-done', done);
+          li.classList.toggle('is-now', key === now);
+          li.querySelector('.hm-cat__guide-num').textContent = done ? '✓' : String(i + 1);
+          if (key === now) li.querySelector('button').setAttribute('aria-current', 'step');
+          else li.querySelector('button').removeAttribute('aria-current');
+        });
+        const hints = {
+          color: 'Натиснете цвят и вижте стената.',
+          calc: 'Въведете площта в калкулатора по-долу.',
+          cart: 'Добавете боята в количката.',
+        };
+        this.guide.querySelector('[data-guide-hint]').textContent = now
+          ? hints[now]
+          : 'Готово. Боята е в количката.';
+      }
+
+      /* Big quick picks above the full catalogue (landing page). */
+      renderPopular() {
+        const row = this.querySelector('[data-popular]');
+        if (!row) return;
+        const codes = row.dataset.popular.split(',').map((code) => code.trim()).filter(Boolean);
+        row.innerHTML = codes
+          .map((code) => this.colorFromCode(code, 'global'))
+          .filter(Boolean)
+          .slice(0, 8)
+          .map(
+            (color) =>
+              `<li><button type="button" data-code="${this.escape(color.code)}" data-col="global" aria-pressed="false" style="--c: ${this.escape(color.hex)}"><span class="hm-cat__popular-chip" aria-hidden="true"></span><span class="hm-cat__popular-name">${this.escape(color.name || '')}</span><span class="hm-cat__popular-code">№ ${this.escape(color.code)}</span></button></li>`
+          )
+          .join('');
+        row.addEventListener('click', (event) => {
+          const chip = event.target.closest('[data-code]');
+          if (chip) this.select(this.colorFromCode(chip.dataset.code, chip.dataset.col), true);
+        });
+      }
+
       toggleGuideFloat() {
         if (!this.float) return;
         this.float.hidden = !(this.picked && !this.calcInView);
@@ -357,6 +449,10 @@ if (!customElements.get('hameleon-catalogue')) {
 
       /* A colour the visitor chose: tick step 2, light step 3, show the bar. */
       guidePicked(color) {
+        if (this.funnelState) {
+          this.funnelDone('color', color.custom ? color.code : [`№ ${color.code}`, color.name].filter(Boolean).join(' · '));
+          return;
+        }
         if (!this.float) return;
         this.picked = true;
         const chip = this.float.querySelector('.hm-pcol-float__chip');
@@ -437,6 +533,9 @@ if (!customElements.get('hameleon-catalogue')) {
         const col = color.collection ? window.Hameleon.vitex.collection(color.collection).key : '';
         const inGrid = color.custom ? null : this.grid.querySelector(`[data-code="${CSS.escape(color.code)}"]${col ? `[data-col="${col}"]` : ''}`);
         if (inGrid) inGrid.setAttribute('aria-pressed', 'true');
+        this.querySelectorAll('[data-popular] [data-code]').forEach((el) =>
+          el.setAttribute('aria-pressed', String(!color.custom && el.dataset.code === color.code && (!col || col === 'global')))
+        );
 
         if (userAction && !color.custom) {
           this.remember(color);

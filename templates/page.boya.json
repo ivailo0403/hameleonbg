@@ -1,40 +1,7 @@
 {
   "sections": {
-    "hero": {
-      "type": "hameleon-hero",
-      "settings": {
-        "eyebrow": "Тониране на боя · Велико Търново",
-        "heading": "Изберете цвят онлайн.",
-        "heading_highlight": "Вземете го тониран.",
-        "text": "Над 2000 цвята Vitex, тонирани пред Вас за 5–8 минути. Сметнете колко боя Ви трябва, поръчайте и я вземете от бул. „България“ 21 до 30 минути.",
-        "button_label_1": "Изчислете боята",
-        "primary_to_calculator": true,
-        "button_label_2": "Изберете цвят",
-        "button_link_2": "/pages/katalog-tsvetove",
-        "trust_1": "От 2003 г. в града",
-        "trust_2": "Готова за 30 минути",
-        "trust_3": "Плащане в магазина",
-        "wall_colors": "Blue Bliss|#0095AB\nMeringue|#279E8F\nDelicate Honeysweet|#BCAB99\nImpulse|#D19759\nSeptember Song|#D4D7C6\nFlorida Waters|#334B85\nOrchid Orchestra|#896785\nAu Natural|#E4DFCD",
-        "wall_from_link": true,
-        "wall_to_calculator": true,
-        "wall_button_label": "Сметнете",
-        "ready_title": "",
-        "card_link_label": "Всички 2016 цвята",
-        "tools_title": ""
-      }
-    },
-    "calculator": {
-      "type": "hameleon-calculator",
-      "settings": {
-        "eyebrow": "Калкулатор",
-        "heading": "Колко боя Ви трябва?",
-        "text": "Изберете боята, въведете квадратурата и вижте колко литра и кои опаковки Ви трябват. Ние ще проверим сметката и на щанда.",
-        "default_coats": "2",
-        "warning": "<p><strong>Важно!</strong> По технология преди всяка боя трябва да има <strong>грунд</strong> и да се минат <strong>две ръце</strong>.</p>",
-        "footnote": "Разходната норма зависи от основата. Проверяваме сметката и на щанда.",
-        "padding_top": 48,
-        "padding_bottom": 56
-      },
+    "catalogue": {
+      "type": "hameleon-paint-catalogue",
       "blocks": {
         "product-1": {
           "type": "product",
@@ -187,7 +154,22 @@
         "product-9",
         "product-10",
         "product-11"
-      ]
+      ],
+      "settings": {
+        "eyebrow": "Тониране на боя · Велико Търново",
+        "heading": "Изберете цвят онлайн. Вземете го тониран.",
+        "text": "Натиснете цвят и вижте стената. Сметнете колко боя Ви трябва и я поръчайте. Тонираме я и Ви чака в магазина до 30 минути.",
+        "funnel": true,
+        "ticks": "От 2003 г. в града\nГотова за 30 минути\nПлащане в магазина",
+        "popular_title": "Най-търсени цветове",
+        "popular": "0675, 0696, 0189, 0989, 0426, 0599, 1207, 0222",
+        "calc_eyebrow": "Стъпка 2 · Количество",
+        "calc_heading": "Колко боя Ви трябва?",
+        "calc_text": "Изберете боята, въведете квадратурата и вижте колко литра и кои опаковки Ви трябват. Ние ще проверим сметката и на щанда.",
+        "default_coats": "2",
+        "warning": "<p><strong>Важно!</strong> По технология преди всяка боя трябва да има <strong>грунд</strong> и да се минат <strong>две ръце</strong>.</p>",
+        "footnote": "Цветът на екрана е ориентировъчен. Разходната норма зависи от основата; проверяваме сметката на щанда."
+      }
     },
     "why": {
       "type": "hameleon-points",
@@ -301,8 +283,7 @@
     }
   },
   "order": [
-    "hero",
-    "calculator",
+    "catalogue",
     "why",
     "ad_code",
     "store",
