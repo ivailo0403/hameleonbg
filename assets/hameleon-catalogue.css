@@ -827,3 +827,210 @@
     animation: none;
   }
 }
+
+/* ---------- Ad landing page (data-funnel): one page, three steps ---------- */
+.hm-cat--funnel .hm-cat__head {
+  margin-bottom: 1.6rem;
+}
+
+.hm-cat__ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--hm-text-strong);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.hm-cat__ticks li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hm-cat__ticks li::before {
+  content: '✓';
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--hm-in-stock-bg);
+  color: var(--hm-in-stock);
+  font-size: 1.1rem;
+}
+
+/* The steps stay on top while the visitor scrolls (they sit under the theme header). */
+.hm-cat__guide--funnel {
+  position: sticky;
+  top: 0.8rem;
+  z-index: 6;
+  background: rgba(244, 246, 245, 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.5);
+}
+
+.hm-cat__guide--funnel li {
+  padding: 0;
+}
+
+.hm-cat__guide--funnel button {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 4.8rem;
+  padding: 1rem;
+  border: 0;
+  border-radius: 1.4rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hm-cat__guide--funnel button:focus-visible {
+  outline: 2px solid var(--hm-primary);
+  outline-offset: 2px;
+}
+
+.hm-cat__guide--funnel button > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.hm-cat__guide--funnel .is-done strong {
+  color: var(--hm-in-stock);
+}
+
+/* Quick picks: eight big swatches with names, before the 2016-colour catalogue. */
+.hm-cat__popular {
+  margin-bottom: 1.6rem;
+  padding: 1.6rem;
+  border-radius: 1.8rem;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--hm-border), var(--hm-shadow-sm);
+}
+
+.hm-cat__popular-title {
+  margin: 0 0 1.2rem;
+  color: var(--hm-text-strong);
+  font-family: var(--hm-font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.hm-cat__popular-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hm-cat__popular-row button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hm-text-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hm-cat__popular-chip {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 1.4rem;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s var(--hm-ease), box-shadow 0.2s var(--hm-ease);
+}
+
+.hm-cat__popular-row button:hover .hm-cat__popular-chip {
+  transform: translateY(-2px);
+}
+
+.hm-cat__popular-row [aria-pressed='true'] .hm-cat__popular-chip {
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px var(--hm-primary);
+}
+
+.hm-cat__popular-row button:focus-visible {
+  outline: 2px solid var(--hm-primary);
+  outline-offset: 3px;
+  border-radius: 1.4rem;
+}
+
+.hm-cat__popular-name {
+  overflow: hidden;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hm-cat__popular-code {
+  margin-top: -0.2rem;
+  color: var(--hm-text-muted);
+  font-size: 1.15rem;
+}
+
+.hm-cat__popular-more {
+  margin: 1.2rem 0 0;
+  color: var(--hm-text-muted);
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+@media screen and (max-width: 749px) {
+  .hm-cat--funnel {
+    padding-top: 2rem;
+  }
+
+  .hm-cat--funnel .hm-cat__title {
+    font-size: 3rem;
+  }
+
+  .hm-cat__guide--funnel {
+    margin-left: -0.8rem;
+    margin-right: -0.8rem;
+  }
+
+  .hm-cat__guide--funnel button {
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 4.4rem;
+    padding: 0.6rem 0.4rem;
+  }
+
+  .hm-cat__guide--funnel .hm-cat__guide-hint {
+    margin-top: 0.4rem;
+    font-size: 1.25rem;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-cat__popular-chip {
+    transition: none;
+  }
+}
+
+/* On the landing page the three steps on top are the only numbering; the calculator's own 1–4 would compete. */
+.hm-cat--funnel .hm-pc__num {
+  display: none;
+}

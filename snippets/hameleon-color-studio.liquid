@@ -5,6 +5,8 @@
   - only: {String} 'vitex' (the two Vitex collections) or 'motivo' (no tabs) (optional, all three by default)
   - go_label: {String} the button on the room card (optional)
   - base_prefix: {String} S, G or T on a plaster product page, for the search hint (optional)
+  - popular: {String} Vitex codes, comma separated, shown as big quick picks above the catalogue (optional)
+  - popular_title: {String} the title over them (optional)
 {%- endcomment -%}
 <div class="hm-cat__studio">
   <div class="hm-cat__stage">
@@ -28,6 +30,13 @@
   </div>
 
   <div class="hm-cat__browser" id="katalog">
+    {%- if popular != blank -%}
+      <div class="hm-cat__popular">
+        <p class="hm-cat__popular-title">{{ popular_title | default: 'Най-търсени' | escape }}</p>
+        <ul class="hm-cat__popular-row" data-popular="{{ popular | escape }}" aria-label="{{ popular_title | default: 'Най-търсени' | escape }}"></ul>
+        <p class="hm-cat__popular-more">или изберете от всички цветове по-долу</p>
+      </div>
+    {%- endif -%}
     {%- unless only == 'motivo' -%}
       <div class="hm-cat__tabs{% if only == blank %} hm-cat__tabs--3{% endif %}" role="tablist">
         <button type="button" class="hm-cat__tab" role="tab" aria-selected="true" data-tab="global">Vitex Global<small>1320 цвята</small></button>
