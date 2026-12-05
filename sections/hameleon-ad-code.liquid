@@ -158,8 +158,8 @@
     <div class="hm-adcode" data-reveal>
       <span class="hm-adcode__wheel" aria-hidden="true"></span>
       <div class="hm-adcode__copy">
-        <h2>{{ section.settings.heading | escape }}</h2>
-        {%- if section.settings.text != blank -%}<p>{{ section.settings.text | escape }}</p>{%- endif -%}
+        <h2 data-scratch-title data-after="{{ section.settings.revealed_heading | escape }}">{{ section.settings.heading | escape }}</h2>
+        {%- if section.settings.text != blank -%}<p data-scratch-text data-after="{{ section.settings.revealed_text | escape }}">{{ section.settings.text | escape }}</p>{%- endif -%}
       </div>
       <div class="hm-adcode__side">
         {%- if section.settings.scratch -%}
@@ -204,7 +204,12 @@
       wrap.classList.add('is-revealed');
       code.removeAttribute('aria-hidden');
       canvas.setAttribute('aria-hidden', 'true');
-      status.textContent = 'Покажете кода на касата и вземете наградата.';
+      status.textContent = 'Кодът остава на този телефон.';
+      /* After the reveal the card stops saying "scratch": it tells them what to do with the code. */
+      const section = wrap.closest('.hm-adcode');
+      [section.querySelector('[data-scratch-title]'), section.querySelector('[data-scratch-text]')].forEach((el) => {
+        if (el && el.dataset.after) el.textContent = el.dataset.after;
+      });
       try { localStorage.setItem(card.dataset.key, '1'); } catch (e) {}
       if (byHand && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         for (let i = 0; i < 14; i++) {
@@ -325,8 +330,10 @@
   "tag": "div",
   "class": "section",
   "settings": [
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Изтрийте боята. Покажете кода на касата." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Изтрийте боята и вижте кода" },
     { "type": "textarea", "id": "text", "label": "Text", "default": "Купете боя над 40 € и спечелете мистериозна награда." },
+    { "type": "text", "id": "revealed_heading", "label": "Heading after the reveal", "default": "Покажете този код на касата" },
+    { "type": "textarea", "id": "revealed_text", "label": "Text after the reveal", "default": "При покупка на боя над 40 € получавате мистериозна награда." },
     { "type": "text", "id": "code", "label": "Code to show", "default": "U4HX-XVYT" },
     { "type": "checkbox", "id": "scratch", "label": "Scratch card", "default": true, "info": "Visitors rub off a coat of paint to see the code. Once seen, it stays visible on that phone." },
     { "type": "text", "id": "scratch_hint", "label": "Scratch card hint", "default": "Търкайте с пръст или с мишката." },
