@@ -1081,3 +1081,14 @@
   line-height: 1.45;
   opacity: 0.85;
 }
+
+/* "Поръчайте във Viber": Viber purple, under "Добавете в количката". */
+.hm-pc__actions .hm-pc__viber {
+  background: #7360f2;
+  color: #ffffff;
+  border: 0;
+}
+
+.hm-pc__actions .hm-pc__viber:hover {
+  background: #5e4bd9;
+}

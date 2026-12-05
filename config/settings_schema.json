@@ -40,6 +40,12 @@
       },
       {
         "type": "text",
+        "id": "hm_viber_phone",
+        "label": "Viber number for orders",
+        "info": "International, e.g. +359895001044. Empty: the store phone."
+      },
+      {
+        "type": "text",
         "id": "hm_store_map_point",
         "label": "Map pin (lat,lng or place name)",
         "default": "43.0787713,25.621173",
