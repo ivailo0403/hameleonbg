@@ -34,8 +34,9 @@
       <div class="hm-cat__popular">
         <p class="hm-cat__popular-title">{{ popular_title | default: 'Най-търсени' | escape }}</p>
         <ul class="hm-cat__popular-row" data-popular="{{ popular | escape }}" aria-label="{{ popular_title | default: 'Най-търсени' | escape }}"></ul>
-        <p class="hm-cat__popular-more">или изберете от всички цветове по-долу</p>
+        <button type="button" class="hm-cat__all-open" data-cat-all-open aria-expanded="false">Всички 2016 цвята и търсене по код <span aria-hidden="true">↓</span></button>
       </div>
+      <div class="hm-cat__all" data-cat-all hidden>
     {%- endif -%}
     {%- unless only == 'motivo' -%}
       <div class="hm-cat__tabs{% if only == blank %} hm-cat__tabs--3{% endif %}" role="tablist">
@@ -56,5 +57,6 @@
     </div>
     <p class="hm-cat__count" data-count></p>
     <div class="hm-cat__grid" data-grid></div>
+    {%- if popular != blank -%}</div>{%- endif -%}
   </div>
 </div>

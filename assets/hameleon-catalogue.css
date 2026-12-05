@@ -1034,3 +1034,87 @@
 .hm-cat--funnel .hm-pc__num {
   display: none;
 }
+
+/* Landing page, simplified: gift teaser, collapsed full catalogue, less text on phones. */
+.hm-cat__teaser {
+  justify-self: start;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: var(--hm-radius-pill);
+  background: #141618;
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hm-cat__teaser:focus-visible {
+  outline: 2px solid var(--hm-primary);
+  outline-offset: 2px;
+}
+
+.hm-cat__all-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 4.8rem;
+  margin-top: 1.4rem;
+  border: 0;
+  border-radius: 1.4rem;
+  background: var(--hm-surface-sunken);
+  color: var(--hm-text-strong);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hm-cat__all-open:focus-visible {
+  outline: 2px solid var(--hm-primary);
+  outline-offset: 2px;
+}
+
+@media screen and (max-width: 749px) {
+  .hm-cat--funnel .hm-cat__ticks,
+  .hm-cat--funnel .hm-cat__guide-hint,
+  .hm-cat--funnel .hm-cat__scenes,
+  .hm-cat--funnel .hm-cat__recent,
+  .hm-cat--funnel .hm-cat__popular-code,
+  .hm-cat--funnel .hm-cat__popular-title {
+    display: none;
+  }
+
+  .hm-cat--funnel .hm-cat__head {
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .hm-cat--funnel .hm-cat__title {
+    font-size: 2.8rem;
+  }
+
+  .hm-cat--funnel .hm-cat__guide {
+    margin-bottom: 1.2rem;
+  }
+
+  .hm-cat--funnel .hm-cat__studio {
+    gap: 1.2rem;
+  }
+
+  .hm-cat--funnel .hm-cat__popular {
+    padding: 1.2rem;
+  }
+
+  .hm-cat--funnel .hm-cat__popular-row {
+    gap: 0.8rem;
+  }
+
+  .hm-cat--funnel .hm-cat__popular-name {
+    font-size: 1.15rem;
+  }
+}
