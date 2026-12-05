@@ -57,6 +57,85 @@
     letter-spacing: 0.06em;
   }
   .hm-adcode small { font-size: 1.3rem; color: #a9b0b2; }
+
+  /* Scratch card: a coat of wet paint over the code; the visitor rubs it off with a finger or the mouse. */
+  .hm-scratch {
+    position: relative;
+    justify-self: start;
+    width: min(100%, 32rem);
+    height: 9.6rem;
+    border-radius: 1.6rem;
+    background: var(--hm-gradient-deep);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .hm-scratch__code {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    font-family: var(--hm-font-display);
+    font-weight: 800;
+    font-size: 3rem;
+    letter-spacing: 0.08em;
+  }
+  .hm-scratch canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+    transition: opacity 0.5s ease;
+  }
+  .hm-scratch canvas:active { cursor: grabbing; }
+  .hm-scratch.is-revealed canvas { opacity: 0; pointer-events: none; }
+  .hm-scratch.is-revealed .hm-scratch__code { animation: hm-scratch-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }
+  @keyframes hm-scratch-pop { 0% { transform: scale(0.8); } 100% { transform: scale(1); } }
+  .hm-scratch__drop {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50% 50% 50% 0;
+    background: var(--c);
+    pointer-events: none;
+    animation: hm-scratch-drop 0.9s ease-out forwards;
+  }
+  @keyframes hm-scratch-drop {
+    0% { transform: translate(-50%, -50%) scale(0.4) rotate(-45deg); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1) rotate(-45deg); opacity: 0; }
+  }
+  .hm-adcode .hm-scratch__hint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.2rem;
+    font-size: 1.3rem;
+    color: #a9b0b2;
+  }
+  .hm-scratch__skip {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.3rem;
+    cursor: pointer;
+  }
+  .hm-scratch__skip:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+  .hm-scratch-wrap.is-revealed .hm-scratch__skip { display: none; }
+  .hm-scratch-wrap { display: grid; gap: 1rem; justify-items: start; }
+  @media (prefers-reduced-motion: reduce) {
+    .hm-scratch canvas, .hm-scratch__code { transition: none; animation: none; }
+    .hm-scratch__drop { display: none; }
+  }
   @media screen and (min-width: 750px) {
     .hm-adcode {
       grid-template-columns: 1fr auto;
@@ -67,6 +146,8 @@
     .hm-adcode__copy { display: grid; gap: 1.2rem; }
     .hm-adcode__side { display: grid; gap: 1rem; justify-items: end; text-align: right; }
     .hm-adcode__code { justify-self: end; font-size: 3rem; }
+    .hm-scratch-wrap { justify-items: end; }
+    .hm-adcode .hm-scratch__hint { justify-content: flex-end; }
   }
   @media screen and (max-width: 749px) {
     .hm-adcode__copy, .hm-adcode__side { display: grid; gap: 1.2rem; }
@@ -81,21 +162,174 @@
         {%- if section.settings.text != blank -%}<p>{{ section.settings.text | escape }}</p>{%- endif -%}
       </div>
       <div class="hm-adcode__side">
-        <span class="hm-adcode__code">{{ section.settings.code | escape }}</span>
+        {%- if section.settings.scratch -%}
+          <div class="hm-scratch-wrap" data-scratch-wrap>
+            <div class="hm-scratch" data-scratch data-key="hm-scratch-{{ section.settings.code | handleize }}">
+              <span class="hm-scratch__code" data-scratch-code aria-hidden="true">{{ section.settings.code | escape }}</span>
+              <canvas aria-label="Изтрийте боята, за да видите кода" role="img" data-scratch-canvas></canvas>
+            </div>
+            <p class="hm-scratch__hint">
+              <span data-scratch-status aria-live="polite">{{ section.settings.scratch_hint | escape }}</span>
+              <button type="button" class="hm-scratch__skip" data-scratch-skip>Покажи кода</button>
+            </p>
+          </div>
+        {%- else -%}
+          <span class="hm-adcode__code">{{ section.settings.code | escape }}</span>
+        {%- endif -%}
         {%- if section.settings.small != blank -%}<small>{{ section.settings.small | escape }}</small>{%- endif -%}
       </div>
     </div>
   </div>
 </section>
+{%- if section.settings.scratch -%}
+<script>
+  (() => {
+    const wrap = document.querySelector('#shopify-section-{{ section.id }} [data-scratch-wrap]');
+    if (!wrap) return;
+    const card = wrap.querySelector('[data-scratch]');
+    const canvas = wrap.querySelector('[data-scratch-canvas]');
+    const code = wrap.querySelector('[data-scratch-code]');
+    const status = wrap.querySelector('[data-scratch-status]');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const colors = ['#0095AB', '#279E8F', '#D19759', '#896785', '#2E4C8B', '#C9A961'];
+    let revealed = false;
+    let drawing = false;
+    let last = null;
+    let moves = 0;
+
+    const reveal = (byHand) => {
+      if (revealed) return;
+      revealed = true;
+      card.classList.add('is-revealed');
+      wrap.classList.add('is-revealed');
+      code.removeAttribute('aria-hidden');
+      canvas.setAttribute('aria-hidden', 'true');
+      status.textContent = 'Покажете кода на касата и вземете наградата.';
+      try { localStorage.setItem(card.dataset.key, '1'); } catch (e) {}
+      if (byHand && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        for (let i = 0; i < 14; i++) {
+          const drop = document.createElement('span');
+          const angle = (Math.PI * 2 * i) / 14;
+          drop.className = 'hm-scratch__drop';
+          drop.style.setProperty('--c', colors[i % colors.length]);
+          drop.style.setProperty('--x', `${Math.cos(angle) * (60 + Math.random() * 60)}px`);
+          drop.style.setProperty('--y', `${Math.sin(angle) * (30 + Math.random() * 30)}px`);
+          card.appendChild(drop);
+          setTimeout(() => drop.remove(), 1000);
+        }
+      }
+      if (byHand !== null) {
+        const track = window.Hameleon && window.Hameleon.track;
+        if (track) track('code_reveal', { page: window.location.pathname });
+        else if (window.Shopify && Shopify.analytics && Shopify.analytics.publish) Shopify.analytics.publish('hameleon_code_reveal', { page: window.location.pathname });
+      }
+    };
+
+    /* Seen before on this phone: the code is simply there at the till. */
+    try {
+      if (localStorage.getItem(card.dataset.key)) {
+        reveal(null);
+        return;
+      }
+    } catch (e) {}
+
+    /* The paint coat: soft colour bands, a few drips and the instruction. */
+    const paint = () => {
+      const rect = card.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * ratio);
+      canvas.height = Math.round(rect.height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const w = rect.width;
+      const h = rect.height;
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      colors.forEach((c, i) => grad.addColorStop(i / (colors.length - 1), c));
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalAlpha = 0.18;
+      for (let i = 0; i < 40; i++) {
+        ctx.fillStyle = i % 2 ? '#ffffff' : '#000000';
+        ctx.beginPath();
+        ctx.ellipse(Math.random() * w, Math.random() * h, 6 + Math.random() * 26, 3 + Math.random() * 8, Math.random() * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.round(h * 0.2)}px Manrope, Montserrat, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+      ctx.shadowBlur = 6;
+      ctx.fillText('Изтрийте боята ☝', w / 2, h / 2);
+      ctx.shadowBlur = 0;
+    };
+
+    const cleared = () => {
+      const { width, height } = canvas;
+      const data = ctx.getImageData(0, 0, width, height).data;
+      let empty = 0;
+      let total = 0;
+      for (let i = 3; i < data.length; i += 4 * 16) {
+        total++;
+        if (data[i] === 0) empty++;
+      }
+      return empty / total;
+    };
+
+    const point = (event) => {
+      const rect = canvas.getBoundingClientRect();
+      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    };
+
+    const scrape = (p) => {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = Math.max(36, canvas.getBoundingClientRect().height * 0.42);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo((last || p).x, (last || p).y);
+      ctx.lineTo(p.x + 0.1, p.y + 0.1);
+      ctx.stroke();
+      last = p;
+      if (++moves % 6 === 0 && cleared() > 0.5) reveal(true);
+    };
+
+    canvas.addEventListener('pointerdown', (event) => {
+      drawing = true;
+      last = null;
+      canvas.setPointerCapture(event.pointerId);
+      scrape(point(event));
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (drawing) scrape(point(event));
+    });
+    const stop = () => {
+      drawing = false;
+      last = null;
+      if (!revealed && cleared() > 0.5) reveal(true);
+    };
+    canvas.addEventListener('pointerup', stop);
+    canvas.addEventListener('pointercancel', stop);
+    wrap.querySelector('[data-scratch-skip]').addEventListener('click', () => reveal(false));
+
+    paint();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!revealed && moves === 0) paint(); });
+    window.addEventListener('resize', () => { if (!revealed && moves === 0) paint(); });
+  })();
+</script>
+{%- endif -%}
 {% schema %}
 {
   "name": "Хамелеон: ad code",
   "tag": "div",
   "class": "section",
   "settings": [
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Покажете този код на касата" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Изтрийте боята. Покажете кода на касата." },
     { "type": "textarea", "id": "text", "label": "Text", "default": "Купете боя над 40 € и спечелете мистериозна награда." },
     { "type": "text", "id": "code", "label": "Code to show", "default": "U4HX-XVYT" },
+    { "type": "checkbox", "id": "scratch", "label": "Scratch card", "default": true, "info": "Visitors rub off a coat of paint to see the code. Once seen, it stays visible on that phone." },
+    { "type": "text", "id": "scratch_hint", "label": "Scratch card hint", "default": "Търкайте с пръст или с мишката." },
     { "type": "text", "id": "small", "label": "Small print", "default": "Една награда на покупка, до изчерпване. Важи в магазина на бул. „България“ 21." },
     { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Top padding", "default": 48 },
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Bottom padding", "default": 24 }
