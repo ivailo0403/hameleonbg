@@ -162,7 +162,9 @@
     },
     "action_bar": {
       "type": "hameleon-action-bar",
-      "settings": {}
+      "settings": {
+        "show_bar": false
+      }
     }
   },
   "order": [
