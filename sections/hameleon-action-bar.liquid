@@ -1,0 +1,108 @@
+{%- comment -%}
+  Хамелеон: phone-only action bar for ad landing pages: Изчислете · Обадете се · Упътване.
+  It steps aside while the calculator (#kalkulator) is on screen, because the calculator has its own result bar.
+  Each tap sends a customer event (hameleon_bar_calc, hameleon_call, hameleon_directions); see Settings → Customer events.
+  Phone, map pin and maps link come from Theme settings → Хамелеон: магазин.
+{%- endcomment -%}
+{%- liquid
+  assign destination = settings.hm_store_map_point | default: settings.hm_store_address | url_encode
+  assign directions = 'https://www.google.com/maps/dir/?api=1&destination=' | append: destination
+  assign maps_link = settings.hm_store_maps_link | default: directions
+-%}
+{%- style -%}
+  .hm-abar { display: none; }
+  @media screen and (max-width: 749px) {
+    body:has(.hm-abar) { padding-bottom: 8.4rem; }
+    .hm-abar {
+      position: fixed;
+      left: 1rem;
+      right: 1rem;
+      bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 0.6rem;
+      padding: 0.6rem;
+      border-radius: 1.8rem;
+      background: #1a1c1e;
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .hm-abar.is-away { transform: translateY(130%); opacity: 0; pointer-events: none; }
+    .hm-abar a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      min-height: 5.2rem;
+      border-radius: 1.3rem;
+      color: #ffffff;
+      text-decoration: none;
+      font-family: var(--hm-font-body);
+      font-weight: 800;
+      font-size: 1.3rem;
+    }
+    .hm-abar a:first-child { background: var(--hm-primary); }
+    .hm-abar a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+    .hm-abar svg { width: 1.8rem; height: 1.8rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hm-abar { transition: none; } }
+{%- endstyle -%}
+<nav class="hm-abar" aria-label="Бързи действия" data-hm-abar>
+  <a href="{{ section.settings.calc_link | default: '#kalkulator' }}" data-track="bar_calc">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>
+    {{- section.settings.calc_label | escape -}}
+  </a>
+  <a href="tel:{{ settings.hm_store_phone_link | escape }}" data-track="call">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+    {{- section.settings.call_label | escape -}}
+  </a>
+  <a href="{{ maps_link }}" target="_blank" rel="noopener" data-track="directions">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    {{- section.settings.directions_label | escape -}}
+  </a>
+</nav>
+<script>
+  (() => {
+    const bar = document.querySelector('[data-hm-abar]');
+    if (!bar) return;
+    window.Hameleon = window.Hameleon || {};
+    const track = (name, data) => {
+      if (window.Hameleon.track) return window.Hameleon.track(name, data);
+      try {
+        if (window.Shopify && Shopify.analytics && Shopify.analytics.publish) Shopify.analytics.publish(`hameleon_${name}`, data || {});
+      } catch (e) {}
+    };
+    bar.querySelectorAll('[data-track]').forEach((a) =>
+      a.addEventListener('click', () => track(a.dataset.track, { page: window.location.pathname }))
+    );
+    /* Also count the store card's Упътване and phone links on this page. */
+    document.querySelectorAll('a[href^="tel:"]:not([data-track])').forEach((a) =>
+      a.addEventListener('click', () => track('call', { page: window.location.pathname }))
+    );
+    document.querySelectorAll('a[href*="google.com/maps"]:not([data-track])').forEach((a) =>
+      a.addEventListener('click', () => track('directions', { page: window.location.pathname }))
+    );
+    const calc = document.getElementById('kalkulator');
+    if (!calc || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver((entries) => {
+      bar.classList.toggle('is-away', entries[entries.length - 1].isIntersecting);
+    }, { threshold: 0.1 }).observe(calc);
+  })();
+</script>
+{% schema %}
+{
+  "name": "Хамелеон: action bar",
+  "tag": "div",
+  "class": "section",
+  "settings": [
+    { "type": "paragraph", "content": "Shows on phones only. Phone number and map come from Theme settings → Хамелеон: магазин." },
+    { "type": "text", "id": "calc_label", "label": "First button", "default": "Изчислете" },
+    { "type": "url", "id": "calc_link", "label": "First button link (empty: the calculator)" },
+    { "type": "text", "id": "call_label", "label": "Call button", "default": "Обадете се" },
+    { "type": "text", "id": "directions_label", "label": "Directions button", "default": "Упътване" }
+  ],
+  "presets": [{ "name": "Хамелеон: action bar" }]
+}
+{% endschema %}

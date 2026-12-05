@@ -68,6 +68,89 @@
   .hm-points--plain .hm-points__item-text {
     font-size: 1.5rem;
   }
+
+  /* "icons": the ad landing page's "why us" row: big heading, white layered cards with a gradient icon tile. */
+  .hm-points--icons .hm-points__inner {
+    gap: 2.8rem;
+  }
+
+  .hm-points--icons .hm-points__title {
+    font-size: clamp(2.8rem, 4.2vw, 4.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    max-width: 24ch;
+  }
+
+  .hm-points--icons .hm-points__item {
+    display: grid;
+    grid-template-columns: 4.8rem 1fr;
+    column-gap: 1.6rem;
+    align-items: start;
+    align-content: start;
+    padding: 2rem;
+    border: 1px solid var(--hm-border);
+    border-radius: 1.8rem;
+    background: #ffffff;
+    box-shadow: var(--hm-shadow-sm);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .hm-points--icons .hm-points__item:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--hm-shadow-md);
+  }
+
+  .hm-points__icon {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: 1.4rem;
+    background: var(--hm-gradient-deep);
+    color: #ffffff;
+    box-shadow: var(--hm-shadow-green);
+  }
+
+  .hm-points__icon svg {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+
+  .hm-points--icons .hm-points__item-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+  }
+
+  .hm-points--icons .hm-points__item-text {
+    font-size: 1.5rem;
+    line-height: 1.55;
+    color: var(--hm-text-muted);
+  }
+
+  @media screen and (min-width: 990px) {
+    .hm-points--icons .hm-points__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.6rem;
+    }
+
+    .hm-points--icons .hm-points__item {
+      grid-template-columns: 1fr;
+      row-gap: 1.2rem;
+      padding: 2.4rem;
+    }
+
+    .hm-points--icons .hm-points__icon {
+      grid-row: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hm-points--icons .hm-points__item {
+      transition: none;
+    }
+  }
 {%- endstyle -%}
 
 <section class="hm-section hm-points-{{ section.id }} hm-points--{{ section.settings.style }} color-{{ section.settings.color_scheme }} gradient">
@@ -84,6 +167,8 @@
       <li class="hm-points__item" {{ block.shopify_attributes }}>
         {%- if section.settings.style == 'cards' -%}
           <span class="hm-points__num" aria-hidden="true">{{ forloop.index }}</span>
+        {%- elsif section.settings.style == 'icons' -%}
+          <span class="hm-points__icon" aria-hidden="true">{%- render 'hameleon-icon', icon: block.settings.icon -%}</span>
         {%- endif -%}
         <span class="hm-points__item-title">{{ block.settings.title | escape }}</span>
         <span class="hm-points__item-text">{{ block.settings.text | escape }}</span>
@@ -113,7 +198,8 @@
       "default": "cards",
       "options": [
         { "value": "cards", "label": "Numbered cards" },
-        { "value": "plain", "label": "Plain row" }
+        { "value": "plain", "label": "Plain row" },
+        { "value": "icons", "label": "Cards with icons" }
       ]
     },
     { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
@@ -125,6 +211,22 @@
       "type": "point",
       "name": "Point",
       "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon (style: cards with icons)",
+          "default": "clock",
+          "options": [
+            { "value": "clock", "label": "Clock" },
+            { "value": "swatch", "label": "Colour swatch" },
+            { "value": "paint", "label": "Paint" },
+            { "value": "ruler", "label": "Ruler" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "house", "label": "House" },
+            { "value": "phone", "label": "Phone" },
+            { "value": "cart", "label": "Cart" }
+          ]
+        },
         { "type": "text", "id": "title", "label": "Title", "default": "Изберете цвят" },
         { "type": "textarea", "id": "text", "label": "Text", "default": "От каталога онлайн или по код, който вече имате." }
       ]

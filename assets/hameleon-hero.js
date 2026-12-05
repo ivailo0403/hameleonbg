@@ -15,7 +15,30 @@ if (!customElements.get('hameleon-hero')) {
         this.swatches = [...this.querySelectorAll('[data-hm-rail]')];
 
         this.swatches.forEach((swatch) => swatch.addEventListener('click', () => this.pick(swatch)));
+        if (this.hasAttribute('data-from-link') && this.fromLink()) return;
         this.startCycle();
+      }
+
+      /* Ad landing pages: ?color=0675 in the link paints the wall in that Vitex colour and stops the cycle.
+         The calculator on the same page reads the same parameter itself. */
+      fromLink() {
+        const code = new URLSearchParams(window.location.search).get('color');
+        const V = window.Hameleon && window.Hameleon.vitex;
+        const found = code && V && window.HameleonColors ? V.find(code) : null;
+        if (!found) return false;
+        this.style.setProperty('--wall', found.hex);
+        this.nameEl.textContent = found.name || found.code;
+        this.codeEl.textContent = found.name ? `№ ${found.code}` : '';
+        this.setOrderLink(found.code);
+        return true;
+      }
+
+      setOrderLink(code) {
+        const base = this.dataset.catalogueUrl;
+        if (!base || !code || this.hasAttribute('data-fixed-link')) return;
+        const url = new URL(base, window.location.origin);
+        url.searchParams.set('color', code);
+        this.order.href = url.pathname + url.search;
       }
 
       startCycle() {
@@ -54,6 +77,10 @@ if (!customElements.get('hameleon-hero')) {
       pick(swatch) {
         clearInterval(this.timer);
         this.paint(swatch, true);
+        if (!this.hasAttribute('data-to-calc')) return;
+        const found = this.findByHex(swatch.dataset.hmRail);
+        const color = found && window.Hameleon.findColor ? window.Hameleon.findColor(found.code) : null;
+        if (color) document.dispatchEvent(new CustomEvent('hameleon:color', { detail: color }));
       }
 
       paint(swatch, picked) {
@@ -63,12 +90,7 @@ if (!customElements.get('hameleon-hero')) {
         this.nameEl.textContent = found ? found.name : swatch.dataset.name;
         this.codeEl.textContent = found ? `№ ${found.code}` : '';
         this.swatches.forEach((s) => s.setAttribute('aria-pressed', String(picked && s === swatch)));
-        const base = this.dataset.catalogueUrl;
-        if (base && found) {
-          const url = new URL(base, window.location.origin);
-          url.searchParams.set('color', found.code);
-          this.order.href = url.pathname + url.search;
-        }
+        if (found) this.setOrderLink(found.code);
       }
     }
   );

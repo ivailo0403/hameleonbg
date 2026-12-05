@@ -450,6 +450,11 @@
       min-height: 0;
     }
 
+    /* Without the tools card (ad landing pages) the room itself sets the height. */
+    .hm-hero__visual--no-tools {
+      min-height: 28.8rem;
+    }
+
     .hm-wall {
       inset: 0 0 auto 0;
       height: 27rem;
@@ -580,11 +585,23 @@
 {%- liquid
   assign colors = section.settings.wall_colors | newline_to_br | split: '<br />'
   assign catalogue_url = settings.hm_catalogue_page | default: '/pages/katalog-tsvetove'
+  assign primary_href = section.settings.button_link_1 | default: catalogue_url
+  if section.settings.primary_to_calculator
+    assign primary_href = '#kalkulator'
+  endif
+  assign wall_href = section.settings.wall_button_link | default: catalogue_url
+  assign wall_fixed = false
+  if section.settings.wall_button_link != blank
+    assign wall_fixed = true
+  elsif section.settings.wall_to_calculator
+    assign wall_href = '#kalkulator'
+    assign wall_fixed = true
+  endif
 -%}
 <script src="{{ 'hameleon-colors.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'hameleon-hero.js' | asset_url }}" defer="defer"></script>
 
-<hameleon-hero class="hm-section hm-hero" data-catalogue-url="{{ catalogue_url }}" data-wall-colors="{{ colors | json | escape }}">
+<hameleon-hero class="hm-section hm-hero" data-catalogue-url="{{ catalogue_url }}" data-wall-colors="{{ colors | json | escape }}"{% if section.settings.wall_from_link %} data-from-link{% endif %}{% if section.settings.wall_to_calculator %} data-to-calc{% endif %}{% if wall_fixed %} data-fixed-link{% endif %}>
   <div class="page-width">
     <div class="hm-hero__inner">
       <div class="hm-hero__copy">
@@ -600,7 +617,7 @@
         {%- endif -%}
         <div class="hm-hero__buttons" data-reveal style="--d: 3">
           {%- if section.settings.button_label_1 != blank -%}
-            <a class="hm-btn hm-btn--primary" href="{{ section.settings.button_link_1 | default: catalogue_url }}">
+            <a class="hm-btn hm-btn--primary" href="{{ primary_href }}">
               {{- section.settings.button_label_1 | escape }} <span class="hm-btn__arrow" aria-hidden="true">→</span>
             </a>
           {%- endif -%}
@@ -623,13 +640,13 @@
         </ul>
       </div>
 
-      <div class="hm-hero__visual" data-reveal="scale" style="--d: 2">
+      <div class="hm-hero__visual{% if section.settings.tools_title == blank %} hm-hero__visual--no-tools{% endif %}" data-reveal="scale" style="--d: 2">
         <div class="hm-wall" data-hm-wall>
           {%- render 'hameleon-room', id: 'hm-hero-room' -%}
           <div class="hm-wall__label">
             <span class="hm-wall__chip" aria-hidden="true"></span>
             <span class="hm-wall__name" aria-live="polite"><span data-hm-wall-name>Blue Bliss</span> <span class="hm-wall__code" data-hm-wall-code></span></span>
-            <a class="hm-wall__order" href="{{ catalogue_url }}" data-hm-wall-order>Поръчайте <span aria-hidden="true">→</span></a>
+            <a class="hm-wall__order" href="{{ wall_href }}" data-hm-wall-order>{{ section.settings.wall_button_label | default: 'Поръчайте' | escape }} <span aria-hidden="true">→</span></a>
           </div>
         </div>
         <div class="hm-rail" role="group" aria-label="Пробвайте цвят">
@@ -747,6 +764,13 @@
       "label": "Primary button link (defaults to the paint catalogue)"
     },
     {
+      "type": "checkbox",
+      "id": "primary_to_calculator",
+      "label": "Primary button opens the calculator",
+      "info": "For pages with the calculator section below the hero.",
+      "default": false
+    },
+    {
       "type": "text",
       "id": "button_label_2",
       "label": "Secondary button label",
@@ -781,6 +805,32 @@
       "label": "Colours to try",
       "info": "One per line: Name|#HEX, up to 8. The wall cycles through them.",
       "default": "Blue Bliss|#0095AB\nAquadazzle|#217553\nZambia|#FE9A28\nPurple Hollyhock|#D771AF\nHappy Face|#FED426\nCherished One|#F89495\nJob's Tears|#00627E\nGlass Bottle|#96BC5E"
+    },
+    {
+      "type": "checkbox",
+      "id": "wall_from_link",
+      "label": "Wall takes the colour in the link",
+      "info": "For ad landing pages: /pages/boya?color=0675 opens on Vitex 0675.",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "wall_to_calculator",
+      "label": "Wall colour also fills the calculator",
+      "info": "The wall label button then opens the calculator.",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "wall_button_label",
+      "label": "Wall label button",
+      "default": "Поръчайте"
+    },
+    {
+      "type": "url",
+      "id": "wall_button_link",
+      "label": "Wall label button link",
+      "info": "Empty: the colour catalogue, opened on the wall colour."
     },
     {
       "type": "text",
