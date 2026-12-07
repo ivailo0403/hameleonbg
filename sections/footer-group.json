@@ -3,48 +3,62 @@
   "type": "footer",
   "sections": {
     "footer": {
-      "type": "footer",
+      "type": "hameleon-footer",
       "blocks": {
-        "store": {
-          "type": "text",
+        "link_1": {
+          "type": "link",
           "settings": {
-            "heading": "Хамелеон Железария",
-            "subtext": "<p>бул. „България“ 21, Велико Търново<br/>Пон–Пет 08:00–19:00<br/>Съб–Нед 09:00–17:00<br/><a href=\"tel:+359895001044\">089 500 10 44</a></p>"
+            "label": "Бои и мазилки",
+            "link": "shopify://collections/boi-i-mazilki"
           }
         },
-        "menu": {
-          "type": "link_list",
+        "link_2": {
+          "type": "link",
           "settings": {
-            "heading": "Информация",
-            "menu": "footer"
+            "label": "Каталог на цветовете",
+            "link": "shopify://pages/katalog-tsvetove"
           }
         },
-        "company": {
-          "type": "text",
+        "link_3": {
+          "type": "link",
           "settings": {
-            "heading": "Фирмени данни",
-            "subtext": "<p>„Магазин Хамелеон“ ЕООД<br/>ЕИК 204550634<br/>ДДС BG204550634</p>"
+            "label": "Калкулатор за боя",
+            "link": "/#kalkulator"
+          }
+        },
+        "link_4": {
+          "type": "link",
+          "settings": {
+            "label": "Електроинструменти",
+            "link": "shopify://collections/elektroinstrumenti"
+          }
+        },
+        "link_5": {
+          "type": "link",
+          "settings": {
+            "label": "Ръчни инструменти",
+            "link": "shopify://collections/ruchni-instrumenti"
+          }
+        },
+        "link_6": {
+          "type": "link",
+          "settings": {
+            "label": "Всички категории",
+            "link": "/collections"
           }
         }
       },
       "block_order": [
-        "store",
-        "menu",
-        "company"
+        "link_1",
+        "link_2",
+        "link_3",
+        "link_4",
+        "link_5",
+        "link_6"
       ],
       "settings": {
-        "color_scheme": "scheme-3",
-        "newsletter_enable": false,
-        "newsletter_heading": "Абонирайте се за нашите имейли",
-        "enable_follow_on_shop": false,
-        "show_social": true,
-        "enable_country_selector": false,
-        "enable_language_selector": false,
-        "payment_enable": true,
-        "show_policy": true,
-        "margin_top": 0,
-        "padding_top": 36,
-        "padding_bottom": 36
+        "store_page": "about-us",
+        "contact_page": "contact"
       }
     }
   },

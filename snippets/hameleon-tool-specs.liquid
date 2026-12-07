@@ -1,0 +1,98 @@
+{%- comment -%}
+  Хамелеон: specs of a tool, read from the product description.
+  Every line (paragraph, list item, table row) shaped "Ключ: стойност" or a two-cell table row
+  becomes a spec row. Supplier descriptions (ITT, Denicom, Euromaster) mostly use these shapes.
+  Accepts:
+  - product: {Object}
+  - mode: {String} 'chips' (up to 4 short values under the title) or 'details' (spec table and
+    description in accordions)
+  - block: {Object}
+{%- endcomment -%}
+{%- capture nl %}
+{% endcapture -%}
+{%- liquid
+  assign src = product.description | replace: '</p>', nl | replace: '</li>', nl | replace: '</tr>', nl | replace: '<br>', nl | replace: '<br/>', nl | replace: '<br />', nl | replace: '</h3>', nl | replace: '</h4>', nl | replace: '</th>', ' ¦ ' | replace: '</td>', ' ¦ '
+  assign lines = src | strip_html | split: nl
+  assign keys = ''
+  assign vals = ''
+  assign count = 0
+  for raw in lines
+    assign line = raw | replace: '&nbsp;', ' ' | replace: '•', '' | strip
+    if line == blank
+      continue
+    endif
+    if line contains '¦'
+      assign parts = line | split: '¦'
+      assign k = parts[0] | strip
+      assign v = parts[1] | strip
+    elsif line contains ':'
+      assign parts = line | split: ':'
+      assign k = parts[0] | strip
+      assign v = line | remove_first: parts[0] | remove_first: ':' | strip
+    else
+      continue
+    endif
+    assign first = k | slice: 0
+    if first == '-' or first == '–'
+      assign k = k | remove_first: first | strip
+    endif
+    if k == blank or v == blank or k.size > 45 or v.size > 70
+      continue
+    endif
+    assign keys = keys | append: k | append: '§'
+    assign vals = vals | append: v | append: '§'
+    assign count = count | plus: 1
+    if count >= 24
+      break
+    endif
+  endfor
+  assign keys = keys | split: '§'
+  assign vals = vals | split: '§'
+-%}
+{%- if mode == 'chips' -%}
+  {%- assign shown = 0 -%}
+  {%- capture chips -%}
+    {%- for v in vals -%}
+      {%- assign lv = v | downcase -%}
+      {%- if v.size <= 18 and lv != 'да' and lv != 'не' and shown < 4 -%}
+        <li title="{{ keys[forloop.index0] | escape }}">{{ v | escape }}</li>
+        {%- assign shown = shown | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if shown > 1 -%}
+    <ul class="hm-tchips" {{ block.shopify_attributes }}>{{ chips }}</ul>
+  {%- endif -%}
+{%- else -%}
+  <div class="hm-tacc" {{ block.shopify_attributes }}>
+    {%- if count >= 3 -%}
+      <details open>
+        <summary>Технически характеристики</summary>
+        <table class="hm-tspecs">
+          {%- for k in keys -%}
+            <tr>
+              <th scope="row">{{ k | escape }}</th>
+              <td>{{ vals[forloop.index0] | escape }}</td>
+            </tr>
+          {%- endfor -%}
+        </table>
+      </details>
+    {%- endif -%}
+    {%- if product.description != blank -%}
+      <details{% if count < 3 %} open{% endif %}>
+        <summary>Описание</summary>
+        <div class="rte hm-tacc__rte">{{ product.description }}</div>
+      </details>
+    {%- endif -%}
+    {%- if block.settings.show_delivery -%}
+      <details>
+        <summary>Доставка и връщане</summary>
+        <div class="rte hm-tacc__rte">
+          <p>Вземане от магазина е безплатно, бул. „България“ 21, Велико Търново. Ще ви се обадим, когато поръчката е готова, и я пазим 7 дни.</p>
+          <p>С куриер до адрес или офис: 1–3 работни дни. Над {{ settings.hm_free_ship_min | default: 100 }} € доставката е безплатна.</p>
+          <p>Имате 14 дни да върнете продукт, купен онлайн. Тонирани бои не се връщат.</p>
+        </div>
+      </details>
+    {%- endif -%}
+  </div>
+{%- endif -%}

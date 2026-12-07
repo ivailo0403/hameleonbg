@@ -66,11 +66,19 @@
 {% paginate search.results by 24 %}
   <div class="template-search{% unless search.performed and search.results_count > 0 %} template-search--empty{% endunless %} section-{{ section.id }}-padding">
     <div class="template-search__header page-width{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-      <h1 class="h2 center">
-        {%- if search.performed -%}
-          {{- 'templates.search.title' | t -}}
+      <div class="hm-search-head">
+      <p class="hm-eyebrow">
+        {%- if search.performed and search.results_count > 0 -%}
+          {{ search.results_count }} {% if search.results_count == 1 %}резултат{% else %}резултата{% endif %}
         {%- else -%}
-          {{- 'general.search.search' | t -}}
+          Търсене
+        {%- endif -%}
+      </p>
+      <h1>
+        {%- if search.performed and search.results_count > 0 -%}
+          Резултати за „{{ search.terms | escape }}“
+        {%- else -%}
+          Какво търсите?
         {%- endif -%}
       </h1>
       <div class="template-search__search">
@@ -132,6 +140,7 @@
           </predictive-search>
         {%- endif -%}
       </div>
+      </div>
       {%- if search.performed -%}
         {%- unless section.settings.enable_filtering or section.settings.enable_sorting -%}
           {%- if search.results_count > 0 -%}
@@ -141,7 +150,7 @@
           {%- endif -%}
         {%- endunless -%}
         {%- if search.results_count == 0 and search.filters == empty -%}
-          <p role="status">{{ 'templates.search.no_results' | t: terms: search.terms }}</p>
+          <div role="status">{%- render 'hameleon-empty-state', kind: 'search', heading_tag: 'h2', terms: search.terms, hide_search: true -%}</div>
         {%- endif -%}
       {%- endif -%}
     </div>

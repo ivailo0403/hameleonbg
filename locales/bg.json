@@ -115,7 +115,7 @@
   },
   "products": {
     "product": {
-      "add_to_cart": "Добавяне към количката",
+      "add_to_cart": "Добави в количката",
       "description": "Описание",
       "on_sale": "Разпродажба",
       "quantity": {
