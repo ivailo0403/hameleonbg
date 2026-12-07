@@ -29,6 +29,7 @@ async function econt() {
       o.isAPS ? 1 : 0,
       round(o.address?.location?.latitude),
       round(o.address?.location?.longitude),
+      clean(o.address?.city?.postCode),
     ]);
 }
 
@@ -55,13 +56,14 @@ async function speedy() {
     o.type === 'APT' ? 1 : 0,
     round(o.address?.y),
     round(o.address?.x),
+    clean(o.address?.postCode),
   ]);
 }
 
 const sort = (list) => list.sort((a, b) => a[2].localeCompare(b[2], 'bg') || a[1].localeCompare(b[1], 'bg'));
 const out = {
   updated: new Date().toISOString().slice(0, 10),
-  fields: ['id', 'name', 'city', 'address', 'locker', 'lat', 'lon'],
+  fields: ['id', 'name', 'city', 'address', 'locker', 'lat', 'lon', 'zip'],
   econt: sort(await econt()),
   speedy: sort(await speedy()),
 };

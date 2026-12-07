@@ -14,14 +14,55 @@
       officesPromise = fetch(url)
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .then((d) => {
-          const prep = (list) => (list || []).map(([id, name, city, address, locker, lat, lon]) => ({
-            id, name, city, address, locker: !!locker, lat, lon, key: norm(`${name} ${city} ${address}`),
+          const prep = (list) => (list || []).map(([id, name, city, address, locker, lat, lon, zip]) => ({
+            id, name, city, address, locker: !!locker, lat, lon, zip: zip || '', key: norm(`${name} ${city} ${address}`),
           }));
           return { econt: prep(d.econt), speedy: prep(d.speedy) };
         })
         .catch((e) => { officesPromise = null; throw e; });
     }
     return officesPromise;
+  }
+
+  /* Checkout preset through the Storefront cart API (tokenless): pickup opens on "Получаване",
+     an office is prefilled as the shipping address, so the customer doesn't choose twice. */
+  const OFFICE_PREFIX = /^(Еконт|Спиди) (офис|автомат) /;
+  async function gql(query, variables) {
+    const r = await fetch(`${window.Shopify?.routes?.root || '/'}api/2026-10/graphql.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ query, variables }),
+    });
+    return r.json();
+  }
+  async function cartId() {
+    const c = await fetch(`${window.Shopify?.routes?.root || '/'}cart.js`).then((r) => r.json());
+    return `gid://shopify/Cart/${c.token}`;
+  }
+  async function presetCheckout(mode, office) {
+    try {
+      const id = await cartId();
+      await gql(
+        'mutation($id:ID!,$b:CartBuyerIdentityInput!){cartBuyerIdentityUpdate(cartId:$id,buyerIdentity:$b){userErrors{message}}}',
+        { id, b: { countryCode: 'BG', preferences: { delivery: { deliveryMethod: [mode === 'pickup' ? 'PICK_UP' : 'SHIPPING'] } } } }
+      );
+      const res = await gql(
+        'query($id:ID!){cart(id:$id){delivery{addresses{id address{... on CartDeliveryAddress{address1}}}}}}',
+        { id }
+      );
+      const ours = (res?.data?.cart?.delivery?.addresses || []).filter((a) => OFFICE_PREFIX.test(a.address?.address1 || '')).map((a) => a.id);
+      if (ours.length) {
+        await gql('mutation($id:ID!,$a:[ID!]!){cartDeliveryAddressesRemove(cartId:$id,addressIds:$a){userErrors{message}}}', { id, a: ours });
+      }
+      if (mode === 'office' && office) {
+        await gql(
+          'mutation($id:ID!,$a:[CartSelectableAddressInput!]!){cartDeliveryAddressesAdd(cartId:$id,addresses:$a){userErrors{message}}}',
+          { id, a: [{ selected: true, oneTimeUse: true, address: { deliveryAddress: office } }] }
+        );
+      }
+    } catch (e) {
+      /* The cart attributes still carry the choice; the checkout just isn't preset. */
+    }
   }
 
   const dist = (a, b, c, d) => {
@@ -101,7 +142,7 @@
       if (this.mode === 'office' && !this.hasOffice) setTimeout(() => this.input.focus({ preventScroll: true }), 400);
     }
 
-    save(attributes) {
+    save(attributes, preset) {
       this.pending = true;
       this.saving = this.saving
         .then(() => fetch(`${window.Shopify?.routes?.root || '/'}cart/update.js`, {
@@ -109,6 +150,7 @@
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ attributes }),
         }))
+        .then(() => (preset ? presetCheckout(preset.mode, preset.office) : null))
         .catch(() => {})
         .finally(() => { this.pending = false; });
       return this.saving;
@@ -118,13 +160,13 @@
       this.mode = mode;
       this.error.hidden = true;
       this.picker.hidden = mode !== 'office';
-      if (mode === 'pickup') this.save({ 'Доставка': 'Вземане от магазина', 'Офис': '' });
-      if (mode === 'address') this.save({ 'Доставка': 'До адрес', 'Офис': '' });
+      if (mode === 'pickup') this.save({ 'Доставка': 'Вземане от магазина', 'Офис': '' }, { mode });
+      if (mode === 'address') this.save({ 'Доставка': 'До адрес', 'Офис': '' }, { mode });
       if (mode === 'office') {
         this.hasOffice = false;
         this.chosen.hidden = true;
         this.find.hidden = false;
-        this.save({ 'Доставка': `${LABEL[this.courier]} – офис/автомат`, 'Офис': '' });
+        this.save({ 'Доставка': `${LABEL[this.courier]} – офис/автомат`, 'Офис': '' }, { mode: 'office' });
         this.prefetch();
         this.search();
       }
@@ -216,7 +258,20 @@
       this.chosen.querySelector('.hm-dl__chosen-text').textContent = text;
       this.chosen.hidden = false;
       this.find.hidden = true;
-      this.save({ 'Доставка': `${LABEL[this.courier]} – офис/автомат`, 'Офис': text });
+      const kind = o.locker ? 'автомат' : 'офис';
+      this.save(
+        { 'Доставка': `${LABEL[this.courier]} – офис/автомат`, 'Офис': text },
+        {
+          mode: 'office',
+          office: {
+            address1: `${LABEL[this.courier]} ${kind} ${o.name} (код ${o.id})`.slice(0, 255),
+            address2: (o.address || '').slice(0, 255),
+            city: o.city,
+            zip: o.zip || undefined,
+            countryCode: 'BG',
+          },
+        }
+      );
     }
   }
 
