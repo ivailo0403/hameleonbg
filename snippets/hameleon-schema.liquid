@@ -1,0 +1,114 @@
+{%- comment -%}
+  Хамелеон: structured data (JSON-LD) for Google.
+  - HardwareStore (a LocalBusiness/Organization type) on every page: name, address, geo, phone, hours,
+    logo, map link and the social profiles that are filled in under Theme settings → Social media.
+    All values come from Theme settings → Хамелеон: магазин, so the shop details live in one place.
+  - BreadcrumbList on collection and product pages.
+  Product JSON-LD stays with Shopify's own `product | structured_data` in main-product; the FAQ section
+  writes its own FAQPage.
+{%- endcomment -%}
+{%- liquid
+  assign brand = settings.hm_store_name | default: shop.name
+  assign addr_parts = settings.hm_store_address | split: ', '
+  assign street = addr_parts | first
+  assign city = addr_parts | last
+  assign geo = settings.hm_store_map_point | split: ','
+  assign wd = settings.hm_hours_weekdays | replace: '–', '-' | replace: ' ', '' | split: '-'
+  assign we = settings.hm_hours_weekend | replace: '–', '-' | replace: ' ', '' | split: '-'
+  assign store_id = shop.url | append: '/#store'
+  assign social_raw = settings.social_facebook_link | append: '|' | append: settings.social_instagram_link | append: '|' | append: settings.social_youtube_link | append: '|' | append: settings.social_tiktok_link | append: '|' | append: settings.hm_google_profile_link | split: '|'
+  assign socials = ''
+  for s in social_raw
+    if s != blank
+      assign socials = socials | append: s | append: '|'
+    endif
+  endfor
+  assign socials = socials | split: '|'
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HardwareStore",
+    "@id": {{ store_id | json }},
+    "name": {{ brand | json }},
+    "url": {{ shop.url | append: '/' | json }},
+    {%- if settings.logo %}
+      "logo": {{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }},
+      "image": {{ settings.logo | image_url: width: 1200 | prepend: 'https:' | json }},
+    {%- endif %}
+    {%- if settings.hm_store_phone_link != blank %}
+      "telephone": {{ settings.hm_store_phone_link | json }},
+    {%- endif %}
+    "priceRange": "€–€€€",
+    "currenciesAccepted": "EUR",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": {{ street | json }},
+      "addressLocality": {{ city | json }},
+      "postalCode": "5000",
+      "addressCountry": "BG"
+    },
+    {%- if geo.size == 2 %}
+      "geo": { "@type": "GeoCoordinates", "latitude": {{ geo[0] | strip }}, "longitude": {{ geo[1] | strip }} },
+    {%- endif %}
+    {%- if settings.hm_store_maps_link != blank %}
+      "hasMap": {{ settings.hm_store_maps_link | json }},
+    {%- endif %}
+    "openingHoursSpecification": [
+      {%- if wd.size == 2 %}
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": {{ wd[0] | json }}, "closes": {{ wd[1] | json }} }
+        {%- if we.size == 2 %},{% endif %}
+      {%- endif %}
+      {%- if we.size == 2 %}
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": {{ we[0] | json }}, "closes": {{ we[1] | json }} }
+      {%- endif %}
+    ],
+    "sameAs": {{ socials | json }}
+  }
+</script>
+{%- if request.page_type == 'index' -%}
+  {%- assign search_target = shop.url | append: routes.search_url | append: '?q={search_term_string}' -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": {{ brand | json }},
+      "url": {{ shop.url | append: '/' | json }},
+      "inLanguage": "bg",
+      "publisher": { "@id": {{ store_id | json }} },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {{ search_target | json }},
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
+{%- endif -%}
+{%- if request.page_type == 'collection' or request.page_type == 'product' -%}
+  {%- liquid
+    assign crumb_collection = collection
+    if request.page_type == 'product' and crumb_collection == blank
+      for c in product.collections
+        if c.handle != 'frontpage' and c.handle != 'instrumenti'
+          assign crumb_collection = c
+          break
+        endif
+      endfor
+    endif
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Начало", "item": {{ shop.url | append: '/' | json }} }
+        {%- if crumb_collection != blank %},
+          { "@type": "ListItem", "position": 2, "name": {{ crumb_collection.title | json }}, "item": {{ shop.url | append: crumb_collection.url | json }} }
+        {%- endif %}
+        {%- if request.page_type == 'product' %},
+          { "@type": "ListItem", "position": {% if crumb_collection != blank %}3{% else %}2{% endif %}, "name": {{ product.title | json }}, "item": {{ shop.url | append: product.url | json }} }
+        {%- endif %}
+      ]
+    }
+  </script>
+{%- endif -%}

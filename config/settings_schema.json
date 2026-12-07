@@ -57,6 +57,12 @@
         "label": "Google Maps link (for Упътване)"
       },
       {
+        "type": "url",
+        "id": "hm_google_profile_link",
+        "label": "Google профил на магазина (линк)",
+        "info": "Линкът към профила в Google Maps / Business Profile. Влиза в данните за Google (sameAs)."
+      },
+      {
         "type": "text",
         "id": "hm_hours_weekdays_label",
         "label": "Weekdays label",
