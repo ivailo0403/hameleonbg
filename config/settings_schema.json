@@ -1622,7 +1622,8 @@
         "type": "number",
         "id": "hm_free_ship_max_kg",
         "label": "Only up to (kg)",
-        "default": 20
+        "info": "0 = no weight limit. Keep in step with the free-shipping discount in admin.",
+        "default": 0
       }
     ]
   },

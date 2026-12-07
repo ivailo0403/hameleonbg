@@ -1,8 +1,8 @@
 {%- comment -%}
   Хамелеон: "X € до безплатна доставка" bar (cart page, cart drawer, "added to cart" pop-up).
-  The rule itself lives in Shopify admin: an automatic free-shipping discount (minimum 100 €) that
-  skips courier rates above a price cap, and the courier rate for parcels over 20 кг sits above that cap.
-  This bar only explains the rule; keep the numbers in Theme settings > Количка in step with admin.
+  The rule itself lives in Shopify admin: an automatic free-shipping discount (minimum 100 €)
+  (since 2026-12-07 with no weight limit). An optional weight limit (Theme settings > Количка, 0 = none)
+  is only shown here if admin also enforces it. This bar only explains the rule; keep the numbers in Theme settings > Количка in step with admin.
   Accepts:
   - context: {String} 'page', 'drawer' or 'popup' (only changes spacing)
   Needs assets hameleon-ship-bar.css and hameleon-ship-bar.js (loaded by the caller).
@@ -10,7 +10,8 @@
 {%- if settings.hm_free_ship_enabled and cart != empty -%}
   {%- liquid
     assign hm_min = settings.hm_free_ship_min | default: 100 | times: 100
-    assign hm_max_g = settings.hm_free_ship_max_kg | default: 20 | times: 1000
+    assign hm_max_kg = settings.hm_free_ship_max_kg | default: 0
+    assign hm_max_g = hm_max_kg | times: 1000
     assign hm_total = cart.total_price
     assign hm_weight = cart.total_weight
     assign hm_left = hm_min | minus: hm_total
@@ -19,7 +20,7 @@
       assign hm_pct = 100
     endif
 
-    if hm_weight > hm_max_g
+    if hm_max_g > 0 and hm_weight > hm_max_g
       assign hm_state = 'heavy'
       assign hm_pct = 100
     elsif hm_left <= 0
@@ -32,7 +33,6 @@
 
     assign hm_kg = hm_weight | divided_by: 100.0 | round | divided_by: 10.0 | append: '' | replace: '.', ','
     assign hm_kg = hm_kg | remove: ',0'
-    assign hm_max_kg = settings.hm_free_ship_max_kg | default: 20
     assign hm_min_money = hm_min | money_without_trailing_zeros
   -%}
   <hm-ship-bar
@@ -91,9 +91,9 @@
         {%- when 'heavy' -%}
           Вземете поръчката безплатно от магазина.
         {%- when 'free' -%}
-          Пратка до {{ hm_max_kg }} кг · Доставка за 1–3 работни дни
+          {%- if hm_max_g > 0 -%}Пратка до {{ hm_max_kg }} кг · {% endif -%}Доставка за 1–3 работни дни
         {%- else -%}
-          Над {{ hm_min_money }} и до {{ hm_max_kg }} кг · Вземането от магазина е винаги безплатно
+          Над {{ hm_min_money }}{% if hm_max_g > 0 %} и до {{ hm_max_kg }} кг{% endif %} · Вземането от магазина е винаги безплатно
       {%- endcase -%}
     </p>
   </hm-ship-bar>
