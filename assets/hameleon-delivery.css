@@ -15,7 +15,7 @@
 .hm-dl__price--free { color: var(--hm-primary, #12803a); }
 
 .hm-dl__picker { margin: -1.2rem 0 .8rem; padding: 1.8rem 1.2rem 1.2rem; border: 1.5px solid var(--hm-primary, #12803a); border-top: 0; border-radius: 0 0 14px 14px; background: #fff; }
-.hm-dl__picker[hidden], .hm-dl__find[hidden], .hm-dl__chosen[hidden], .hm-dl__error[hidden] { display: none; }
+.hm-dl__picker[hidden], .hm-dl__seg[hidden], .hm-dl__seg button[hidden], .hm-dl__find[hidden], .hm-dl__chosen[hidden], .hm-dl__error[hidden] { display: none; }
 .hm-dl__seg { display: flex; gap: .3rem; padding: .3rem; margin-bottom: 1rem; border-radius: 10px; background: var(--hm-surface-sunken, #f4f6f5); }
 .hm-dl__seg button { flex: 1; min-height: 4rem; border: 0; border-radius: 8px; background: transparent; font: 700 1.4rem var(--hm-font-body, Manrope, sans-serif); color: var(--hm-text-muted, #5b6166); cursor: pointer; }
 .hm-dl__seg button[aria-selected="true"] { background: #fff; color: var(--hm-text-strong, #1a1c1e); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }

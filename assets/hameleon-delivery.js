@@ -65,6 +65,7 @@
       });
 
       if (this.mode === 'office' && !this.hasOffice) { this.prefetch(); this.search(); }
+      this.hideEmptyCouriers();
       if (!HmDelivery.guarded) { HmDelivery.guarded = true; document.addEventListener('click', HmDelivery.guard, true); document.addEventListener('submit', HmDelivery.guard, true); }
     }
 
@@ -143,6 +144,22 @@
       this.save({ 'Офис': '' });
       this.search();
       this.input.focus();
+    }
+
+    // A courier whose office list is still empty (e.g. Speedy before its API login is added) gets no tab.
+    hideEmptyCouriers() {
+      loadOffices(this.dataset.offices).then((d) => {
+        const empty = Object.keys(LABEL).filter((c) => !d[c].length);
+        if (!empty.length) return;
+        empty.forEach((c) => { const b = this.querySelector(`.hm-dl__seg button[data-courier="${c}"]`); if (b) b.hidden = true; });
+        const left = Object.keys(LABEL).filter((c) => d[c].length);
+        if (left.length < 2) this.querySelector('.hm-dl__seg').hidden = true;
+        if (empty.includes(this.courier) && left.length) {
+          if (this.mode === 'office') this.setCourier(left[0]);
+          else { this.courier = left[0]; this.querySelectorAll('.hm-dl__seg button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.courier === left[0]))); }
+        }
+        this.querySelectorAll('.hm-dl__opt small').forEach((s) => { if (left.length === 1) s.textContent = s.textContent.replace('Еконт или Спиди', LABEL[left[0]]); });
+      }).catch(() => {});
     }
 
     prefetch() {
