@@ -3,6 +3,7 @@
     "hero": {
       "type": "hameleon-hero",
       "settings": {
+        "mobile_visual_first": true,
         "eyebrow": "Железария и бои · Велико Търново",
         "heading": "Всичко за ремонта.",
         "heading_highlight": "Боята тонираме за 30 минути.",
