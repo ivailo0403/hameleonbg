@@ -482,6 +482,54 @@
     }
   }
 
+  /* Phone, "Room first" on: headline, then the room wall with its colours, then the buttons and the
+     three promises. The badge and the paragraph are hidden so the paint shows on the first screen. */
+  @media screen and (max-width: 749px) {
+    .hm-hero--visual-first {
+      padding-top: 2rem;
+    }
+
+    .hm-hero--visual-first .hm-hero__inner {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2rem;
+    }
+
+    .hm-hero--visual-first .hm-hero__copy {
+      display: contents;
+    }
+
+    .hm-hero--visual-first .hm-hero__copy > .hm-pill,
+    .hm-hero--visual-first .hm-hero__text {
+      display: none;
+    }
+
+    .hm-hero--visual-first .hm-hero__title {
+      order: 1;
+    }
+
+    .hm-hero--visual-first .hm-hero__visual {
+      order: 2;
+    }
+
+    .hm-hero--visual-first .hm-hero__buttons {
+      order: 3;
+    }
+
+    .hm-hero--visual-first .hm-hero__trust {
+      order: 4;
+    }
+  }
+
+  /* With the room on the first screen, it fades in from the first paint instead of waiting for JS. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hm-motion .hm-hero--visual-first .hm-hero__visual[data-reveal] {
+      animation: hm-reveal-in 0.8s var(--hm-ease) both;
+      animation-delay: 180ms;
+    }
+  }
+
   /* Small phones (320–389 px): smaller swatches so the colour row fits inside the room. */
   @media screen and (max-width: 389px) {
     .hm-rail__list {
@@ -601,7 +649,7 @@
 <script src="{{ 'hameleon-colors.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'hameleon-hero.js' | asset_url }}" defer="defer"></script>
 
-<hameleon-hero class="hm-section hm-hero" data-catalogue-url="{{ catalogue_url }}" data-wall-colors="{{ colors | json | escape }}"{% if section.settings.wall_from_link %} data-from-link{% endif %}{% if section.settings.wall_to_calculator %} data-to-calc{% endif %}{% if wall_fixed %} data-fixed-link{% endif %}>
+<hameleon-hero class="hm-section hm-hero{% if section.settings.mobile_visual_first %} hm-hero--visual-first{% endif %}" data-catalogue-url="{{ catalogue_url }}" data-wall-colors="{{ colors | json | escape }}"{% if section.settings.wall_from_link %} data-from-link{% endif %}{% if section.settings.wall_to_calculator %} data-to-calc{% endif %}{% if wall_fixed %} data-fixed-link{% endif %}>
   <div class="page-width">
     <div class="hm-hero__inner">
       <div class="hm-hero__copy">
@@ -728,6 +776,13 @@
   "tag": "div",
   "class": "section",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "mobile_visual_first",
+      "label": "Phone: room first, short text",
+      "info": "Phones show the headline, then the colour room, then the buttons. Badge and text are hidden.",
+      "default": false
+    },
     {
       "type": "text",
       "id": "eyebrow",
