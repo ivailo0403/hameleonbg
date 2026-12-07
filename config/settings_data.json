@@ -145,14 +145,14 @@
     "blocks": {
       "12914283376487586735": {
         "type": "shopify://apps/izprati-bg/blocks/cart-button-injector/019c20e5-af50-7781-9ac3-e61ba9940f0f",
-        "disabled": true,
+        "disabled": false,
         "settings": {
           "show_destination_country_selector": false,
           "storefront_destination_defaults": "",
           "pickup_tab_label": "",
           "promo_not_applicable_label": "",
           "no_delivery_label": "",
-          "enabled": true,
+          "enabled": false,
           "compatibility_mode": false,
           "hide_dynamic_checkout_buttons": true,
           "checkout_flow": "prefilled_cart",
@@ -160,6 +160,7 @@
           "show_next_step_payment_hint": false,
           "do_not_require_email": false,
           "popup_size": "full",
+          "widget_mode": "full",
           "initial_delivery_option_sort": "carrier",
           "delivery_type_order": "office_locker_address",
           "browser_geolocation_enabled": true,
