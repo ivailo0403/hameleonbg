@@ -1,0 +1,60 @@
+{%- comment -%}
+  Хамелеон: SEO head tags. Rendered from layout/theme.liquid in place of Dawn's <title>/<meta description>.
+  - Title: page title + » | Хамелеон Железария« unless it already names the shop (stops the old
+    »Бормашини | Хамелеон Велико Търново – Hameleon« double brand). Bulgarian page/tag suffixes.
+  - Description: the admin SEO description when set; otherwise a Bulgarian fallback for the home
+    page, collections and pages, so no page ships without one.
+  - robots noindex for empty collections (thin pages) and for tag-filtered collection URLs.
+  Structured data (HardwareStore, breadcrumbs) lives in snippets/hameleon-schema.liquid.
+{%- endcomment -%}
+{%- liquid
+  assign brand = settings.hm_store_name | default: shop.name
+  assign city = settings.hm_store_address | split: ', ' | last | default: 'Велико Търново'
+
+  assign t = page_title
+  if current_tags
+    assign tag_list = current_tags | join: ', '
+    assign t = t | append: ' – ' | append: tag_list
+  endif
+  if current_page != 1
+    assign t = t | append: ' – страница ' | append: current_page
+  endif
+  unless t contains 'Хамелеон' or t contains shop.name
+    assign t = t | append: ' | ' | append: brand
+  endunless
+  if request.page_type == 'index' and page_title == shop.name
+    assign t = brand | append: ' – бои, тониране и инструменти във ' | append: city
+  endif
+
+  assign d = page_description | strip_html | strip_newlines | strip
+  if d == blank or d == shop.name
+    case request.page_type
+      when 'index'
+        assign d = 'Железария във ' | append: city | append: ': бои и тониране в над 2000 цвята, декоративни мазилки, ел. и ръчни инструменти. Поръчайте онлайн, вземете от магазина или с куриер.'
+      when 'collection'
+        assign d = collection.title | append: ' в ' | append: brand | append: ', ' | append: city | append: '. ' | append: collection.products_count | append: ' продукта с цени в евро. Поръчайте онлайн и вземете от магазина или с доставка до адрес.'
+      when 'page'
+        assign d = page.content | strip_html | strip_newlines | truncatewords: 28, '…'
+        if d == blank
+          assign d = page.title | append: ' – ' | append: brand | append: ', ' | append: settings.hm_store_address
+        endif
+      when 'list-collections'
+        assign d = 'Всички категории в ' | append: brand | append: ': бои, мазилки, електроинструменти, ръчни инструменти, градина, железария и крепежи.'
+    endcase
+  endif
+
+  assign noindex = false
+  if request.page_type == 'collection'
+    if collection.products_count == 0 or current_tags
+      assign noindex = true
+    endif
+  endif
+-%}
+<title>{{ t | escape }}</title>
+{%- if d != blank %}
+  <meta name="description" content="{{ d | truncate: 300 | escape }}">
+{%- endif %}
+{%- if noindex %}
+  <meta name="robots" content="noindex, follow">
+{%- endif %}
+{% render 'meta-tags', seo_title: t, seo_description: d %}
