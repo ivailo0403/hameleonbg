@@ -2,6 +2,8 @@
 {{ 'component-totals.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'component-discounts.css' | asset_url | stylesheet_tag }}
+{{ 'hameleon-delivery.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'hameleon-delivery.js' | asset_url }}" defer="defer"></script>
 
 {%- style -%}
   .section-{{ section.id }}-padding {
@@ -116,6 +118,7 @@
                 </small>
               </div>
             {%- else -%}
+              {%- if cart != empty -%}{%- render 'hameleon-delivery' -%}{%- endif -%}
               <div class="cart__ctas" {{ block.shopify_attributes }}>
                 <button
                   type="submit"

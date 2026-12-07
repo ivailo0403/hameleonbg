@@ -1,0 +1,90 @@
+{%- comment -%}
+  Хамелеон: "Как да получите поръчката?" on the cart page.
+  The customer picks store pickup, an Econt/Speedy office or locker, or delivery to an address.
+  The choice is saved as cart attributes "Доставка" and "Офис", which show on the order in admin.
+  Prices are not decided here: the Shopify checkout charges the matching weight rate.
+  Office list: assets/hameleon-offices.json (built weekly by .github/workflows/courier-offices.yml).
+{%- endcomment -%}
+{%- liquid
+  assign hm_d = cart.attributes['Доставка'] | default: ''
+  assign hm_office = cart.attributes['Офис'] | default: ''
+  assign hm_mode = ''
+  assign hm_courier = 'econt'
+  if hm_d == 'Вземане от магазина'
+    assign hm_mode = 'pickup'
+  elsif hm_d contains 'офис'
+    assign hm_mode = 'office'
+    if hm_d contains 'Спиди'
+      assign hm_courier = 'speedy'
+    endif
+  elsif hm_d contains 'адрес'
+    assign hm_mode = 'address'
+  endif
+  assign hm_min = settings.hm_free_ship_min | default: 100 | times: 100
+  if cart.total_price >= hm_min
+    assign hm_price = 'Безплатно'
+    assign hm_price_class = ' hm-dl__price--free'
+  else
+    assign hm_price = 'по тегло'
+    assign hm_price_class = ''
+  endif
+-%}
+<hm-delivery
+  class="hm-dl"
+  id="hm-delivery"
+  data-mode="{{ hm_mode }}"
+  data-courier="{{ hm_courier }}"
+  data-offices="{{ 'hameleon-offices.json' | asset_url }}"
+>
+  <h2 class="hm-dl__title">Как да получите поръчката?</h2>
+
+  <label class="hm-dl__opt">
+    <input type="radio" name="hm-dl-mode" value="pickup" {% if hm_mode == 'pickup' %}checked{% endif %}>
+    <span class="hm-dl__radio" aria-hidden="true"></span>
+    <span class="hm-dl__text"><b>Вземане от магазина</b><small>бул. „България“ 21, Велико Търново</small></span>
+    <span class="hm-dl__price hm-dl__price--free">Безплатно</span>
+  </label>
+
+  <label class="hm-dl__opt">
+    <input type="radio" name="hm-dl-mode" value="office" {% if hm_mode == 'office' %}checked{% endif %}>
+    <span class="hm-dl__radio" aria-hidden="true"></span>
+    <span class="hm-dl__text"><b>До офис или автомат</b><small>Еконт или Спиди · 1–3 работни дни</small></span>
+    <span class="hm-dl__price{{ hm_price_class }}">{{ hm_price }}</span>
+  </label>
+
+  <div class="hm-dl__picker" {% unless hm_mode == 'office' %}hidden{% endunless %}>
+    <div class="hm-dl__seg" role="tablist" aria-label="Куриер">
+      <button type="button" role="tab" data-courier="econt" aria-selected="{% if hm_courier == 'econt' %}true{% else %}false{% endif %}">Еконт</button>
+      <button type="button" role="tab" data-courier="speedy" aria-selected="{% if hm_courier == 'speedy' %}true{% else %}false{% endif %}">Спиди</button>
+    </div>
+
+    <div class="hm-dl__chosen" {% if hm_office == blank %}hidden{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      <span class="hm-dl__chosen-text">{{ hm_office | escape }}</span>
+      <button type="button" class="hm-dl__change">Смени</button>
+    </div>
+
+    <div class="hm-dl__find" {% if hm_office != blank %}hidden{% endif %}>
+      <div class="hm-dl__search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" inputmode="search" autocomplete="off" placeholder="Град, квартал или адрес" aria-label="Търсене на офис">
+      </div>
+      <button type="button" class="hm-dl__near">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        Най-близките до мен
+      </button>
+      <ul class="hm-dl__list" role="listbox" aria-label="Офиси"></ul>
+      <p class="hm-dl__hint" role="status"></p>
+    </div>
+  </div>
+
+  <label class="hm-dl__opt">
+    <input type="radio" name="hm-dl-mode" value="address" {% if hm_mode == 'address' %}checked{% endif %}>
+    <span class="hm-dl__radio" aria-hidden="true"></span>
+    <span class="hm-dl__text"><b>До адрес</b><small>Еконт или Спиди · 1–3 работни дни</small></span>
+    <span class="hm-dl__price{{ hm_price_class }}">{{ hm_price }}</span>
+  </label>
+
+  <p class="hm-dl__error" role="alert" hidden></p>
+  <p class="hm-dl__note">На следващата страница изберете същия начин на доставка. Цената е по теглото на пратката{% if hm_min > 0 %}, над {{ hm_min | money_without_trailing_zeros }} е безплатна{% endif %}.</p>
+</hm-delivery>

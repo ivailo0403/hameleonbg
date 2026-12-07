@@ -1,0 +1,42 @@
+/* Хамелеон: delivery choice on the cart page (snippets/hameleon-delivery.liquid). Tokens: hameleon-tokens.css */
+.hm-dl { display: block; margin: 0 0 1.6rem; text-align: left; font-family: var(--hm-font-body, Manrope, sans-serif); color: var(--hm-text, #414042); scroll-margin-top: 90px; }
+.hm-dl__title { font: 800 1.8rem/1.25 var(--hm-font-display, Montserrat, sans-serif); color: var(--hm-text-strong, #1a1c1e); margin: 0 0 1rem; letter-spacing: 0; }
+.hm-dl__opt { position: relative; display: flex; align-items: center; gap: 1rem; padding: 1.2rem; margin: 0 0 .8rem; border: 1.5px solid var(--hm-border, #dde2e0); border-radius: 14px; background: #fff; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.hm-dl__opt:hover { border-color: var(--hm-border-strong, #8a9297); }
+.hm-dl__opt input { position: absolute; opacity: 0; pointer-events: none; }
+.hm-dl__opt:has(input:checked) { border-color: var(--hm-primary, #12803a); background: #f4fbf6; }
+.hm-dl__opt:has(input:focus-visible) { outline: 2px solid var(--hm-link, #0b6c7a); outline-offset: 2px; }
+.hm-dl__radio { flex: none; width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid var(--hm-border-strong, #8a9297); transition: border-width .15s, border-color .15s; }
+.hm-dl__opt input:checked + .hm-dl__radio { border: 6px solid var(--hm-primary, #12803a); }
+.hm-dl__text { display: flex; flex-direction: column; gap: .2rem; font-size: 1.4rem; line-height: 1.35; min-width: 0; }
+.hm-dl__text b { color: var(--hm-text-strong, #1a1c1e); font-size: 1.5rem; }
+.hm-dl__text small { color: var(--hm-text-muted, #5b6166); font-size: 1.3rem; }
+.hm-dl__price { margin-left: auto; font-weight: 800; font-size: 1.4rem; white-space: nowrap; color: var(--hm-text-muted, #5b6166); }
+.hm-dl__price--free { color: var(--hm-primary, #12803a); }
+
+.hm-dl__picker { margin: -1.2rem 0 .8rem; padding: 1.8rem 1.2rem 1.2rem; border: 1.5px solid var(--hm-primary, #12803a); border-top: 0; border-radius: 0 0 14px 14px; background: #fff; }
+.hm-dl__picker[hidden], .hm-dl__find[hidden], .hm-dl__chosen[hidden], .hm-dl__error[hidden] { display: none; }
+.hm-dl__seg { display: flex; gap: .3rem; padding: .3rem; margin-bottom: 1rem; border-radius: 10px; background: var(--hm-surface-sunken, #f4f6f5); }
+.hm-dl__seg button { flex: 1; min-height: 4rem; border: 0; border-radius: 8px; background: transparent; font: 700 1.4rem var(--hm-font-body, Manrope, sans-serif); color: var(--hm-text-muted, #5b6166); cursor: pointer; }
+.hm-dl__seg button[aria-selected="true"] { background: #fff; color: var(--hm-text-strong, #1a1c1e); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.hm-dl__search { display: flex; align-items: center; gap: .8rem; padding: 0 1.2rem; border: 1.5px solid var(--hm-border-strong, #8a9297); border-radius: 10px; background: #fff; }
+.hm-dl__search:focus-within { border-color: var(--hm-primary, #12803a); box-shadow: 0 0 0 3px rgba(18, 128, 58, .15); }
+.hm-dl__search svg, .hm-dl__near svg, .hm-dl__chosen svg { flex: none; width: 1.8rem; height: 1.8rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hm-dl__search input { flex: 1; min-width: 0; min-height: 4.6rem; border: 0; outline: 0; background: transparent; font: 500 1.6rem var(--hm-font-body, Manrope, sans-serif); color: var(--hm-text-strong, #1a1c1e); }
+.hm-dl__near { display: inline-flex; align-items: center; gap: .6rem; margin: .8rem 0 .2rem; padding: .6rem 0; border: 0; background: none; font: 700 1.4rem var(--hm-font-body, Manrope, sans-serif); color: var(--hm-link, #0b6c7a); cursor: pointer; }
+.hm-dl__list { list-style: none; margin: .4rem 0 0; padding: 0; max-height: 32rem; overflow-y: auto; overscroll-behavior: contain; }
+.hm-dl__list li { display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; padding: 1rem .8rem; border-bottom: 1px solid #eef1ef; border-radius: 8px; cursor: pointer; font-size: 1.4rem; }
+.hm-dl__list li:hover, .hm-dl__list li:focus-visible { background: #e7f5ec; outline: 0; }
+.hm-dl__list b { color: var(--hm-text-strong, #1a1c1e); }
+.hm-dl__list em { font-style: normal; font-weight: 700; font-size: 1.3rem; color: var(--hm-primary, #12803a); }
+.hm-dl__list small { grid-column: 1 / -1; color: var(--hm-text-muted, #5b6166); font-size: 1.3rem; }
+.hm-dl__hint { margin: .6rem 0 0; font-size: 1.3rem; color: var(--hm-text-muted, #5b6166); }
+.hm-dl__hint:empty { display: none; }
+.hm-dl__chosen { display: flex; align-items: center; gap: 1rem; padding: 1.2rem; border-radius: 10px; background: #e7f5ec; color: var(--hm-in-stock, #0f6e33); font-size: 1.4rem; }
+.hm-dl__chosen-text { flex: 1; color: var(--hm-text-strong, #1a1c1e); font-weight: 600; line-height: 1.4; }
+.hm-dl__change { border: 0; background: none; font: 700 1.4rem var(--hm-font-body, Manrope, sans-serif); color: var(--hm-link, #0b6c7a); text-decoration: underline; cursor: pointer; padding: .6rem 0; }
+.hm-dl__error { margin: .4rem 0 .8rem; padding: 1rem 1.2rem; border-radius: 10px; background: #fdecea; color: var(--hm-sale, #b42318); font-weight: 700; font-size: 1.4rem; }
+.hm-dl__note { margin: .4rem 0 0; font-size: 1.3rem; line-height: 1.45; color: var(--hm-text-muted, #5b6166); }
+/* Express buttons (Apple Pay, Google Pay) skip the delivery choice, so the cart page doesn't show them. */
+.cart__footer .cart__dynamic-checkout-buttons { display: none; }
+@media (prefers-reduced-motion: reduce) { .hm-dl__opt, .hm-dl__radio { transition: none; } }
