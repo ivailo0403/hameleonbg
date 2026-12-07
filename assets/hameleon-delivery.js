@@ -64,7 +64,7 @@
         if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.pick(this.results[+li.dataset.i]); }
       });
 
-      if (this.mode === 'office' && !this.hasOffice) this.prefetch();
+      if (this.mode === 'office' && !this.hasOffice) { this.prefetch(); this.search(); }
       if (!HmDelivery.guarded) { HmDelivery.guarded = true; document.addEventListener('click', HmDelivery.guard, true); document.addEventListener('submit', HmDelivery.guard, true); }
     }
 
