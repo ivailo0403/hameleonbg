@@ -15,6 +15,7 @@ if (!customElements.get('hameleon-hero')) {
         this.swatches = [...this.querySelectorAll('[data-hm-rail]')];
 
         this.swatches.forEach((swatch) => swatch.addEventListener('click', () => this.pick(swatch)));
+        this.initCodeSearch();
         if (this.hasAttribute('data-from-link') && this.fromLink()) return;
         this.startCycle();
       }
@@ -29,16 +30,74 @@ if (!customElements.get('hameleon-hero')) {
         this.style.setProperty('--wall', found.hex);
         this.nameEl.textContent = found.name || found.code;
         this.codeEl.textContent = found.name ? `№ ${found.code}` : '';
-        this.setOrderLink(found.code);
+        this.setOrderLink(found.code, this.tabOf(found));
         return true;
       }
 
-      setOrderLink(code) {
+      /* The catalogue tab a colour lives in: global (default), colourful or motivo. */
+      tabOf(color) {
+        if (!color) return '';
+        if (color.catalogue === 'Motivo') return 'motivo';
+        return color.collection === 'Colourful Collection' ? 'colourful' : '';
+      }
+
+      setOrderLink(code, tab) {
         const base = this.dataset.catalogueUrl;
-        if (!base || !code || this.hasAttribute('data-fixed-link')) return;
+        if (!base || !code || !this.order || this.hasAttribute('data-fixed-link')) return;
         const url = new URL(base, window.location.origin);
         url.searchParams.set('color', code);
+        if (tab) url.searchParams.set('tab', tab);
         this.order.href = url.pathname + url.search;
+      }
+
+      /* Hero "Код в ръката": a typed code or name previews on the wall as soon as it matches (Vitex
+         Global or Colourful, Motivo S-/G-/T-). Search opens the catalogue on that colour; anything
+         that does not match opens the catalogue with the text in its search box (?q=). */
+      lookup(text) {
+        const value = String(text || '').trim();
+        if (!value || !window.Hameleon) return null;
+        if (/^(ss|gg|tt|s|g|t)\s*-?\s*\d{1,3}$/i.test(value) && window.HameleonMotivo) {
+          return window.Hameleon.motivo.find(value);
+        }
+        return window.Hameleon.vitex && window.HameleonColors ? window.Hameleon.vitex.find(value) : null;
+      }
+
+      initCodeSearch() {
+        const form = this.querySelector('[data-hm-code-form]');
+        if (!form) return;
+        const input = form.querySelector('[data-hm-code]');
+        const note = this.querySelector('[data-hm-code-found]');
+        let timer;
+        input.addEventListener('input', () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const found = this.lookup(input.value);
+            if (note) note.textContent = '';
+            if (!found) return;
+            clearInterval(this.timer);
+            this.style.setProperty('--wall', found.hex);
+            this.nameEl.textContent = found.catalogue === 'Motivo' ? found.code : found.name || `№ ${found.code}`;
+            this.codeEl.textContent = found.catalogue === 'Motivo' ? found.name : found.name ? `№ ${found.code}` : '';
+            this.swatches.forEach((s) => s.setAttribute('aria-pressed', 'false'));
+            this.setOrderLink(found.code, this.tabOf(found));
+            if (note) note.textContent = 'Цветът е на стената. Натиснете »Търси«, за да го поръчате.';
+          }, 180);
+        });
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const value = input.value.trim();
+          const base = this.dataset.catalogueUrl || form.getAttribute('action');
+          const url = new URL(base, window.location.origin);
+          const found = this.lookup(value);
+          if (found) {
+            url.searchParams.set('color', found.code);
+            const tab = this.tabOf(found);
+            if (tab) url.searchParams.set('tab', tab);
+          } else if (value) {
+            url.searchParams.set('q', value);
+          }
+          window.location.href = url.pathname + url.search;
+        });
       }
 
       startCycle() {
@@ -90,7 +149,7 @@ if (!customElements.get('hameleon-hero')) {
         this.nameEl.textContent = found ? found.name : swatch.dataset.name;
         this.codeEl.textContent = found ? `№ ${found.code}` : '';
         this.swatches.forEach((s) => s.setAttribute('aria-pressed', String(picked && s === swatch)));
-        if (found) this.setOrderLink(found.code);
+        if (found) this.setOrderLink(found.code, '');
       }
     }
   );
