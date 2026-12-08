@@ -175,6 +175,19 @@
   box-shadow: none !important;
 }
 
+/* Small phones: keep the card under half the screen */
+@media screen and (max-width: 749px) {
+  #shopify-pc__banner .shopify-pc__banner__wrapper { padding: 1.4rem 1.6rem 1rem !important; }
+  #shopify-pc__banner .shopify-pc__banner__body { grid-template-columns: 3.6rem 1fr; }
+  #shopify-pc__banner .shopify-pc__banner__body::before { transform: scale(0.82); transform-origin: left center; }
+  #shopify-pc__banner #shopify-pc__banner__body-title { font-size: 1.7rem !important; }
+  #shopify-pc__banner .shopify-pc__banner__body p { margin-top: 1rem !important; font-size: 1.25rem !important; line-height: 1.45 !important; }
+  #shopify-pc__banner .shopify-pc__banner__btns { margin-top: 1.2rem !important; gap: 0.6rem; }
+  #shopify-pc__banner #shopify-pc__banner__btn-accept,
+  #shopify-pc__banner #shopify-pc__banner__btn-decline { min-height: 4.6rem; }
+  #shopify-pc__prefs .shopify-pc__prefs__header-actions button { font-size: 1.3rem !important; }
+}
+
 /* Desktop: compact card in the bottom-left corner, out of the hero's way */
 @media screen and (min-width: 750px) {
   #shopify-pc__banner.shopify-pc__banner__dialog {
@@ -390,7 +403,8 @@
 
 @media screen and (min-width: 750px) {
   #shopify-pc__prefs #shopify-pc__prefs__dialog { width: 62rem !important; max-width: calc(100vw - 4rem) !important; }
-  #shopify-pc__prefs .shopify-pc__prefs__header-actions { grid-template-columns: 1fr 1fr 1.2fr; }
+  #shopify-pc__prefs .shopify-pc__prefs__header-actions { grid-template-columns: auto auto 1fr; }
+  #shopify-pc__prefs .shopify-pc__prefs__header-actions button { white-space: nowrap; padding: 1rem 1.6rem !important; font-size: 1.35rem !important; }
   #shopify-pc__prefs #shopify-pc__prefs__header-save { grid-column: auto; }
 }
 
