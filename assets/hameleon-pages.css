@@ -110,6 +110,13 @@
   color: var(--hm-text-strong);
 }
 
+/* Phones: three chips keep it to one line. */
+@media screen and (max-width: 749px) {
+  .hm-tchips li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
 .hm-tool .product__info-container > .hm-tbuy {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
