@@ -82,7 +82,7 @@
         var p = price && price.querySelector('.price-item--sale, .price-item--regular');
         if (p) bar.querySelector('[data-hm-tsticky-price]').textContent = p.textContent.trim();
         var off = btn.disabled;
-        bar.querySelector('small').textContent = off ? 'Изчерпан' : 'Наличен';
+        bar.querySelector('small').textContent = off ? 'Изчерпан' : '{% if hm_ext %}Външен склад{% else %}Наличен{% endif %}';
         bar.querySelector('[data-hm-tsticky-btn]').disabled = off;
       };
       new IntersectionObserver(function (e) {
