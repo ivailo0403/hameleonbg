@@ -400,5 +400,29 @@
         });
       </script>
     {%- endif -%}
+    <script>
+      /* Хамелеон: supplier-warehouse stock tooltip (snippets/hameleon-supplier-stock.liquid). Tap opens/closes, tap elsewhere or Esc closes. */
+      (function () {
+        function closeAll(except) {
+          document.querySelectorAll('[data-hm-ext].is-open').forEach(function (el) {
+            if (el === except) return;
+            el.classList.remove('is-open');
+            el.querySelector('button').setAttribute('aria-expanded', 'false');
+          });
+        }
+        document.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-hm-ext] > button');
+          var box = btn && btn.parentElement;
+          closeAll(box);
+          if (!box) return;
+          e.preventDefault();
+          var open = box.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeAll(null);
+        });
+      })();
+    </script>
   </body>
 </html>

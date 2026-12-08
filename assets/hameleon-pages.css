@@ -243,12 +243,15 @@
   order: 1;
 }
 
-.hm-tbuy > .hm-tstock ~ *:not([id^='price-']) {
+.hm-tbuy > .hm-tstock ~ *:not([id^='price-']),
+.hm-tbuy > .hm-ext ~ *:not([id^='price-']) {
   order: 3;
 }
 
 .hm-tbuy > .hm-tstock ~ .product__tax,
-.hm-tbuy > .hm-tstock ~ .volume-pricing-note {
+.hm-tbuy > .hm-tstock ~ .volume-pricing-note,
+.hm-tbuy > .hm-ext ~ .product__tax,
+.hm-tbuy > .hm-ext ~ .volume-pricing-note {
   order: 1;
 }
 

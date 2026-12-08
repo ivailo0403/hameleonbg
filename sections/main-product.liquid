@@ -707,10 +707,27 @@
                 {%- when 'hm_card_open' -%}
                   <div class="hm-tbuy" {{ block.shopify_attributes }}>
                     {%- if block.settings.show_stock -%}
-                      {%- assign v = product.selected_or_first_available_variant -%}
-                      <span class="hm-tstock{% unless v.available %} hm-tstock--out{% endunless %}" data-hm-tstock>
-                        {%- if v.available -%}Наличен за поръчка{%- else -%}Изчерпан{%- endif -%}
-                      </span>
+                      {%- liquid
+                        assign v = product.selected_or_first_available_variant
+                        assign hm_ext = false
+                        if v.available
+                          for tag in product.tags
+                            assign hm_tag = tag | downcase | strip
+                            if hm_tag == 'външен склад'
+                              assign hm_ext = true
+                              break
+                            endif
+                          endfor
+                        endif
+                      -%}
+                      {%- if hm_ext -%}
+                        {%- assign hm_uid = section.id | append: '-' | append: product.id -%}
+                        {%- render 'hameleon-supplier-stock', product: product, style: 'product', uid: hm_uid -%}
+                      {%- else -%}
+                        <span class="hm-tstock{% unless v.available %} hm-tstock--out{% endunless %}" data-hm-tstock>
+                          {%- if v.available -%}Наличен за поръчка{%- else -%}Изчерпан{%- endif -%}
+                        </span>
+                      {%- endif -%}
                     {%- endif -%}
                 {%- when 'hm_card_close' -%}
                   </div>
