@@ -1,0 +1,131 @@
+{%- comment -%}
+  Хамелеон: email sign-up slide-up (bottom sheet on phones, corner card on desktop).
+  Three offers, chosen in Theme settings → Хамелеон: имейл абонамент:
+  - guide: free PDF colour guide (download link shown at once and in the welcome email)
+  - gift: surprise code shown at the till on purchases over N € (prize never named)
+  - discount: N € off the first order over M € (a real Shopify discount code)
+  Test any offer without turning it on: add ?signup=guide, ?signup=gift or ?signup=5 to any URL.
+  Never shows on /pages/boya, the cart, account pages, or to customers already subscribed.
+  The markup sits in a <template>; CSS and JS load only when it is about to open.
+  Uses the built-in customer form (no app). Tags tell Shopify Email / Flow which welcome email to send.
+{%- endcomment -%}
+{%- liquid
+  assign offer = settings.hm_signup_offer
+  assign blocked = false
+  if template.name == 'cart' or template.name == 'password' or template.name == 'gift_card' or request.path contains '/account'
+    assign blocked = true
+  endif
+  if page.handle == 'boya'
+    assign blocked = true
+  endif
+  if customer and customer.accepts_marketing
+    assign blocked = true
+  endif
+  assign gift_min = settings.hm_signup_gift_min | default: '40'
+  assign disc_amount = settings.hm_signup_discount_amount | default: '5'
+  assign disc_min = settings.hm_signup_discount_min | default: '50'
+-%}
+{%- unless blocked -%}
+<div id="hm-signup-root" data-offer="{{ offer }}" data-delay="{{ settings.hm_signup_delay | default: 30 }}"
+  data-css="{{ 'hameleon-signup.css' | asset_url }}" hidden></div>
+<template id="hm-signup-tpl">
+  <div class="hm-su" role="dialog" aria-labelledby="hm-su-title" data-hm-su>
+    <div class="hm-su__scrim" data-hm-su-close></div>
+    <div class="hm-su__sheet">
+      <span class="hm-su__grab" aria-hidden="true"></span>
+      <button type="button" class="hm-su__x" data-hm-su-close aria-label="Затвори">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+
+      {%- form 'customer', id: 'hm-signup-form', class: 'hm-su__form', novalidate: 'novalidate' -%}
+        <input type="hidden" name="contact[tags]" value="abonat" data-hm-su-tags>
+
+        {%- comment -%} guide {%- endcomment -%}
+        <div class="hm-su__offer" data-for="guide">
+          <span class="hm-su__pill"><i></i>Безплатно · PDF</span>
+          <h3 class="hm-su__title" id="hm-su-title">Изберете цвят <em>без да съжалявате</em></h3>
+          <div class="hm-su__deck" aria-hidden="true">
+            <span style="--c:#EEE8DC;--r:-14deg;--x:0"><b>0001</b></span>
+            <span style="--c:#A6C2B8;--r:-5deg;--x:1"><b>0701</b></span>
+            <span style="--c:#5C7484;--r:5deg;--x:2"><b>0633</b></span>
+            <span style="--c:#D6A357;--r:14deg;--x:3"><b>0913</b></span>
+            <div class="hm-su__book">Наръчник за цвят<small>12 страници · от тониращата ни машина</small></div>
+          </div>
+          <ul class="hm-su__list">
+            <li>12 изпитани палитри за всяка стая</li>
+            <li>Колко литра ви трябват, без излишно</li>
+            <li>Грешките, които виждаме всеки ден</li>
+          </ul>
+        </div>
+
+        {%- comment -%} gift {%- endcomment -%}
+        <div class="hm-su__offer" data-for="gift">
+          <span class="hm-su__pill"><i></i>Само за абонати</span>
+          <h3 class="hm-su__title">Изненада от нас при <em>следващото пазаруване</em></h3>
+          <div class="hm-su__gift">
+            <div class="hm-su__box" aria-hidden="true"><i class="bd"></i><i class="rb"></i><i class="lid"></i><b>?</b></div>
+            <div>
+              <div class="hm-su__lbl">Вашият код</div>
+              <div class="hm-su__code" data-hm-su-code>{{ settings.hm_signup_gift_code | default: 'VT7G-K2MQ' | escape }}</div>
+              <small>Покажете го на касата при покупка над {{ gift_min }} €</small>
+            </div>
+          </div>
+        </div>
+
+        {%- comment -%} discount {%- endcomment -%}
+        <div class="hm-su__offer" data-for="discount">
+          <span class="hm-su__pill"><i></i>За първа поръчка</span>
+          <h3 class="hm-su__title">Вземете <em>{{ disc_amount }} € отстъпка</em> от първата си поръчка</h3>
+          <div class="hm-su__big">
+            <div class="hm-su__amt">−{{ disc_amount }} €</div>
+            <div><b>при поръчка над {{ disc_min }} €</b>Онлайн или в магазина. Кодът се показва веднага и идва на имейла ви.</div>
+          </div>
+        </div>
+
+        <div class="hm-su__fields" data-hm-su-fields>
+          <label class="visually-hidden" for="hm-su-email">Имейл</label>
+          <input class="hm-su__input" id="hm-su-email" type="email" name="contact[email]" autocomplete="email" inputmode="email" placeholder="Вашият имейл" required>
+          <label class="hm-su__ck">
+            <input type="checkbox" required data-hm-su-consent>
+            <span>Съгласен/на съм да получавам имейли от Хамелеон с оферти и съвети. Мога да се отпиша по всяко време.
+              {%- if shop.privacy_policy != blank %} <a href="{{ shop.privacy_policy.url }}" target="_blank">Поверителност</a>{%- endif -%}
+            </span>
+          </label>
+          <p class="hm-su__err" data-hm-su-err hidden></p>
+          <button type="submit" class="hm-su__btn" data-hm-su-submit>
+            <span data-for="guide">Изпратете ми наръчника</span>
+            <span data-for="gift">Изпратете ми кода</span>
+            <span data-for="discount">Искам {{ disc_amount }} € отстъпка</span>
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="hm-su__no" data-hm-su-close>Не, благодаря</button>
+        </div>
+
+        <div class="hm-su__done" data-hm-su-done hidden>
+          <div class="hm-su__tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div data-for="guide">
+            <h3 class="hm-su__title">Готово! <em>Наръчникът е ваш</em></h3>
+            <p>Изпратихме го и на имейла ви. Ако не го виждате, проверете папка „Промоции“.</p>
+            {%- assign guide_url = settings.hm_signup_guide_url | default: 'hameleon-naruchnik-za-cvyat.pdf' -%}
+            {%- unless settings.hm_signup_guide_url != blank -%}{%- assign guide_url = 'hameleon-naruchnik-za-cvyat.pdf' | asset_url -%}{%- endunless -%}
+            <a class="hm-su__btn" href="{{ guide_url }}" target="_blank" rel="noopener" download="Наръчник-за-цвят-Хамелеон.pdf">Изтеглете PDF</a>
+          </div>
+          <div data-for="gift">
+            <h3 class="hm-su__title">Готово! <em>Ето вашия код</em></h3>
+            <div class="hm-su__code hm-su__code--big">{{ settings.hm_signup_gift_code | default: 'VT7G-K2MQ' | escape }}</div>
+            <p>Покажете го на касата при покупка над {{ gift_min }} €. Изпратихме го и на имейла ви.</p>
+          </div>
+          <div data-for="discount">
+            <h3 class="hm-su__title">Готово! <em>Вашите {{ disc_amount }} €</em></h3>
+            <button type="button" class="hm-su__code hm-su__code--big hm-su__copy" data-hm-su-copy="{{ settings.hm_signup_discount_code | default: 'HAMELEON5' | escape }}">{{ settings.hm_signup_discount_code | default: 'HAMELEON5' | escape }}<small>Копирай</small></button>
+            <p>Въведете кода при поръчка над {{ disc_min }} €. Изпратихме го и на имейла ви.</p>
+          </div>
+          <button type="button" class="hm-su__no" data-hm-su-close>Затвори</button>
+        </div>
+        {%- if form.errors -%}<span data-hm-su-errors hidden>{{ form.errors.messages.email | default: form.errors | join: ' ' | escape }}</span>{%- endif -%}
+      {%- endform -%}
+    </div>
+  </div>
+</template>
+<script src="{{ 'hameleon-signup.js' | asset_url }}" defer></script>
+{%- endunless -%}
