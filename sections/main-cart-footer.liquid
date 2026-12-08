@@ -4,6 +4,20 @@
 {{ 'component-discounts.css' | asset_url | stylesheet_tag }}
 {{ 'hameleon-delivery.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'hameleon-delivery.js' | asset_url }}" defer="defer"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof subscribe !== 'function' || typeof PUB_SUB_EVENTS === 'undefined') return;
+    subscribe(PUB_SUB_EVENTS.cartUpdate, function (e) {
+      var cart = e && e.cartData;
+      if (!cart || !cart.items) return;
+      var unpriced = cart.items.some(function (i) { return i.original_price === 0; });
+      var note = document.querySelector('[data-hm-unpriced]');
+      var btn = document.getElementById('checkout');
+      if (note && !unpriced) note.hidden = true;
+      if (btn && !unpriced && cart.item_count > 0) btn.disabled = false;
+    });
+  });
+</script>
 
 {%- style -%}
   .section-{{ section.id }}-padding {
@@ -40,18 +54,6 @@
       {%- endif -%}
 
       <div class="cart__blocks hm-cart-sum">
-        <div class="hm-cart-how">
-          <p>Как да получите поръчката</p>
-          <div class="hm-cart-opt">
-            <svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l1.5-6h15L21 10M4 10v10h16V10M3 10h18M9 20v-6h6v6"/></svg>
-            <span><b>Вземане от магазина</b>{{ settings.hm_store_address | default: 'бул. „България“ 21, Велико Търново' | escape }}</span>
-            <em>Безплатно</em>
-          </div>
-          <div class="hm-cart-opt">
-            <svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 9h4l3 3v4h-7M6.5 18.5a1.5 1.5 0 1 0 0-.01M17.5 18.5a1.5 1.5 0 1 0 0-.01"/></svg>
-            <span><b>Куриер до адрес или офис</b>1–3 работни дни{% if settings.hm_free_ship_enabled %} · безплатно над {{ settings.hm_free_ship_min }} €{% endif %}</span>
-          </div>
-        </div>
         {% for block in section.blocks %}
           {%- case block.type -%}
             {%- when '@app' -%}
@@ -119,13 +121,24 @@
               </div>
             {%- else -%}
               {%- if cart != empty -%}{%- render 'hameleon-delivery' -%}{%- endif -%}
+              {%- comment -%} Хамелеон: a product without a price yet (0 €) can't go to checkout; the customer calls or orders in Viber. {%- endcomment -%}
+              {%- assign hm_unpriced = '' -%}
+              {%- for item in cart.items -%}
+                {%- if item.original_price == 0 -%}{%- assign hm_unpriced = hm_unpriced | append: item.product.title | append: '|' -%}{%- endif -%}
+              {%- endfor -%}
+              {%- if hm_unpriced != blank -%}
+                <p class="hm-cart-unpriced" role="alert" data-hm-unpriced>
+                  Цената на {{ hm_unpriced | split: '|' | join: ', ' | escape }} се уточнява. Обадете се на
+                  <a href="tel:{{ settings.hm_store_phone_link | escape }}">{{ settings.hm_store_phone | escape }}</a> или я махнете от количката, за да продължите.
+                </p>
+              {%- endif -%}
               <div class="cart__ctas" {{ block.shopify_attributes }}>
                 <button
                   type="submit"
                   id="checkout"
                   class="cart__checkout-button button"
                   name="checkout"
-                  {% if cart == empty %}
+                  {% if cart == empty or hm_unpriced != blank %}
                     disabled
                   {% endif %}
                   form="cart"
@@ -142,7 +155,7 @@
           {%- endcase -%}
         {% endfor %}
         <ul class="hm-cart-trust">
-          <li><svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg>Карта, Apple Pay, Google Pay или в брой в магазина</li>
+          <li><svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg>Наложен платеж, банков превод или в брой в магазина</li>
           <li><svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>Фактура при поискване</li>
           <li><svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h11a5 5 0 0 1 0 10H8M4 9l4-4M4 9l4 4"/></svg>Връщане до 14 дни (без тонирани бои)</li>
         </ul>
