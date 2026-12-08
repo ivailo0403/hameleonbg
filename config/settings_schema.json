@@ -165,6 +165,96 @@
     ]
   },
   {
+    "name": "Хамелеон: абонамент",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Slide-up sign-up. Test any offer with ?signup=guide, ?signup=gift or ?signup=5 on any page, even while it is off."
+      },
+      {
+        "type": "select",
+        "id": "hm_signup_offer",
+        "label": "Offer shown to visitors",
+        "default": "off",
+        "options": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "guide",
+            "label": "Free colour guide (PDF)"
+          },
+          {
+            "value": "gift",
+            "label": "Surprise code at the till"
+          },
+          {
+            "value": "discount",
+            "label": "Discount on first order"
+          }
+        ]
+      },
+      {
+        "type": "range",
+        "id": "hm_signup_delay",
+        "label": "Seconds before it shows (first page)",
+        "min": 10,
+        "max": 90,
+        "step": 5,
+        "unit": "s",
+        "default": 30
+      },
+      {
+        "type": "header",
+        "content": "Colour guide"
+      },
+      {
+        "type": "url",
+        "id": "hm_signup_guide_url",
+        "label": "PDF link (empty = the guide in theme assets)"
+      },
+      {
+        "type": "header",
+        "content": "Surprise code"
+      },
+      {
+        "type": "text",
+        "id": "hm_signup_gift_code",
+        "label": "Code shown at the till",
+        "default": "VT7G-K2MQ"
+      },
+      {
+        "type": "text",
+        "id": "hm_signup_gift_min",
+        "label": "Minimum purchase (€)",
+        "default": "40"
+      },
+      {
+        "type": "header",
+        "content": "Discount"
+      },
+      {
+        "type": "text",
+        "id": "hm_signup_discount_code",
+        "label": "Discount code (create in Discounts)",
+        "default": "HAMELEON5"
+      },
+      {
+        "type": "text",
+        "id": "hm_signup_discount_amount",
+        "label": "Amount (€)",
+        "default": "5"
+      },
+      {
+        "type": "text",
+        "id": "hm_signup_discount_min",
+        "label": "Minimum order (€)",
+        "default": "50"
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.logo.name",
     "settings": [
       {
