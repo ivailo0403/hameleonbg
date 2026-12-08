@@ -68,7 +68,7 @@
   <div class="hm-tsticky" data-hm-tsticky="{{ section_id }}" hidden>
     <div class="hm-tsticky__price">
       <b data-hm-tsticky-price>{% if variant.price == 0 %}Цена при запитване{% else %}{{ variant.price | money }}{% endif %}</b>
-      <small>{% if hm_ext %}Във външен склад{% elsif variant.available %}Наличен{% else %}Изчерпан{% endif %}</small>
+      <small>{% if hm_ext %}Външен склад{% elsif variant.available %}Наличен{% else %}Изчерпан{% endif %}</small>
     </div>
     <button type="button" class="hm-tsticky__btn" data-hm-tsticky-btn>В количката</button>
   </div>
