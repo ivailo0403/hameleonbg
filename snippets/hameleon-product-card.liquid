@@ -50,8 +50,23 @@
       <a href="{{ card_product.url }}">{{ card_product.title | escape }}</a>
     </h3>
 
+    {%- liquid
+      assign hm_ext = false
+      if card_product.available
+        for tag in card_product.tags
+          assign hm_tag = tag | downcase | strip
+          if hm_tag == 'външен склад'
+            assign hm_ext = true
+            break
+          endif
+        endfor
+      endif
+    -%}
     <p class="hm-card__stock{% unless card_product.available %} is-out{% endunless %}">
-      {%- if card_product.available -%}
+      {%- if hm_ext -%}
+        {%- assign hm_uid = section_id | append: '-' | append: card_product.id -%}
+        {%- render 'hameleon-supplier-stock', product: card_product, style: 'card', uid: hm_uid -%}
+      {%- elsif card_product.available -%}
         <span class="hm-card__dot" aria-hidden="true"></span>В наличност
       {%- else -%}
         Изчерпан, питайте ни за срок

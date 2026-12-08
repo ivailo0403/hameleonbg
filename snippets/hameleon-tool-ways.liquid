@@ -12,6 +12,19 @@
   assign viber_number = settings.hm_viber_phone | default: settings.hm_store_phone_link | remove: ' '
   assign variant = product.selected_or_first_available_variant
   assign free_min = settings.hm_free_ship_min | default: 100 | append: ''
+  comment
+    Products in the supplier's warehouse (tag "Външен склад") take 1–5 working days, also for pickup.
+  endcomment
+  assign hm_ext = false
+  if variant.available
+    for tag in product.tags
+      assign hm_tag = tag | downcase | strip
+      if hm_tag == 'външен склад'
+        assign hm_ext = true
+        break
+      endif
+    endfor
+  endif
 -%}
 <div class="hm-tways" {{ block.shopify_attributes }}>
   {%- if viber_number != blank and block.settings.show_viber -%}
@@ -27,6 +40,11 @@
         assign x_key = 'way_' | append: i | append: '_text'
         assign title = block.settings[t_key]
         assign text = block.settings[x_key] | replace: '[min]', free_min
+        if hm_ext and i == 1
+          assign text = 'Безплатно, бул. „България“ 21, след 1–5 работни дни. Обаждаме се, щом пристигне.'
+        elsif hm_ext and i == 2
+          assign text = '1–5 работни дни (от склад на доставчик). Безплатно над ' | append: free_min | append: ' €.'
+        endif
         case i
           when 1
             assign icon = 'M3 10l1.5-6h15L21 10M4 10v10h16V10M3 10h18M9 20v-6h6v6'
@@ -50,7 +68,7 @@
   <div class="hm-tsticky" data-hm-tsticky="{{ section_id }}" hidden>
     <div class="hm-tsticky__price">
       <b data-hm-tsticky-price>{% if variant.price == 0 %}Цена при запитване{% else %}{{ variant.price | money }}{% endif %}</b>
-      <small>{% if variant.available %}Наличен{% else %}Изчерпан{% endif %}</small>
+      <small>{% if hm_ext %}Във външен склад{% elsif variant.available %}Наличен{% else %}Изчерпан{% endif %}</small>
     </div>
     <button type="button" class="hm-tsticky__btn" data-hm-tsticky-btn>В количката</button>
   </div>

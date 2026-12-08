@@ -1198,3 +1198,127 @@ html {
     font-size: max(16px, 1em) !important;
   }
 }
+
+/* Supplier-warehouse stock label (tag "Външен склад"): grey instead of green, info tooltip on hover/tap.
+   Markup: snippets/hameleon-supplier-stock.liquid; tap/close script: layout/theme.liquid (data-hm-ext). */
+.hm-ext {
+  position: relative;
+  display: inline-flex;
+}
+
+.hm-ext__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hm-text-muted);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: help;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hm-ext__dot {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--hm-border-strong);
+  box-shadow: 0 0 0 3px #e9eced;
+}
+
+.hm-ext__i {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  opacity: 0.8;
+}
+
+.hm-ext__tip {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  bottom: calc(100% + 0.8rem);
+  width: max-content;
+  max-width: 28rem;
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--hm-radius-md);
+  background: var(--hm-text-strong);
+  color: #ffffff;
+  font: 500 1.3rem/1.45 var(--hm-font-body);
+  text-align: left;
+  box-shadow: var(--hm-shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.4rem);
+  transition: opacity 0.18s var(--hm-ease), transform 0.18s var(--hm-ease), visibility 0s linear 0.18s;
+  pointer-events: none;
+}
+
+.hm-ext__tip::after {
+  content: '';
+  position: absolute;
+  left: 1.2rem;
+  top: 100%;
+  border: 0.6rem solid transparent;
+  border-top-color: var(--hm-text-strong);
+}
+
+.hm-ext.is-open .hm-ext__tip,
+.hm-ext__btn:focus-visible + .hm-ext__tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+@media (hover: hover) {
+  .hm-ext:hover .hm-ext__tip {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+}
+
+/* Product card: the tip spans the card's text column so it never gets clipped by the card. */
+.hm-card__stock:has(.hm-ext) {
+  position: relative;
+}
+
+.hm-ext--card {
+  position: static;
+}
+
+.hm-ext--card .hm-ext__tip {
+  right: 0;
+  width: auto;
+  max-width: none;
+  font-size: 1.2rem;
+}
+
+/* Product page: same pill shape as the green "Наличен за поръчка". */
+.hm-ext--product {
+  justify-self: start;
+  order: 2;
+}
+
+.hm-ext--product .hm-ext__btn {
+  gap: 0.7rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--hm-radius-pill);
+  background: var(--hm-surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--hm-border);
+  font: 700 1.3rem var(--hm-font-display);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-ext__tip {
+    transition: none;
+    transform: none;
+  }
+}

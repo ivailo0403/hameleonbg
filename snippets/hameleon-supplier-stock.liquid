@@ -1,0 +1,29 @@
+{%- comment -%}
+  Хамелеон: grey "in the supplier's warehouse" stock label with an info tooltip.
+  Set by hand in admin: product tag "Външен склад" (any letter case).
+  The tooltip opens on hover/focus (mouse, keyboard) and on tap (phones); the tap/close script is in
+  layout/theme.liquid (data-hm-ext). Sold-out products keep the normal sold-out wording.
+  Accepts:
+  - product: {Object} the product
+  - style: {String} 'card' (product card line) or 'product' (product page pill)
+  - uid: {String} unique id part for aria (e.g. section id + product id)
+{%- endcomment -%}
+<span class="hm-ext hm-ext--{{ style }}" data-hm-ext>
+  <button
+    type="button"
+    class="hm-ext__btn"
+    aria-expanded="false"
+    aria-describedby="hm-ext-{{ uid }}"
+  >
+    <span class="hm-ext__dot" aria-hidden="true"></span>
+    {%- if style == 'card' -%}Във външен склад{%- else -%}Наличен във външен склад{%- endif -%}
+    <svg class="hm-ext__i" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M8 7v4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="8" cy="4.6" r="1" fill="currentColor"/>
+    </svg>
+  </button>
+  <span class="hm-ext__tip" role="tooltip" id="hm-ext-{{ uid }}">
+    Наличен в склад на доставчик. Обикновено пристига за 1–5 работни дни.
+  </span>
+</span>
