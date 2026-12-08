@@ -11,7 +11,7 @@
 {%- capture nl %}
 {% endcapture -%}
 {%- liquid
-  assign src = product.description | replace: '</p>', nl | replace: '</li>', nl | replace: '</tr>', nl | replace: '<br>', nl | replace: '<br/>', nl | replace: '<br />', nl | replace: '</h3>', nl | replace: '</h4>', nl | replace: '</th>', ' ¦ ' | replace: '</td>', ' ¦ '
+  assign src = product.description | strip_newlines | replace: '</p>', nl | replace: '</li>', nl | replace: '</tr>', nl | replace: '<br>', nl | replace: '<br/>', nl | replace: '<br />', nl | replace: '</h3>', nl | replace: '</h4>', nl | replace: '</th>', ' ¦ ' | replace: '</td>', ' ¦ '
   assign lines = src | strip_html | split: nl
   assign keys = ''
   assign vals = ''
@@ -36,7 +36,7 @@
     if first == '-' or first == '–'
       assign k = k | remove_first: first | strip
     endif
-    if k == blank or v == blank or k.size > 45 or v.size > 70
+    if k == blank or v == blank or k.size > 60 or v.size > 70
       continue
     endif
     assign keys = keys | append: k | append: '§'
@@ -50,16 +50,71 @@
   assign vals = vals | split: '§'
 -%}
 {%- if mode == 'chips' -%}
-  {%- assign shown = 0 -%}
-  {%- capture chips -%}
-    {%- for v in vals -%}
-      {%- assign lv = v | downcase -%}
-      {%- if v.size <= 18 and lv != 'да' and lv != 'не' and shown < 4 -%}
-        <li title="{{ keys[forloop.index0] | escape }}">{{ v | escape }}</li>
-        {%- assign shown = shown | plus: 1 -%}
-      {%- endif -%}
-    {%- endfor -%}
-  {%- endcapture -%}
+  {%- comment -%}
+    Up to 4 short specs, the useful ones first (power, voltage, battery, chuck, speed, type), each
+    with the unit from its key, e.g. "Номинална мощност (W)" + "900" = "900 W". Skips yes/no,
+    "1 бр." (box contents) and repeats.
+  {%- endcomment -%}
+  {%- liquid
+    assign prio = 'мощност,напрежение,капацитет,патронник,обороти,диаметър,тип захранване' | split: ','
+    assign order = ''
+    for p in prio
+      for k in keys
+        assign lk = k | downcase
+        if lk contains p
+          assign order = order | append: forloop.index0 | append: ','
+        endif
+      endfor
+    endfor
+    for k in keys
+      assign order = order | append: forloop.index0 | append: ','
+    endfor
+    assign order = order | split: ','
+    assign shown = 0
+    assign seen = '§'
+    assign used = ','
+    assign chips = ''
+    for o in order
+      if shown >= 4
+        break
+      endif
+      assign used_check = ',' | append: o | append: ','
+      if used contains used_check
+        continue
+      endif
+      assign used = used | append: o | append: ','
+      assign idx = o | plus: 0
+      assign k = keys[idx]
+      assign v = vals[idx]
+      assign lv = v | downcase
+      if v.size > 18 or lv == 'да' or lv == 'не' or lv contains 'бр'
+        continue
+      endif
+      assign unit = ''
+      if k contains '(' and k contains ')'
+        assign unit = k | split: '(' | last | split: ')' | first | strip
+        if unit == 'min-1' or unit == 'min⁻¹' or unit == 'об./мин.'
+          assign unit = 'об/мин'
+        endif
+        if unit.size > 6 or lv contains unit
+          assign unit = ''
+        endif
+      endif
+      assign label = v | replace: ' - ', '–'
+      if unit != blank
+        assign label = label | append: ' ' | append: unit
+      endif
+      assign key_check = '§' | append: label | append: '§'
+      if seen contains key_check
+        continue
+      endif
+      assign seen = seen | append: label | append: '§'
+      assign k_esc = k | escape
+      assign label_esc = label | escape
+      assign chips = chips | append: '<li title="' | append: k_esc | append: '">' | append: label_esc | append: '</li>'
+      assign shown = shown | plus: 1
+    endfor
+  -%}
   {%- if shown > 1 -%}
     <ul class="hm-tchips" {{ block.shopify_attributes }}>{{ chips }}</ul>
   {%- endif -%}
