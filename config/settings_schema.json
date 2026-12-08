@@ -175,7 +175,7 @@
         "type": "select",
         "id": "hm_signup_offer",
         "label": "Offer shown to visitors",
-        "default": "off",
+        "default": "guide",
         "options": [
           {
             "value": "off",
