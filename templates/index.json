@@ -1,29 +1,81 @@
 {
   "sections": {
     "hero": {
-      "type": "hameleon-hero",
+      "type": "hameleon-hero-code",
+      "blocks": {
+        "tile-1": {
+          "type": "tile",
+          "settings": {
+            "icon": "power",
+            "label": "Електро­инструменти",
+            "link": "/collections/elektroinstrumenti"
+          }
+        },
+        "tile-2": {
+          "type": "tile",
+          "settings": {
+            "icon": "hand",
+            "label": "Ръчни",
+            "link": "/collections/ruchni-instrumenti"
+          }
+        },
+        "tile-3": {
+          "type": "tile",
+          "settings": {
+            "icon": "garden",
+            "label": "Градина",
+            "link": "/collections/gradina"
+          }
+        },
+        "tile-4": {
+          "type": "tile",
+          "settings": {
+            "icon": "tap",
+            "label": "Баня и ВиК",
+            "link": "/collections/banya-vik"
+          }
+        },
+        "tile-5": {
+          "type": "tile",
+          "settings": {
+            "icon": "lock",
+            "label": "Железария",
+            "link": "/collections/zhelezariya"
+          }
+        },
+        "tile-6": {
+          "type": "tile",
+          "settings": {
+            "icon": "compressor",
+            "label": "Пневматика",
+            "link": "/collections/pnevmatika"
+          }
+        }
+      },
+      "block_order": [
+        "tile-1",
+        "tile-2",
+        "tile-3",
+        "tile-4",
+        "tile-5",
+        "tile-6"
+      ],
       "settings": {
-        "mobile_visual_first": true,
         "eyebrow": "Железария и бои · Велико Търново",
-        "heading": "Всичко за ремонта.",
-        "heading_highlight": "Боята тонираме за 30 минути.",
-        "text": "Инструменти, градина, ВиК и железария в 12 категории. Над 2000 цвята Vitex и 124 мазилки Motivo, тонирани на място. Поръчайте онлайн, вземете от магазина.",
-        "button_label_1": "Разгледайте категориите",
-        "button_label_2": "Изберете цвят",
-        "trust_1": "Поръчка онлайн 24/7",
-        "trust_2": "Боя готова за 30 минути",
-        "trust_3": "Куриер 1–3 работни дни",
+        "heading": "Вашият цвят,",
+        "heading_highlight": "тониран за 30 минути.",
+        "text": "Над 2000 цвята Vitex и Motivo. Имате код? Напишете го.",
         "wall_colors": "Blue Bliss|#0095AB\nAquadazzle|#217553\nZambia|#FE9A28\nPurple Hollyhock|#D771AF\nHappy Face|#FED426\nCherished One|#F89495\nJob's Tears|#00627E\nGlass Bottle|#96BC5E",
-        "ready_title": "",
-        "ready_text": "Тонирана и чака Ви на щанда",
-        "card_link_label": "Всички 2016 цвята",
-        "button_link_1": "/#kategorii",
-        "button_link_2": "/pages/katalog-tsvetove",
-        "tools_title": "Инструменти за ремонта",
-        "tools_text": "На склад във Велико Търново",
-        "tool_label_1": "Инструменти",
-        "tool_label_2": "Бои",
-        "tool_label_3": "Материали"
+        "search_label": "Код или име на цвят",
+        "search_placeholder": "Код или име, напр. 0851",
+        "search_button": "Търси",
+        "all_label": "или разгледайте всички цветове",
+        "trust_1": "Тониране за 30 мин",
+        "trust_2": "Магазин бул. България 21",
+        "trust_3": "Безплатна доставка над 100 €",
+        "tiles_title": "Инструменти и железария",
+        "tiles_link_label": "Всички",
+        "tiles_link": "/collections/instrumenti"
       }
     },
     "how_it_works": {
@@ -530,7 +582,7 @@
           "type": "tab",
           "settings": {
             "source": "collection",
-            "label": "Електроинструменти",
+            "label": "Електро­инструменти",
             "icon": "power",
             "collection": "elektroinstrumenti"
           }
@@ -539,7 +591,7 @@
           "type": "tab",
           "settings": {
             "source": "collection",
-            "label": "Ръчни инструменти",
+            "label": "Ръчни",
             "icon": "hand",
             "collection": "ruchni-instrumenti"
           }

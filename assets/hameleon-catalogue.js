@@ -120,6 +120,14 @@ if (!customElements.get('hameleon-catalogue')) {
         const fromUrl = this.colorFromCode(params.get('color'));
         /* Wait a tick so the calculator (defined in another deferred script) hears the first colour. */
         setTimeout(() => this.select(fromUrl || fallback, false, Boolean(fromUrl)), 0);
+        /* From the home hero's code search: a name or code that did not match goes into the search box. */
+        const typed = (params.get('q') || (!fromUrl && params.get('color')) || '').replace(/[<>"]/g, '').trim().slice(0, 40);
+        if (typed) {
+          const box = this.querySelector('[data-search]');
+          box.value = typed;
+          box.dispatchEvent(new Event('input'));
+          setTimeout(() => this.querySelector('#katalog') && this.querySelector('#katalog').scrollIntoView({ block: 'start' }), 0);
+        }
         this.restoreRecent();
         this.renderPopular();
         this.buildGuide(params);
