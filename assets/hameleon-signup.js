@@ -119,6 +119,7 @@
       .then(function (r) {
         if (/challenge/.test(r.url)) { nativeSubmit(form); return; }
         if (/customer_posted=true/.test(r.url)) return ok();
+        if (r.status >= 400) return err(r.status === 429 ? 'Твърде много опити. Опитайте отново след минута.' : 'Нещо не се получи. Проверете имейла и опитайте пак.');
         return r.text().then(function (html) {
           var doc = new DOMParser().parseFromString(html, 'text/html');
           var t = doc.getElementById('hm-signup-tpl');
