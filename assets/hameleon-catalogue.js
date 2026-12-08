@@ -75,7 +75,10 @@ if (!customElements.get('hameleon-catalogue')) {
             return;
           }
           const chip = event.target.closest('[data-code]');
-          if (chip) this.select(this.colorFromCode(chip.dataset.code, chip.dataset.col), true);
+          if (!chip) return;
+          /* A colour found in another catalogue opens that catalogue, with the search kept. */
+          if (chip.dataset.chipTab) this.setTab(chip.dataset.chipTab);
+          this.select(this.colorFromCode(chip.dataset.code, chip.dataset.col), true);
         });
         this.querySelector('[data-recent]').addEventListener('click', (event) => {
           const chip = event.target.closest('[data-code]');
@@ -234,77 +237,122 @@ if (!customElements.get('hameleon-catalogue')) {
         );
       }
 
-      render(keepLimit) {
-        /* The landing page keeps the phone grid short so the calculator stays close; "Покажи още" opens more. */
-        if (!keepLimit) this.limit = window.matchMedia('(min-width: 990px)').matches ? 120 : this.hasAttribute('data-funnel') ? 12 : 36;
-        const q = this.query;
-        let items;
-        if (this.tab === 'motivo') {
+      /* The catalogues this page may show: a plaster page only Motivo, a paint page only the two Vitex collections. */
+      allowedTabs() {
+        if (this.dataset.only === 'motivo') return ['motivo'];
+        if (this.dataset.only === 'vitex') return ['global', 'colourful'];
+        return ['global', 'colourful', 'motivo'];
+      }
+
+      tabTitle(tab) {
+        return tab === 'motivo' ? 'Motivo' : `Vitex ${window.Hameleon.vitex.collection(tab).name}`;
+      }
+
+      /* The chips one catalogue shows for the search. other: searched from another tab, so only codes and names
+         count (a family word like "синьо" stays in the open catalogue) and Motivo only for an S-/G-/T- code. */
+      itemsFor(tab, q, other) {
+        if (tab === 'motivo') {
           const M = window.Hameleon.motivo;
+          if (other && !/^(ss|gg|tt|s|g|t)\s*-?\s*\d/i.test(q)) return [];
           const typed = q ? M.normalize(q, this.base === 'all' ? '' : this.base) : '';
           /* A typed base letter ("t7") searches that base, unless the page is locked to one. */
-          let prefix = this.base === 'all' ? '' : M.base(this.base).prefix;
+          let prefix = this.base === 'all' || other ? '' : M.base(this.base).prefix;
           if (typed && /^[sgt]/i.test(q) && !this.lockedBase) prefix = typed[0];
-          items = this.motivo
+          return this.motivo
             .filter((m) => !prefix || m[0].startsWith(prefix))
             .filter((m) => !q || m[0] === typed || m[0].toLowerCase().includes(q) || (/^\d+$/.test(q) && String(parseInt(m[0].slice(2), 10)).startsWith(q)))
             .map((m) => {
               const color = M.find(m[0], '', this.dataset.motivoBase);
               return { code: m[0], label: m[0], name: color.name, style: `background-image:url('${window.Hameleon.thumb(color.image)}');background-color:#${m[1]}` };
             });
-        } else {
-          const V = window.Hameleon.vitex;
-          const collection = V.collection(this.tab);
-          const families = this.families();
-          const pool = this.family === 'all' || q ? families : families.filter((f) => f.key === this.family);
-          /* "893" finds 0893; "cl1" finds CL 11…; Global colours also by name; "синьо" shows the blue family. */
-          const key = V.key(q);
-          const words = window.Hameleon.familyWords;
-          const hit = q.length >= 3 ? Object.keys(words).filter((k) => words[k].some((w) => q.startsWith(w) || w.startsWith(q))) : [];
-          items = pool
-            .flatMap((f) => f.items.map((c) => ({ c, family: f.name, fkey: f.key })))
-            .filter(({ c, fkey }) => {
-              if (!q) return true;
-              if (hit.includes(fkey)) return true;
-              const code = V.key(c[0]);
-              return code.startsWith(key) || code.replace(/^0+/, '').startsWith(key) || (c.length > 2 && c[1].toLowerCase().includes(q));
-            })
-            .sort((a, b) => (q && !hit.length ? String(a.c[0]).localeCompare(String(b.c[0]), 'en', { numeric: true }) : 0))
-            .map(({ c, family }) => {
-              const color = V.color(collection, c, { name: family });
-              return { code: color.code, col: collection.key, label: `№ ${color.code}`, name: color.name || family, style: `background:${color.hex}` };
-            });
         }
+        const V = window.Hameleon.vitex;
+        const collection = V.collection(tab);
+        const families = collection.families();
+        const pool = this.family === 'all' || q || other ? families : families.filter((f) => f.key === this.family);
+        /* "893" finds 0893; "cl1" finds CL 11; "220-30" finds 220-30 YR; Global colours also by name; "синьо" shows the blue family. */
+        const key = V.key(q);
+        const words = window.Hameleon.familyWords;
+        const hit = q.length >= 3 && !other ? Object.keys(words).filter((k) => words[k].some((w) => q.startsWith(w) || w.startsWith(q))) : [];
+        return pool
+          .flatMap((f) => f.items.map((c) => ({ c, family: f.name, fkey: f.key })))
+          .filter(({ c, fkey }) => {
+            if (!q) return true;
+            if (hit.includes(fkey)) return true;
+            const code = V.key(c[0]);
+            return code.startsWith(key) || code.replace(/^0+/, '').startsWith(key) || (c.length > 2 && (!other || q.length >= 3) && c[1].toLowerCase().includes(q));
+          })
+          .sort((a, b) => (q && !hit.length ? String(a.c[0]).localeCompare(String(b.c[0]), 'en', { numeric: true }) : 0))
+          .map(({ c, family }) => {
+            const color = V.color(collection, c, { name: family });
+            return { code: color.code, col: collection.key, label: `№ ${color.code}`, name: color.name || family, style: `background:${color.hex}` };
+          });
+      }
+
+      chip(i, tab) {
         const current = this.current ? this.current.code : '';
         const currentCol = this.current && this.current.collection ? window.Hameleon.vitex.collection(this.current.collection).key : '';
-        this.querySelector('[data-count]').textContent = items.length
-          ? `${items.length} ${items.length === 1 ? 'цвят' : 'цвята'}`
-          : '';
+        const pressed = tab === this.tab && i.code === current && (!i.col || i.col === currentCol);
+        return (
+          `<button type="button" class="hm-chip" data-code="${i.code}"${i.col ? ` data-col="${i.col}"` : ''}${tab !== this.tab ? ` data-chip-tab="${tab}"` : ''} aria-pressed="${pressed}" aria-label="${i.label} ${this.escape(i.name)}${tab !== this.tab ? `, ${this.tabTitle(tab)}` : ''}">` +
+          `<span class="hm-chip__color" style="${i.style}"></span>` +
+          `<span class="hm-chip__meta"><span class="hm-chip__code">${i.label}</span><span class="hm-chip__name">${i.name}</span></span></button>`
+        );
+      }
+
+      render(keepLimit) {
+        /* The landing page keeps the phone grid short so the calculator stays close; "Покажи още" opens more. */
+        if (!keepLimit) this.limit = window.matchMedia('(min-width: 990px)').matches ? 120 : this.hasAttribute('data-funnel') ? 12 : 36;
+        const q = this.query;
+        const items = this.itemsFor(this.tab, q, false);
+        /* A search looks in every catalogue: "220-30" typed in Global still finds Colourful 220-30 YR, under its catalogue's name. */
+        const others = q
+          ? this.allowedTabs()
+              .filter((tab) => tab !== this.tab)
+              .map((tab) => ({ tab, items: this.itemsFor(tab, q, true) }))
+              .filter((g) => g.items.length)
+          : [];
+        const otherCount = others.reduce((sum, g) => sum + g.items.length, 0);
+        const total = items.length + otherCount;
+        const word = (n) => `${n} ${n === 1 ? 'цвят' : 'цвята'}`;
+        const places = others.length + (items.length ? 1 : 0);
+        this.querySelector('[data-count]').textContent = !total
+          ? ''
+          : !others.length
+          ? word(total)
+          : !items.length
+          ? `${word(total)} в ${others.length === 1 ? 'друг каталог' : 'други каталози'}`
+          : `${word(total)} в ${places} каталога`;
         const shown = items.slice(0, this.limit);
-        this.grid.innerHTML = items.length
-          ? shown
-              .map(
-                (i) =>
-                  `<button type="button" class="hm-chip" data-code="${i.code}"${i.col ? ` data-col="${i.col}"` : ''} aria-pressed="${i.code === current && (!i.col || i.col === currentCol)}" aria-label="${i.label} ${i.name.replace(/"/g, '&quot;')}">` +
-                  `<span class="hm-chip__color" style="${i.style}"></span>` +
-                  `<span class="hm-chip__meta"><span class="hm-chip__code">${i.label}</span><span class="hm-chip__name">${i.name}</span></span></button>`
-              )
-              .join('')
-          : `<div class="hm-cat__empty">${this.elsewhere()}<p>Няма такъв цвят в каталога ${this.tab === 'motivo' ? 'Motivo' : `Vitex ${window.Hameleon.vitex.collection(this.tab).name}`}. Ако цветът е от друг каталог (RAL, NCS, друга марка) или имате само описание, пак можем да тонираме по него.</p>` +
+        const head = (tab, count, extra) =>
+          `<p class="hm-cat__group${extra ? ' hm-cat__group--other' : ''}"><span>${extra ? '<small>Също в</small> ' : ''}<strong>${this.tabTitle(tab)}</strong></span><span class="hm-cat__group-count">${word(count)}</span></p>`;
+        const custom = `<button type="button" class="hm-cat__custom" data-custom-code><span>Цветът е от друг каталог? <strong>Поръчайте с „${this.escape((this.rawQuery || '').slice(0, 20))}“</strong></span><span aria-hidden="true">→</span></button>`;
+        let html = '';
+        if (items.length) {
+          if (others.length) html += head(this.tab, items.length, false);
+          html += shown.map((i) => this.chip(i, this.tab)).join('');
+          if (items.length > shown.length) {
+            html += `<button type="button" class="hm-btn hm-btn--secondary hm-cat__more" data-more>Още цветове (${items.length - shown.length})</button>`;
+          }
+        } else if (q && others.length) {
+          html += `<p class="hm-cat__none">Няма „${this.escape((this.rawQuery || '').slice(0, 20))}“ в ${this.tabTitle(this.tab)}, но го има в:</p>`;
+        }
+        others.forEach((g) => {
+          const cap = 12;
+          html += head(g.tab, g.items.length, Boolean(items.length));
+          html += g.items.slice(0, cap).map((i) => this.chip(i, g.tab)).join('');
+          if (g.items.length > cap) {
+            html += `<button type="button" class="hm-btn hm-btn--secondary hm-cat__more" data-goto-tab="${g.tab}">Всички ${g.items.length} в ${this.tabTitle(g.tab)}</button>`;
+          }
+        });
+        if (total) {
+          /* The "another fan deck" offer goes first, unless the code was found in another of our catalogues. */
+          if (q) html = others.length ? html + custom : custom + html;
+        } else {
+          html = `<div class="hm-cat__empty"><p>Няма такъв цвят в нашите каталози. Ако цветът е от друг каталог (RAL, NCS, друга марка) или имате само описание, пак можем да тонираме по него.</p>` +
             `<button type="button" class="hm-btn hm-btn--primary" data-custom-code>Поръчайте с „${this.escape((this.rawQuery || '').slice(0, 20))}“</button></div>`;
-        /* Any text works as a code: a colour from another fan deck (RAL, NCS, another brand) or a description. */
-        if (items.length && q) {
-          this.grid.insertAdjacentHTML(
-            'afterbegin',
-            `<button type="button" class="hm-cat__custom" data-custom-code><span>Цветът е от друг каталог? <strong>Поръчайте с „${this.escape((this.rawQuery || '').slice(0, 20))}“</strong></span><span aria-hidden="true">→</span></button>`
-          );
         }
-        if (items.length > shown.length) {
-          this.grid.insertAdjacentHTML(
-            'beforeend',
-            `<button type="button" class="hm-btn hm-btn--secondary hm-cat__more" data-more>Още цветове (${items.length - shown.length})</button>`
-          );
-        }
+        this.grid.innerHTML = html;
       }
 
       /*
@@ -496,24 +544,6 @@ if (!customElements.get('hameleon-catalogue')) {
       }
 
       /* A code that is not in this tab but is in another catalogue on the page: offer to switch. */
-      elsewhere() {
-        if (this.dataset.only || !this.rawQuery) return '';
-        const q = this.rawQuery;
-        const V = window.Hameleon.vitex;
-        const candidates =
-          this.tab === 'motivo'
-            ? [['global', V.findIn('global', q)], ['colourful', V.findIn('colourful', q)]]
-            : [
-                [this.tab === 'global' ? 'colourful' : 'global', V.findIn(this.tab === 'global' ? 'colourful' : 'global', q)],
-                ['motivo', /^[sgt]/i.test(q) ? window.Hameleon.motivo.find(q, '', '') : null],
-              ];
-        const found = candidates.find(([, c]) => c);
-        if (!found) return '';
-        const [tab, c] = found;
-        const where = tab === 'motivo' ? 'мазилките Motivo' : `Vitex ${V.collection(tab).name}`;
-        return `<button type="button" class="hm-cat__custom hm-cat__elsewhere" data-goto-tab="${tab}"><span><i style="background:${c.hex}"></i>${this.escape(c.code)} е в каталога <strong>${where}</strong>. Покажи</span><span aria-hidden="true">→</span></button>`;
-      }
-
       /* announce false: the colour is only a preview on the wall; the calculator and the order do not get it. */
       select(color, userAction, announce = true) {
         if (!color) return;
