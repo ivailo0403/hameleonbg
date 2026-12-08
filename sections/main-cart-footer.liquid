@@ -78,6 +78,7 @@
                   <h2 class="totals__total">{{ 'sections.cart.estimated_total' | t }}</h2>
                   <p class="totals__total-value">{{ cart.total_price | money }}</p>
                 </div>
+                {%- render 'hameleon-tinted-pay' -%}
 
                 <small class="tax-note caption-large rte">
                   {%- if cart.duties_included and cart.taxes_included -%}
@@ -154,7 +155,7 @@
           {%- endcase -%}
         {% endfor %}
         <ul class="hm-cart-trust">
-          <li><svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg>Наложен платеж, банков превод или в брой в магазина</li>
+          <li><svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg>{%- assign hm_tinted_cart = false -%}{%- for item in cart.items -%}{%- if item.product.tags contains 'Тониране' -%}{%- assign hm_tinted_cart = true -%}{%- endif -%}{%- endfor -%}{%- if hm_tinted_cart -%}Плащане с карта при тонирана боя{%- else -%}Наложен платеж, банков превод или в брой в магазина{%- endif -%}</li>
           <li><svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>Фактура при поискване</li>
           <li><svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h11a5 5 0 0 1 0 10H8M4 9l4-4M4 9l4 4"/></svg>Връщане до 14 дни (без тонирани бои)</li>
         </ul>

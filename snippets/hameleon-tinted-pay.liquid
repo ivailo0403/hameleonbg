@@ -1,0 +1,18 @@
+{%- comment -%}
+  Хамелеон: tinted paint is mixed to order, so a cart with a product tagged »Тониране«
+  is paid in advance (card). Sendway skips its cash-on-delivery window for that tag
+  (Режим → Продукти без попъп) and Shopify checkout has no cash on delivery.
+{%- endcomment -%}
+{%- assign hm_tinted = false -%}
+{%- for item in cart.items -%}
+  {%- if item.product.tags contains 'Тониране' -%}{%- assign hm_tinted = true -%}{%- break -%}{%- endif -%}
+{%- endfor -%}
+{%- if hm_tinted -%}
+  <div class="hm-tinted-pay" role="note">
+    <svg class="hm-tinted-pay__icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 9.5h19" stroke="currentColor" stroke-width="1.8"/><path d="M6 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <p>
+      <strong>Тонираната боя се плаща с карта при поръчката.</strong>
+      Смесваме я специално за вас по избрания код и не може да бъде върната, затова при нея няма наложен платеж.
+    </p>
+  </div>
+{%- endif -%}
