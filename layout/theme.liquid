@@ -393,5 +393,12 @@
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
     {%- render 'hameleon-signup' -%}
+    {%- if request.path contains '/policies/privacy-policy' -%}
+      <script>
+        document.querySelectorAll('.shopify-policy__title h1, h1').forEach(function (h) {
+          h.textContent = h.textContent.replace('повелителност', 'поверителност');
+        });
+      </script>
+    {%- endif -%}
   </body>
 </html>

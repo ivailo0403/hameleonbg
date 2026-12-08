@@ -1243,3 +1243,16 @@
 .hm-cart .cart-item__image-container {
   display: block;
 }
+
+/* Cart: a product without a price yet blocks checkout */
+.hm-cart-unpriced {
+  margin: 0 0 1.2rem;
+  padding: 1rem 1.2rem;
+  border-radius: 1.2rem;
+  background: #fff6e0;
+  color: #5a4300;
+  font-size: 1.4rem;
+  line-height: 1.45;
+  text-align: left;
+}
+.hm-cart-unpriced a { color: inherit; font-weight: 700; }

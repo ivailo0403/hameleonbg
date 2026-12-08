@@ -198,9 +198,12 @@
           {%- assign destination = settings.hm_store_map_point | default: settings.hm_store_address | url_encode -%}
           {%- assign directions = 'https://www.google.com/maps/dir/?api=1&destination=' | append: destination -%}
           <a class="hm-btn hm-btn--primary" href="{{ settings.hm_store_maps_link | default: directions }}" target="_blank" rel="noopener">Упътване</a>
-          <a class="hm-btn hm-btn--secondary" href="{{ section.settings.page_link | default: '#' }}">
-            {{- section.settings.page_link_label | escape -}}
-          </a>
+          {%- assign store_page = section.settings.page_link | default: '/pages/contact' -%}
+          {%- unless request.path == store_page -%}
+            <a class="hm-btn hm-btn--secondary" href="{{ store_page }}">
+              {{- section.settings.page_link_label | escape -}}
+            </a>
+          {%- endunless -%}
         </div>
       </div>
     </div>

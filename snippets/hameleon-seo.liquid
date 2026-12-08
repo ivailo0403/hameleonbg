@@ -11,7 +11,11 @@
   assign brand = settings.hm_store_name | default: shop.name
   assign city = settings.hm_store_address | split: ', ' | last | default: 'Велико Търново'
 
-  assign t = page_title
+  comment
+    Shopify's Bulgarian name for the privacy policy has a typo (»повелителност«); fixed here and in the
+    page heading (layout/theme.liquid).
+  endcomment
+  assign t = page_title | replace: 'повелителност', 'поверителност'
   if current_tags
     assign tag_list = current_tags | join: ', '
     assign t = t | append: ' – ' | append: tag_list
