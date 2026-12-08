@@ -12,9 +12,7 @@
   assign viber_number = settings.hm_viber_phone | default: settings.hm_store_phone_link | remove: ' '
   assign variant = product.selected_or_first_available_variant
   assign free_min = settings.hm_free_ship_min | default: 100 | append: ''
-  comment
-    Products in the supplier's warehouse (tag "Външен склад") take 1–5 working days, also for pickup.
-  endcomment
+  # Products in the supplier's warehouse (tag "Външен склад") take 1–5 working days, also for pickup.
   assign hm_ext = false
   if variant.available
     for tag in product.tags
