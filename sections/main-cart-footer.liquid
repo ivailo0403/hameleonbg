@@ -2,8 +2,8 @@
 {{ 'component-totals.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'component-discounts.css' | asset_url | stylesheet_tag }}
-{{ 'hameleon-delivery.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'hameleon-delivery.js' | asset_url }}" defer="defer"></script>
+{%- comment -%} Хамелеон: delivery and payment are picked in the Sendway one-step window; express buttons would skip it. {%- endcomment -%}
+<style>.cart__footer .cart__dynamic-checkout-buttons{display:none}</style>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     if (typeof subscribe !== 'function' || typeof PUB_SUB_EVENTS === 'undefined') return;
@@ -120,7 +120,6 @@
                 </small>
               </div>
             {%- else -%}
-              {%- if cart != empty -%}{%- render 'hameleon-delivery' -%}{%- endif -%}
               {%- comment -%} Хамелеон: a product without a price yet (0 €) can't go to checkout; the customer calls or orders in Viber. {%- endcomment -%}
               {%- assign hm_unpriced = '' -%}
               {%- for item in cart.items -%}
