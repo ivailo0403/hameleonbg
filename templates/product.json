@@ -3,13 +3,6 @@
     "main": {
       "type": "main-product",
       "blocks": {
-        "vendor": {
-          "type": "text",
-          "settings": {
-            "text": "{{ product.vendor }}",
-            "text_style": "uppercase"
-          }
-        },
         "title": {
           "type": "title"
         },
@@ -29,28 +22,59 @@
         "buy_buttons": {
           "type": "buy_buttons",
           "settings": {
-            "show_dynamic_checkout": true,
+            "show_dynamic_checkout": false,
             "show_gift_card_recipient": true
           }
-        },
-        "description": {
-          "type": "description"
         },
         "share": {
           "type": "share",
           "settings": {
             "share_label": "Споделете"
           }
+        },
+        "hm_meta": {
+          "type": "hm_tool_meta",
+          "settings": {
+            "show_sku": true
+          }
+        },
+        "hm_chips": {
+          "type": "hm_tool_chips",
+          "settings": {}
+        },
+        "hm_open": {
+          "type": "hm_card_open",
+          "settings": {
+            "show_stock": true
+          }
+        },
+        "hm_close": {
+          "type": "hm_card_close",
+          "settings": {}
+        },
+        "hm_ways": {
+          "type": "hm_tool_ways",
+          "settings": {}
+        },
+        "hm_specs": {
+          "type": "hm_tool_specs",
+          "settings": {
+            "show_delivery": true
+          }
         }
       },
       "block_order": [
-        "vendor",
+        "hm_meta",
         "title",
+        "hm_chips",
+        "hm_open",
         "price",
         "variant_picker",
         "quantity_selector",
         "buy_buttons",
-        "description",
+        "hm_close",
+        "hm_ways",
+        "hm_specs",
         "share"
       ],
       "settings": {
@@ -58,7 +82,7 @@
         "color_scheme": "scheme-1",
         "media_position": "left",
         "gallery_layout": "stacked",
-        "media_size": "large",
+        "media_size": "medium",
         "constrain_to_viewport": true,
         "media_fit": "contain",
         "image_zoom": "lightbox",
@@ -66,7 +90,8 @@
         "hide_variants": true,
         "enable_video_looping": false,
         "padding_top": 36,
-        "padding_bottom": 12
+        "padding_bottom": 12,
+        "hm_tool_layout": true
       }
     },
     "disclosures": {

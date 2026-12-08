@@ -1,0 +1,85 @@
+{%- comment -%}
+  Хамелеон: under the buy buttons on the tool product page. Viber question button, the three ways to
+  get the order, and (phones) a sticky price + add-to-cart bar that appears once the real button
+  scrolls away. The bar's button clicks the real one, so variants, pickup-only rules and the cart
+  notification keep working.
+  Accepts:
+  - product: {Object}
+  - block: {Object} the "Хамелеон: доставка" block
+  - section_id: {String}
+{%- endcomment -%}
+{%- liquid
+  assign viber_number = settings.hm_viber_phone | default: settings.hm_store_phone_link | remove: ' '
+  assign variant = product.selected_or_first_available_variant
+  assign free_min = settings.hm_free_ship_min | default: 100 | append: ''
+-%}
+<div class="hm-tways" {{ block.shopify_attributes }}>
+  {%- if viber_number != blank and block.settings.show_viber -%}
+    <a class="hm-tways__ask" href="viber://chat?number={{ viber_number | url_encode }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 2C7.2 2 3.2 3.4 3 9.4c-.1 3.3.2 6.4 3 7.6v3.3c0 .5.6.8 1 .4l2.6-2.7c.6.1 1.2.1 1.8.1 4.2 0 8.2-1.4 8.4-7.4C20 4.7 16.4 2 11.4 2zm4.9 12.3c-.4.9-1.4 1.4-2.3 1.2-2.9-.8-5.6-3.3-6.6-6.3-.3-1 .2-2 1.1-2.4.4-.2.9 0 1.1.4l.7 1.3c.2.4.1.9-.3 1.1l-.3.2c.5 1.3 1.5 2.4 2.8 3l.2-.3c.3-.4.8-.5 1.2-.3l1.3.7c.4.3.6.8.4 1.2z"/></svg>
+      {{ block.settings.viber_label | escape }}
+    </a>
+  {%- endif -%}
+  <ul class="hm-tways__list">
+    {%- for i in (1..3) -%}
+      {%- liquid
+        assign t_key = 'way_' | append: i | append: '_title'
+        assign x_key = 'way_' | append: i | append: '_text'
+        assign title = block.settings[t_key]
+        assign text = block.settings[x_key] | replace: '[min]', free_min
+        case i
+          when 1
+            assign icon = 'M3 10l1.5-6h15L21 10M4 10v10h16V10M3 10h18M9 20v-6h6v6'
+          when 2
+            assign icon = 'M2 6h12v10H2zM14 9h4l3 3v4h-7M6.5 18.5a1.5 1.5 0 1 0 0-.01M17.5 18.5a1.5 1.5 0 1 0 0-.01'
+          else
+            assign icon = 'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM9 12l2 2 4-4'
+        endcase
+      -%}
+      {%- if title != blank -%}
+        <li>
+          <svg class="hm-tways__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg>
+          <span><b>{{ title | escape }}</b>{{ text | escape }}</span>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+</div>
+
+{%- if block.settings.sticky_bar -%}
+  <div class="hm-tsticky" data-hm-tsticky="{{ section_id }}" hidden>
+    <div class="hm-tsticky__price">
+      <b data-hm-tsticky-price>{{ variant.price | money }}</b>
+      <small>{% if variant.available %}Наличен{% else %}Изчерпан{% endif %}</small>
+    </div>
+    <button type="button" class="hm-tsticky__btn" data-hm-tsticky-btn>В количката</button>
+  </div>
+  <script>
+    (function () {
+      var bar = document.querySelector('[data-hm-tsticky="{{ section_id }}"]');
+      var form = document.getElementById('product-form-{{ section_id }}');
+      var btn = form && form.querySelector('[type="submit"]');
+      if (!bar || !btn || !('IntersectionObserver' in window)) return;
+      var price = document.getElementById('price-{{ section_id }}');
+      var shown = false;
+      var sync = function () {
+        var p = price && price.querySelector('.price-item--sale, .price-item--regular');
+        if (p) bar.querySelector('[data-hm-tsticky-price]').textContent = p.textContent.trim();
+        var off = btn.disabled;
+        bar.querySelector('small').textContent = off ? 'Изчерпан' : 'Наличен';
+        bar.querySelector('[data-hm-tsticky-btn]').disabled = off;
+      };
+      new IntersectionObserver(function (e) {
+        var below = !e[0].isIntersecting && e[0].boundingClientRect.top < 0;
+        if (below !== shown) {
+          shown = below;
+          if (shown) sync();
+          bar.hidden = !shown;
+        }
+      }).observe(btn);
+      bar.querySelector('[data-hm-tsticky-btn]').addEventListener('click', function () {
+        btn.click();
+      });
+    })();
+  </script>
+{%- endif -%}

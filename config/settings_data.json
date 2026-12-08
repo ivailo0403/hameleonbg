@@ -145,7 +145,7 @@
     "blocks": {
       "12914283376487586735": {
         "type": "shopify://apps/izprati-bg/blocks/cart-button-injector/019c20e5-af50-7781-9ac3-e61ba9940f0f",
-        "disabled": false,
+        "disabled": true,
         "settings": {
           "show_destination_country_selector": false,
           "storefront_destination_defaults": "",

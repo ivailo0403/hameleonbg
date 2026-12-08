@@ -1,0 +1,181 @@
+{%- comment -%}
+  Хамелеон: footer. "Ask us" band (phone + Viber), colour stripe, brand block with address, hours
+  and an open-now badge, a links column from blocks (Пазаруване), a help column built from the
+  store's policies and pages (Помощ), company details, payment icons.
+  Address, phone, Viber and hours come from Theme settings → Хамелеон: магазин.
+{%- endcomment -%}
+{%- liquid
+  assign phone_link = settings.hm_store_phone_link | default: settings.hm_store_phone | remove: ' '
+  assign viber_number = settings.hm_viber_phone | default: phone_link | remove: ' '
+  assign maps = settings.hm_store_maps_link
+-%}
+<footer class="hf">
+  {%- if section.settings.show_cta -%}
+    <div class="hf-cta">
+      <div class="page-width">
+        <div>
+          <h2>{{ section.settings.cta_title | escape }}</h2>
+          {%- if section.settings.cta_text != blank -%}
+            <p>{{ section.settings.cta_text | escape }}</p>
+          {%- endif -%}
+        </div>
+        <div class="hf-cta__btns">
+          {%- if phone_link != blank -%}
+            <a class="hf-btn hf-btn--w" href="tel:{{ phone_link }}">
+              {%- render 'hameleon-icon', icon: 'phone' -%}
+              {{ settings.hm_store_phone | escape }}
+            </a>
+          {%- endif -%}
+          {%- if viber_number != blank -%}
+            <a class="hf-btn hf-btn--o" href="viber://chat?number={{ viber_number | url_encode }}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 2C7.2 2 3.2 3.4 3 9.4c-.1 3.3.2 6.4 3 7.6v3.3c0 .5.6.8 1 .4l2.6-2.7c.6.1 1.2.1 1.8.1 4.2 0 8.2-1.4 8.4-7.4C20 4.7 16.4 2 11.4 2zm4.9 12.3c-.4.9-1.4 1.4-2.3 1.2-2.9-.8-5.6-3.3-6.6-6.3-.3-1 .2-2 1.1-2.4.4-.2.9 0 1.1.4l.7 1.3c.2.4.1.9-.3 1.1l-.3.2c.5 1.3 1.5 2.4 2.8 3l.2-.3c.3-.4.8-.5 1.2-.3l1.3.7c.4.3.6.8.4 1.2z"/></svg>
+              Viber
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="hf-chips" aria-hidden="true">
+    {%- assign chips = '#19a54a,#00aac1,#f2c94c,#eb5757,#9b51e0,#2d9cdb,#f2994a,#6fcf97,#bb6bd9,#56ccf2,#e0b088,#27ae60' | split: ',' -%}
+    {%- for c in chips -%}<i style="background:{{ c }}"></i>{%- endfor -%}
+  </div>
+
+  <div class="page-width hf-main">
+    <div class="hf-brand">
+      <a class="hf-logo" href="{{ routes.root_url }}">
+        <img src="{{ 'hameleon-logo.svg' | asset_url }}" alt="{{ shop.name | escape }}" width="160" height="48" loading="lazy">
+      </a>
+      {%- if section.settings.promise != blank -%}
+        <p class="hf-promise">{{ section.settings.promise | escape }}</p>
+      {%- endif -%}
+      <ul class="hf-contact">
+        {%- if settings.hm_store_address != blank -%}
+          <li>
+            <svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>
+            {%- if maps != blank -%}
+              <a href="{{ maps }}" target="_blank" rel="noopener">{{ settings.hm_store_address | escape }}</a>
+            {%- else -%}
+              <span>{{ settings.hm_store_address | escape }}</span>
+            {%- endif -%}
+          </li>
+        {%- endif -%}
+        <li>
+          <svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></svg>
+          {%- render 'hameleon-hours' -%}
+        </li>
+        {%- if phone_link != blank -%}
+          <li>
+            <svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>
+            <a href="tel:{{ phone_link }}">{{ settings.hm_store_phone | escape }}</a>
+          </li>
+        {%- endif -%}
+      </ul>
+    </div>
+
+    <div class="hf-col">
+      <details data-hf-acc>
+        <summary><h3>{{ section.settings.shop_title | escape }}</h3></summary>
+        <ul>
+          {%- for block in section.blocks -%}
+            {%- if block.settings.label != blank and block.settings.link != blank -%}
+              <li {{ block.shopify_attributes }}><a href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </details>
+    </div>
+
+    <div class="hf-col">
+      <details data-hf-acc>
+        <summary><h3>Помощ</h3></summary>
+        <ul>
+          {%- if shop.shipping_policy != blank -%}
+            <li><a href="{{ shop.shipping_policy.url }}">Доставка и плащане</a></li>
+          {%- endif -%}
+          {%- if shop.refund_policy != blank -%}
+            <li><a href="{{ shop.refund_policy.url }}">Връщане и рекламации</a></li>
+          {%- endif -%}
+          {%- if shop.terms_of_service != blank -%}
+            <li><a href="{{ shop.terms_of_service.url }}">Общи условия</a></li>
+          {%- endif -%}
+          {%- if shop.privacy_policy != blank -%}
+            <li><a href="{{ shop.privacy_policy.url }}">Поверителност</a></li>
+          {%- endif -%}
+          {%- if section.settings.store_page != blank -%}
+            <li><a href="{{ section.settings.store_page.url }}">Магазинът</a></li>
+          {%- endif -%}
+          {%- if section.settings.contact_page != blank -%}
+            <li><a href="{{ section.settings.contact_page.url }}">Контакти</a></li>
+          {%- endif -%}
+        </ul>
+      </details>
+    </div>
+
+    <div class="hf-col">
+      <details data-hf-acc>
+        <summary><h3>Фирмени данни</h3></summary>
+        <ul>
+          {%- assign company_lines = section.settings.company | newline_to_br | split: '<br />' -%}
+          {%- for l in company_lines -%}
+            {%- assign line = l | strip -%}
+            {%- if line != blank -%}<li>{{ line | escape }}</li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </details>
+    </div>
+  </div>
+
+  <div class="page-width hf-bottom">
+    <span>© {{ 'now' | date: '%Y' }} {{ section.settings.copyright | escape }}</span>
+    {%- if section.settings.show_payment -%}
+      <ul class="list-payment" role="list">
+        {%- for type in shop.enabled_payment_types -%}
+          <li class="list-payment__item">{{ type | payment_type_svg_tag: class: 'icon icon--full-color' }}</li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</footer>
+<script>
+  (function () {
+    var mq = window.matchMedia('(min-width: 990px)');
+    var set = function () {
+      document.querySelectorAll('[data-hf-acc]').forEach(function (d) {
+        d.open = mq.matches;
+      });
+    };
+    set();
+    mq.addEventListener('change', set);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Хамелеон: футър",
+  "class": "hm-footer-section",
+  "settings": [
+    { "type": "checkbox", "id": "show_cta", "label": "Show the ask-us band", "default": true },
+    { "type": "text", "id": "cta_title", "label": "Band title", "default": "Не сте сигурни кое да вземете?" },
+    { "type": "text", "id": "cta_text", "label": "Band text", "default": "Питайте ни. Отговаряме по телефона и във Viber в работно време." },
+    { "type": "textarea", "id": "promise", "label": "Short text under the logo", "default": "Железария във Велико Търново. Боя, тонирана до 30 минути, инструменти и всичко за ремонта, с честен съвет на място." },
+    { "type": "text", "id": "shop_title", "label": "Links column title", "default": "Пазаруване" },
+    { "type": "page", "id": "store_page", "label": "Store page" },
+    { "type": "page", "id": "contact_page", "label": "Contact page" },
+    { "type": "textarea", "id": "company", "label": "Company details", "info": "One line each", "default": "„Магазин Хамелеон“ ЕООД\nЕИК 204550634\nДДС BG204550634" },
+    { "type": "text", "id": "copyright", "label": "Copyright", "default": "„Магазин Хамелеон“ ЕООД · Цените са с ДДС" },
+    { "type": "checkbox", "id": "show_payment", "label": "Show payment icons", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ]
+}
+{% endschema %}

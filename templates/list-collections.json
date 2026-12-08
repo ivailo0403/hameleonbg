@@ -1,17 +1,147 @@
 {
   "sections": {
-    "main": {
-      "type": "main-list-collections",
+    "all_categories": {
+      "type": "hameleon-all-categories",
       "settings": {
-        "title": "Всички категории",
-        "sort": "alphabetical",
-        "image_ratio": "square",
-        "columns_desktop": 3,
-        "columns_mobile": "2"
-      }
+        "eyebrow": "Каталог",
+        "heading": "Всичко за ремонта, в 12 категории",
+        "all_label": "Целият каталог",
+        "subs_to_show": 3,
+        "go_label": "Разгледайте",
+        "padding_top": 36,
+        "padding_bottom": 56
+      },
+      "blocks": {
+        "cat-1": {
+          "type": "category",
+          "settings": {
+            "title": "Бои и тониране",
+            "icon": "paint",
+            "image": "shopify://shop_images/photo-1562259949-e8e7689d7828.jpg",
+            "link": "/pages/katalog-tsvetove",
+            "subs": "Интериорни бои, Фасадни бои, Грундове"
+          }
+        },
+        "cat-2": {
+          "type": "category",
+          "settings": {
+            "title": "Декоративни мазилки",
+            "icon": "plaster",
+            "image": "shopify://shop_images/photo-1768839725085-829e6ac7ac26.jpg",
+            "link": "/pages/katalog-tsvetove?tab=motivo",
+            "subs": "Motivo Silver, Motivo Gold, Motivo Titanium"
+          }
+        },
+        "cat-3": {
+          "type": "category",
+          "settings": {
+            "title": "Електро­инструменти",
+            "icon": "power",
+            "image": "shopify://shop_images/photo-1572981779307-38b8cabb2407.jpg",
+            "collection": "elektroinstrumenti"
+          }
+        },
+        "cat-4": {
+          "type": "category",
+          "settings": {
+            "title": "Ръчни инструменти",
+            "icon": "hand",
+            "image": "shopify://shop_images/photo-1503789146722-cf137a3c0fea.jpg",
+            "collection": "ruchni-instrumenti"
+          }
+        },
+        "cat-5": {
+          "type": "category",
+          "settings": {
+            "title": "Градина",
+            "icon": "garden",
+            "image": "shopify://shop_images/photo-1526381805515-3fec2d69e7cc.jpg",
+            "collection": "gradina"
+          }
+        },
+        "cat-6": {
+          "type": "category",
+          "settings": {
+            "title": "Пневматика и компресори",
+            "icon": "kit",
+            "image": "shopify://shop_images/photo-1787939060968-2a385b670fa1.jpg",
+            "collection": "pnevmatika"
+          }
+        },
+        "cat-7": {
+          "type": "category",
+          "settings": {
+            "title": "Генератори",
+            "icon": "battery",
+            "image": "shopify://shop_images/photo-1700318092011-6e4666e94ab5.jpg",
+            "collection": "generatori",
+            "text": "Генератори за дома, обекта и вилата."
+          }
+        },
+        "cat-8": {
+          "type": "category",
+          "settings": {
+            "title": "Консумативи и предпазни",
+            "icon": "grinder",
+            "image": "shopify://shop_images/photo-1598302936625-6075fbd98dd7.jpg",
+            "collection": "konsumativi"
+          }
+        },
+        "cat-9": {
+          "type": "category",
+          "settings": {
+            "title": "Автосервиз",
+            "icon": "truck",
+            "image": "shopify://shop_images/photo-1619642751034-765dfdf7c58e.jpg",
+            "collection": "avtoservis"
+          }
+        },
+        "cat-10": {
+          "type": "category",
+          "settings": {
+            "title": "Железария и електро",
+            "icon": "fasteners",
+            "image": "shopify://shop_images/photo-1564226591723-659ff3852b2a.jpg",
+            "collection": "zhelezariya"
+          }
+        },
+        "cat-11": {
+          "type": "category",
+          "settings": {
+            "title": "Баня и ВиК",
+            "icon": "house",
+            "image": "shopify://shop_images/photo-1585704032915-c3400ca199e7.jpg",
+            "collection": "banya-vik",
+            "text": "Смесители, тръби, фитинги и всичко за банята и водопровода."
+          }
+        },
+        "cat-12": {
+          "type": "category",
+          "settings": {
+            "title": "Бояджийски инструменти",
+            "icon": "swatch",
+            "image": "shopify://shop_images/photo-1513364776144-60967b0f800f.jpg",
+            "collection": "boyadzhiyski-instrumenti"
+          }
+        }
+      },
+      "block_order": [
+        "cat-1",
+        "cat-2",
+        "cat-3",
+        "cat-4",
+        "cat-5",
+        "cat-6",
+        "cat-7",
+        "cat-8",
+        "cat-9",
+        "cat-10",
+        "cat-11",
+        "cat-12"
+      ]
     }
   },
   "order": [
-    "main"
+    "all_categories"
   ]
 }
