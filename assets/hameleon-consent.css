@@ -284,6 +284,12 @@
   overflow-x: hidden !important;
 }
 
+#shopify-pc__prefs .shopify-pc__prefs__intro,
+#shopify-pc__prefs .shopify-pc__prefs__intro-main {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
 #shopify-pc__prefs .shopify-pc__prefs__intro h3 {
   margin: 0 0 0.4rem !important;
   font-family: var(--hm-font-display) !important;
@@ -383,7 +389,7 @@
 }
 
 @media screen and (min-width: 750px) {
-  #shopify-pc__prefs #shopify-pc__prefs__dialog { max-width: 60rem !important; }
+  #shopify-pc__prefs #shopify-pc__prefs__dialog { width: 62rem !important; max-width: calc(100vw - 4rem) !important; }
   #shopify-pc__prefs .shopify-pc__prefs__header-actions { grid-template-columns: 1fr 1fr 1.2fr; }
   #shopify-pc__prefs #shopify-pc__prefs__header-save { grid-column: auto; }
 }
