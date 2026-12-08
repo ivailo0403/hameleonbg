@@ -170,6 +170,11 @@
           "show_address_line_2": true,
           "require_city_selection": false
         }
+      },
+      "16742858643905281307": {
+        "type": "shopify://apps/dostavi-bg/blocks/bg-delivery-embed/019ee9c1-b0c2-7ccf-a866-bc5b2e7dbb4e",
+        "disabled": false,
+        "settings": {}
       }
     },
     "color_schemes": {
