@@ -171,9 +171,14 @@
           "require_city_selection": false
         }
       },
+      "4794726148152500927": {
+        "type": "shopify://apps/sendway/blocks/sendway-checkout/019de2a9-faf1-7e7b-90a9-a1b099b6182a",
+        "disabled": false,
+        "settings": {}
+      },
       "16742858643905281307": {
         "type": "shopify://apps/dostavi-bg/blocks/bg-delivery-embed/019ee9c1-b0c2-7ccf-a866-bc5b2e7dbb4e",
-        "disabled": false,
+        "disabled": true,
         "settings": {}
       }
     },
