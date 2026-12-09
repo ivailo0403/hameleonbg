@@ -1463,3 +1463,30 @@
     padding: 3.2rem;
   }
 }
+
+/* ---------- Search pop-up (predictive search) ---------- */
+.search-modal .field { border-radius: 1.4rem; }
+.search-modal .field::before,
+.search-modal .field::after { border-radius: 1.4rem; }
+.search-modal .field::after { box-shadow: 0 0 0 2px var(--hm-primary); }
+.search-modal .field__input { border-radius: 1.4rem; font-family: var(--hm-font-body); font-size: 1.6rem; }
+.search-modal .field__button.search__button { color: var(--hm-primary); }
+.predictive-search__heading { border-bottom-color: var(--hm-border); font: 800 1.1rem var(--hm-font-display); letter-spacing: 0.14em; color: var(--hm-primary); }
+.predictive-search__item:hover,
+.predictive-search__item[aria-selected='true'] { border-radius: 1rem; background: var(--hm-surface-sunken, #f4f6f5); }
+.predictive-search__item-heading { font-family: var(--hm-font-body); font-weight: 700; color: var(--hm-text-strong); }
+.predictive-search__item-vendor { font-family: var(--hm-font-display); font-weight: 700; letter-spacing: 0.08em; }
+.predictive-search__image { border-radius: 0.8rem; background: var(--hm-surface-sunken, #f4f6f5); }
+.predictive-search__item--term { font-weight: 800; color: var(--hm-primary); }
+
+/* ---------- Policy pages (Shopify renders the markup) ---------- */
+.shopify-policy__container { max-width: 76rem; margin: 2.4rem auto 6rem; padding: 0 2rem; }
+.shopify-policy__title { margin-bottom: 2.4rem; padding: 3.2rem 2rem; border-radius: 2.4rem; background: var(--hm-gradient-deep); text-align: center; }
+.shopify-policy__title h1 { margin: 0; font: 800 clamp(2.4rem, 3.4vw, 3.4rem)/1.2 var(--hm-font-display); letter-spacing: -0.01em; color: #fff; }
+.shopify-policy__body { padding: 2.4rem 2rem; border: 1px solid var(--hm-border); border-radius: 2rem; background: #fff; box-shadow: var(--hm-shadow-sm); font-size: 1.55rem; line-height: 1.7; }
+.shopify-policy__body strong,
+.shopify-policy__body b { color: var(--hm-text-strong); }
+.shopify-policy__body a { color: var(--hm-primary); }
+@media screen and (min-width: 750px) {
+  .shopify-policy__body { padding: 4rem 4.8rem; }
+}
