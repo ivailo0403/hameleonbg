@@ -629,54 +629,32 @@
   .hm-catpanel__icon svg { width: 2rem; height: 2rem; }
 }
 
-/* 2026-12-09: »Промоции« button replaces the »Цветове« chip — warm accent pill so it stands out on the teal bar. */
+/* 2026-12-09: »Промоции« replaces the »Цветове« chip.
+   Desktop: same translucent chip as before, with a red % badge (red = discount, as on product cards).
+   Phone: the bar turns white (approved mock 1): gradient »Всички категории« button, red »Промоции« text link. */
 .hm-catbar__chip--promo {
-  position: relative;
-  overflow: hidden;
-  gap: 0.7rem;
-  padding: 0 1.4rem 0 0.7rem;
-  border-radius: var(--hm-radius-pill, 999px);
-  background: linear-gradient(135deg, #e8573f 0%, #c2321f 100%);
-  color: #fff;
+  gap: 0.8rem;
+  padding: 0 1.6rem 0 0.8rem;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
   font-family: var(--hm-font-display);
   font-weight: 800;
-  letter-spacing: 0.01em;
-  text-shadow: 0 1px 1px rgba(120, 30, 10, 0.25);
-  box-shadow: 0 6px 16px rgba(120, 20, 10, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
 }
 
-.hm-catbar__chip--promo::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -60%;
-  width: 40%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-  transform: skewX(-20deg);
-  animation: hm-promo-shine 4.5s ease-in-out 1.5s infinite;
-  pointer-events: none;
-}
-
-@keyframes hm-promo-shine {
-  0%, 70% { left: -60%; }
-  100% { left: 130%; }
-}
-
-.hm-catbar__chip--promo:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(120, 20, 10, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+.hm-catbar__chip--promo:hover { background: rgba(255, 255, 255, 0.26); transform: translateY(-1px); }
 .hm-catbar__chip--promo:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .hm-catbar__pct {
   display: inline-grid;
   place-items: center;
-  width: 2.8rem;
-  height: 2.8rem;
+  width: 2.6rem;
+  height: 2.6rem;
   border-radius: 50%;
-  background: #fff;
-  color: #c2321f;
-  font: 900 1.4rem/1 var(--hm-font-display);
-  text-shadow: none;
+  background: #d8432c;
+  color: #fff;
+  font: 900 1.3rem/1 var(--hm-font-display);
   transform: rotate(-12deg);
+  box-shadow: 0 2px 6px rgba(120, 20, 10, 0.3);
 }
 
 .hm-catbar__count {
@@ -686,22 +664,45 @@
   height: 2.2rem;
   padding: 0 0.6rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
+  background: #fff;
   color: #b42318;
   font: 800 1.2rem/1 var(--hm-font-body);
-  text-shadow: none;
 }
 
 @media screen and (max-width: 989px) {
-  .hm-catbar__chip--promo { padding: 0 1.2rem 0 0.5rem; }
-  .hm-catbar__pct { width: 2.6rem; height: 2.6rem; font-size: 1.3rem; }
+  .hm-catbar {
+    background: #fff;
+    color: var(--hm-text-strong, #1a1c1e);
+    border-top: 1px solid var(--hm-border, #dde2e0);
+    border-bottom: 1px solid var(--hm-border, #dde2e0);
+  }
+
+  .hm-catbar__toggle {
+    background: var(--hm-gradient, linear-gradient(225deg, #00aac1, #19a54a));
+    color: #fff;
+    box-shadow: none;
+  }
+
+  .hm-catbar__toggle:focus-visible { outline-color: #0b6c7a; }
+  .hm-catbar__burger i { background: #fff; }
+
+  .hm-catbar__chip--brand { color: var(--hm-text-strong, #1a1c1e); background: var(--hm-surface-sunken, #f4f6f5); box-shadow: none; }
+
+  .hm-catbar__chip--promo {
+    gap: 0.6rem;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: #c2321f;
+    font-size: 1.45rem;
+  }
+
+  .hm-catbar__chip--promo:hover { background: none; transform: none; }
+  .hm-catbar__chip--promo:focus-visible { outline-color: #c2321f; }
+  .hm-catbar__count { background: #c2321f; color: #fff; min-width: 2rem; height: 2rem; font-size: 1.1rem; }
+  .hm-catbar__pct { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
 }
 
 @media screen and (max-width: 359px) {
   .hm-catbar__pct { display: none; }
-  .hm-catbar__chip--promo { padding: 0 1rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hm-catbar__chip--promo::after { animation: none; display: none; }
 }
