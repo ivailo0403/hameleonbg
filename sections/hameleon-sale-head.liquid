@@ -1,0 +1,120 @@
+{%- comment -%}
+  Хамелеон: promotions page header (template collection.promocii).
+  Warm banner with title, product count and the biggest discount, then the current offers
+  (blocks, e.g. free delivery over 100 €). When the collection has no products it shows a friendly
+  empty state with links and hides the product grid below.
+  The collection itself is a smart collection: compare-at price greater than price.
+{%- endcomment -%}
+{%- liquid
+  assign count = collection.all_products_count | default: 0
+  assign best = 0
+  for p in collection.products limit: 50
+    if p.compare_at_price > p.price
+      assign off = p.compare_at_price | minus: p.price | times: 100 | divided_by: p.compare_at_price | floor
+      if off > best
+        assign best = off
+      endif
+    endif
+  endfor
+  assign title = collection.title | default: 'Промоции'
+-%}
+{%- style -%}
+  .hm-sale-{{ section.id }} { padding: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px 0 {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px; }
+  @media screen and (min-width: 750px) {
+    .hm-sale-{{ section.id }} { padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px; }
+  }
+  {%- if count == 0 %}
+  [id$='__product-grid'] { display: none; }
+  {%- endif %}
+{%- endstyle -%}
+{{ 'hameleon-sale.css' | asset_url | stylesheet_tag }}
+
+<section class="hm-section hm-sale-{{ section.id }}">
+  <div class="page-width">
+    <div class="hm-sale" data-reveal="scale">
+      <span class="hm-sale__art" aria-hidden="true"><b>%</b></span>
+      <div class="hm-sale__copy">
+        <nav class="hm-sale__crumbs" aria-label="Навигация">
+          <a href="{{ routes.root_url }}">Начало</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{{ title | escape }}</span>
+        </nav>
+        <p class="hm-sale__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        <h1 class="hm-sale__title">{{ title | escape }}</h1>
+        <p class="hm-sale__text">{{ section.settings.text | escape }}</p>
+        {%- if count > 0 -%}
+          <ul class="hm-sale__stats">
+            <li><strong>{{ count }}</strong> {% if count == 1 %}продукт с намаление{% else %}продукта с намаление{% endif %}</li>
+            {%- if best > 0 -%}<li>до <strong>−{{ best }}%</strong></li>{%- endif -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="hm-sale__offers" role="list">
+        {%- for block in section.blocks -%}
+          <li {{ block.shopify_attributes }}>
+            {%- if block.settings.link != blank -%}<a class="hm-sale__offer" href="{{ block.settings.link }}">{%- else -%}<div class="hm-sale__offer">{%- endif -%}
+              <span class="hm-sale__oicon" aria-hidden="true">{%- render 'hameleon-icon', icon: block.settings.icon -%}</span>
+              <span class="hm-sale__otext">
+                <strong>{{ block.settings.title | escape }}</strong>
+                {%- if block.settings.text != blank -%}<small>{{ block.settings.text | escape }}</small>{%- endif -%}
+              </span>
+              {%- if block.settings.badge != blank -%}<span class="hm-sale__obadge">{{ block.settings.badge | escape }}</span>{%- endif -%}
+            {%- if block.settings.link != blank -%}</a>{%- else -%}</div>{%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if count == 0 -%}
+      <div class="hm-sale__empty">
+        <span class="hm-sale__tag" aria-hidden="true">%</span>
+        <h2>{{ section.settings.empty_title | escape }}</h2>
+        <p>{{ section.settings.empty_text | escape }}</p>
+        <div class="hm-sale__btns">
+          <a class="hm-btn hm-btn--primary" href="{{ section.settings.empty_link_1 | default: '/collections/boi-i-mazilki' }}">{{ section.settings.empty_label_1 | escape }}</a>
+          <a class="hm-btn hm-btn--secondary" href="{{ section.settings.empty_link_2 | default: '/collections/instrumenti' }}">{{ section.settings.empty_label_2 | escape }}</a>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Хамелеон: промоции",
+  "tag": "div",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Само сега" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Всички намалени продукти и текущи оферти на едно място." },
+    { "type": "header", "content": "No products on sale" },
+    { "type": "text", "id": "empty_title", "label": "Empty title", "default": "Новите намаления идват скоро" },
+    { "type": "text", "id": "empty_text", "label": "Empty text", "default": "В момента няма продукти с намалена цена. Дотогава ви чака безплатна доставка за поръчки над 100 €." },
+    { "type": "text", "id": "empty_label_1", "label": "Button 1", "default": "Бои и мазилки" },
+    { "type": "url", "id": "empty_link_1", "label": "Button 1 link" },
+    { "type": "text", "id": "empty_label_2", "label": "Button 2", "default": "Инструменти" },
+    { "type": "url", "id": "empty_link_2", "label": "Button 2 link" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 16 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 8 }
+  ],
+  "blocks": [
+    {
+      "type": "offer",
+      "name": "Offer",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Безплатна доставка над 100 €" },
+        { "type": "text", "id": "text", "label": "Text", "default": "С Еконт или Спиди до офис, автомат или адрес." },
+        { "type": "text", "id": "badge", "label": "Badge", "default": "Автоматично" },
+        { "type": "select", "id": "icon", "label": "Icon", "default": "truck", "options": [
+          { "value": "truck", "label": "Truck" }, { "value": "paint", "label": "Paint" }, { "value": "pin", "label": "Store" },
+          { "value": "shield", "label": "Shield" }, { "value": "kit", "label": "Tools" } ] },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Хамелеон: промоции" }]
+}
+{% endschema %}

@@ -17,6 +17,12 @@
   assign address = settings.hm_store_address | default: 'бул. „България“ 21, Велико Търново'
   assign hours = settings.hm_hours_weekdays | default: '08:00 – 19:00'
   assign catalogue_url = section.settings.link_1_url | default: '/pages/katalog-tsvetove'
+  assign promo_url = section.settings.promo_url | default: '/collections/promocii'
+  assign promo_handle = promo_url | split: '/collections/' | last | split: '?' | first
+  assign promo_count = 0
+  if promo_url contains '/collections/'
+    assign promo_count = collections[promo_handle].all_products_count | default: 0
+  endif
 -%}
 {{ 'hameleon-category-bar.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'hameleon-category-bar.js' | asset_url }}" defer="defer"></script>
@@ -36,7 +42,15 @@
     </button>
 
     <div class="hm-catbar__links">
-      {%- if section.settings.link_1_label != blank -%}
+      {%- if section.settings.promo_label != blank -%}
+        <a class="hm-catbar__chip hm-catbar__chip--promo" href="{{ promo_url }}">
+          <span class="hm-catbar__pct" aria-hidden="true">%</span>
+          <span>{{ section.settings.promo_label | escape }}</span>
+          {%- if promo_count > 0 -%}
+            <span class="hm-catbar__count">{{ promo_count }}<span class="visually-hidden"> продукта</span></span>
+          {%- endif -%}
+        </a>
+      {%- elsif section.settings.link_1_label != blank -%}
         <a class="hm-catbar__chip hm-catbar__chip--brand" href="{{ catalogue_url }}">
           <span class="hm-catbar__dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="hm-catbar__long">{{ section.settings.link_1_label | escape }}</span>
@@ -211,6 +225,19 @@
       "id": "label",
       "label": "Button label",
       "default": "Всички категории"
+    },
+    {
+      "type": "text",
+      "id": "promo_label",
+      "label": "Promo button",
+      "default": "Промоции",
+      "info": "Replaces the highlighted link. Empty = show the highlighted link."
+    },
+    {
+      "type": "url",
+      "id": "promo_url",
+      "label": "Promo button URL",
+      "info": "Empty = /collections/promocii"
     },
     {
       "type": "text",

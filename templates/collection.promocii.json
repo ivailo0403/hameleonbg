@@ -1,0 +1,58 @@
+{
+  "sections": {
+    "sale": {
+      "type": "hameleon-sale-head",
+      "blocks": {
+        "free-ship": {
+          "type": "offer",
+          "settings": {
+            "title": "Безплатна доставка над 100 €",
+            "text": "С Еконт или Спиди до офис, автомат или адрес.",
+            "badge": "Автоматично",
+            "icon": "truck"
+          }
+        }
+      },
+      "block_order": [
+        "free-ship"
+      ],
+      "settings": {}
+    },
+    "product-grid": {
+      "type": "main-collection-product-grid",
+      "settings": {
+        "products_per_page": 24,
+        "columns_desktop": 3,
+        "color_scheme": "scheme-1",
+        "image_ratio": "adapt",
+        "image_shape": "default",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "enable_filtering": true,
+        "filter_type": "vertical",
+        "enable_sorting": true,
+        "columns_mobile": "2",
+        "padding_top": 16,
+        "padding_bottom": 48,
+        "hm_cards": true
+      }
+    },
+    "store": {
+      "type": "hameleon-store-card",
+      "settings": {
+        "eyebrow": "Магазинът",
+        "page_link_label": "Как да ни намерите",
+        "color_scheme": "scheme-1",
+        "padding_top": 16,
+        "padding_bottom": 64
+      }
+    }
+  },
+  "order": [
+    "sale",
+    "product-grid",
+    "store"
+  ]
+}
