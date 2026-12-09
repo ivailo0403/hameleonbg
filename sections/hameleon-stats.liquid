@@ -46,7 +46,7 @@
     column-gap: 0.6rem;
     margin: 0;
     font-family: var(--hm-font-display);
-    font-size: clamp(4rem, 4.4vw, 5.6rem);
+    font-size: clamp(3.4rem, 3.8vw, 5.2rem);
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.03em;
@@ -68,6 +68,10 @@
   }
 
   @media screen and (min-width: 990px) {
+    .hm-stat dd {
+      flex-wrap: nowrap;
+    }
+
     .hm-stats {
       padding: 8rem 0;
     }

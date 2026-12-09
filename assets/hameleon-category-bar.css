@@ -616,3 +616,15 @@
   .hm-catbar__caret svg { transition: none; }
   .hm-catpanel__group.is-active { animation: none; }
 }
+
+/* 2026-12-09 polish: chevrons centred on the label (inline svg sat on the text baseline). */
+.hm-catpanel__chev { display: flex; flex: none; }
+
+/* Desktop: all 15 categories fit without the list scrolling and cutting off the last one. */
+@media screen and (min-width: 990px) {
+  .hm-catpanel__card { height: min(68rem, calc(100vh - 18rem)); }
+  .hm-catpanel__list { padding: 0.8rem; }
+  .hm-catpanel__item { padding-top: 0.3rem; padding-bottom: 0.3rem; font-size: 1.4rem; }
+  .hm-catpanel__icon { width: 3.2rem; height: 3.2rem; }
+  .hm-catpanel__icon svg { width: 2rem; height: 2rem; }
+}
