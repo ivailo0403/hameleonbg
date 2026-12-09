@@ -121,7 +121,7 @@
                 </small>
               </div>
             {%- else -%}
-              {%- comment -%} Хамелеон: a product without a price yet (0 €) can't go to checkout; the customer calls or orders in Viber. {%- endcomment -%}
+              {%- comment -%} Хамелеон: a product without a price yet (0 €) can't go to checkout; the customer calls the store or removes it. {%- endcomment -%}
               {%- assign hm_unpriced = '' -%}
               {%- for item in cart.items -%}
                 {%- if item.original_price == 0 -%}{%- assign hm_t = item.product.title | append: '|' -%}{%- unless hm_unpriced contains hm_t -%}{%- assign hm_unpriced = hm_unpriced | append: hm_t -%}{%- endunless -%}{%- endif -%}

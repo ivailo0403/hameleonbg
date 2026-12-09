@@ -1082,13 +1082,17 @@
   opacity: 0.85;
 }
 
-/* "Поръчайте във Viber": Viber purple, under "Добавете в количката". */
-.hm-pc__actions .hm-pc__viber {
-  background: #7360f2;
-  color: #ffffff;
-  border: 0;
+/* "Въпрос за цвета? Пишете ни във Viber": a quiet advice link, not an order button. */
+.hm-pc__ask {
+  margin: 0;
+  text-align: center;
+  font-size: 1.4rem;
+  color: rgba(255, 255, 255, 0.7);
 }
 
-.hm-pc__actions .hm-pc__viber:hover {
-  background: #5e4bd9;
+.hm-pc__ask a {
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
 }

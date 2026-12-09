@@ -109,8 +109,6 @@ if (!customElements.get('hameleon-paint-calc')) {
           })
         );
         this.querySelector('[data-r-add]').addEventListener('click', () => this.addToCart());
-        const viber = this.querySelector('[data-r-viber]');
-        if (viber) viber.addEventListener('click', () => this.orderByViber(viber));
         this.querySelector('[data-r-color-link]').addEventListener('click', (event) => this.pickColor(event));
         this.querySelector('[data-r-pick]').addEventListener('click', (event) => this.pickColor(event));
         /* "С цвят / Бяла": any paint can go white; switching back brings the last colour. */
@@ -633,9 +631,9 @@ if (!customElements.get('hameleon-paint-calc')) {
         const needsColor = tintable && !color;
 
         add.hidden = !(canBuy && !needsColor);
-        /* "Поръчайте във Viber": the same order as a ready message to the store, for people who'd rather write than check out. */
-        const viber = this.querySelector('[data-r-viber]');
-        if (viber) viber.hidden = !(this.combo.length && !needsColor);
+        /* Viber is only for questions about the colour; paint is ordered online. */
+        const ask = this.querySelector('[data-r-ask]');
+        if (ask) ask.hidden = !this.combo.length;
         pick.hidden = !(needsColor && this.combo.length);
         /* Paint (not plaster) can also go in white, without a colour. */
         if (product && product.dataset.url) {
@@ -652,32 +650,6 @@ if (!customElements.get('hameleon-paint-calc')) {
           link.hidden = true;
         }
         this.querySelector('[data-r-added]').hidden = true;
-      }
-
-      /* Builds the order as text and opens a Viber chat with the store, the message already typed. */
-      orderByViber(link) {
-        const product = this.querySelector('[data-product]:checked');
-        if (!product || !this.combo.length) return;
-        const color = this.color;
-        const tintable = product.dataset.tintable !== 'false';
-        const area = this.num(this.areaInput.value);
-        const coatsInput = this.querySelector('[data-coats]:checked');
-        const coats = product.dataset.catValue === 'plaster' ? '1' : coatsInput ? coatsInput.value : '2';
-        const packs = (combo) => combo.map((p) => `${p.count} × ${this.format(p.size)} л`).join(', ');
-        const lines = ['Здравейте! Искам да поръчам:', `${product.dataset.name} – ${packs(this.combo)}`];
-        lines.push(
-          `Цвят: ${tintable && color && !color.white ? (color.custom && !color.ral ? color.code : [color.code, color.name].filter(Boolean).join(' ')) + (color.catalogue ? ` (${[color.catalogue, color.collection].filter(Boolean).join(' ')})` : '') : 'бяла, без тониране'}`
-        );
-        lines.push(`Площ: ${this.format(area)} м², ${coats} ${coats === '1' ? 'ръка' : 'ръце'}`);
-        const primer = this.querySelector('[data-primer]');
-        if (primer && (this.primerCombo || []).length) lines.push(`${primer.dataset.name} – ${packs(this.primerCombo)}`);
-        const base = this.querySelector('[data-base-primer]');
-        if (base && (this.baseCombo || []).length) lines.push(`${base.dataset.name} – ${packs(this.baseCombo)}`);
-        const price = this.querySelector('[data-r-price]');
-        if (price && !price.hidden) lines.push(`Ориентировъчна цена: ${price.querySelector('strong').textContent}`);
-        lines.push('Ще я взема от магазина.');
-        link.href = `viber://chat?number=${encodeURIComponent(link.dataset.number)}&draft=${encodeURIComponent(lines.join('\n'))}`;
-        window.Hameleon.track('viber_order', { paint: product.dataset.name, area, page: window.location.pathname });
       }
 
       async addToCart() {
