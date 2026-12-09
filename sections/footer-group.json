@@ -2,6 +2,10 @@
   "name": "t:sections.footer.name",
   "type": "footer",
   "sections": {
+    "brands": {
+      "type": "hameleon-brands",
+      "settings": {}
+    },
     "footer": {
       "type": "hameleon-footer",
       "blocks": {
@@ -63,6 +67,7 @@
     }
   },
   "order": [
+    "brands",
     "footer"
   ]
 }

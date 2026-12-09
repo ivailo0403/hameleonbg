@@ -1,0 +1,203 @@
+{%- comment -%}
+  Хамелеон: endless strip of the brands we stock (two rows in opposite directions, CSS only).
+  Row 1 = paint and building chemistry, row 2 = tools. Each entry: file|Name|width|height|size%.
+  Logo files are theme assets named brand-<file>.webp (white background, max 280x112).
+  The size% evens out wide and tall logos so they look about the same weight.
+  Reduced motion: the rows stop and become a swipeable list.
+{%- endcomment -%}
+{%- style -%}
+  .hm-brands {
+    padding: 5.6rem 0 6.4rem;
+    overflow: hidden;
+    background: var(--hm-surface-sunken);
+    border-top: 1px solid var(--hm-border);
+  }
+
+  .hm-brands .hm-section-head {
+    margin-bottom: 2.8rem;
+  }
+
+  .hm-brands__count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hm-brands__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .hm-brands__row {
+    display: flex;
+    width: max-content;
+    animation: hm-marquee var(--speed, 150s) linear infinite;
+  }
+
+  .hm-brands__row--rev {
+    animation-direction: reverse;
+  }
+
+  .hm-brands__rows:hover .hm-brands__row,
+  .hm-brands__rows:focus-within .hm-brands__row {
+    animation-play-state: paused;
+  }
+
+  .hm-brands__list {
+    display: flex;
+    gap: 1.2rem;
+    margin: 0;
+    padding: 0 1.2rem 0 0;
+    list-style: none;
+  }
+
+  .hm-brands__card {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 14.4rem;
+    height: 7.2rem;
+    padding: 1.2rem 1.6rem;
+    border: 1px solid var(--hm-border);
+    border-radius: 1.4rem;
+    background: #ffffff;
+    box-shadow: var(--hm-shadow-sm);
+    transition: transform 0.35s var(--hm-ease), box-shadow 0.35s var(--hm-ease);
+  }
+
+  .hm-brands__card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--hm-shadow-md);
+  }
+
+  .hm-brands__card img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  @media screen and (min-width: 990px) {
+    .hm-brands {
+      padding: 8rem 0 8.8rem;
+    }
+
+    .hm-brands .hm-section-head {
+      margin-bottom: 4rem;
+    }
+
+    .hm-brands__rows,
+    .hm-brands__list {
+      gap: 1.6rem;
+    }
+
+    .hm-brands__list {
+      padding-right: 1.6rem;
+    }
+
+    .hm-brands__card {
+      width: 19.2rem;
+      height: 9.2rem;
+      padding: 1.6rem 2.2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hm-brands__rows {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .hm-brands__row {
+      width: auto;
+      animation: none;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      padding: 0.4rem 1.6rem 0.8rem;
+    }
+
+    .hm-brands__card {
+      scroll-snap-align: start;
+    }
+
+    .hm-brands__list[aria-hidden] {
+      display: none;
+    }
+  }
+{%- endstyle -%}
+{%- liquid
+  assign row_1 = "vitex|Vitex|173|112|50;belinka|Belinka|280|109|64;ceresit|Ceresit|280|81|74;motip|Motip|280|40|100;dupli-color|Dupli-Color|280|62|85;wd-40|WD-40|203|112|54;loctite|Loctite|280|53|92;moment|Момент|179|112|51;metylan|Metylan|146|112|46;tesa|tesa|280|77|76;alkyton|Alkyton|280|64|84;neko|Neko|237|112|58;helios|Helios|280|77|76;dekorator|Dekorator|280|80|75;prep|Prep|280|82|74;schuller|Schuller Eh'klar|234|112|58;presto|Presto|280|110|64;smirdex|Smirdex|280|64|84;klingspor|Klingspor|111|112|40;soma-fix|Soma Fix|195|112|53;sun-fix|Sun-Fix|280|53|92;fino|Fino|109|112|39;makalon|Makalon|280|66|82;terazid|Теразид|280|94|69;agria|Агрия|280|84|73;celt|Селт|230|112|57;pipelife|Pipelife|280|75|77;ideal-standard|Ideal Standard|214|112|55;dolphin|Dolphin|280|88|71;zvezda|Звезда|280|51|94;lakprom|Лакпром|61|112|22;noveks|Новекс|275|112|63;sakar|Сакар|280|90|71;bulflex|Bulflex|280|107|65;o-grill|O-Grill|280|53|92;diager|Diager|280|91|70" | split: ';'
+  assign row_2 = "dewalt|DeWALT|280|86|72;bosch|Bosch|280|69|81;metabo|Metabo|280|59|87;wurth|Würth|280|60|86;total|Total|280|59|87;raider|Raider|280|55|90;knipex|Knipex|235|112|58;bahco|Bahco|254|112|60;gedore|Gedore|280|43|100;stahlwille|Stahlwille|280|69|81;yato|Yato|280|78|76;berner|Berner|280|43|100;olfa|Olfa|280|75|77;sola|Sola|280|61|86;vorel|Vorel|280|93|69;fortis|Fortis|280|94|69;forum|Forum|275|112|63;licota|Licota|280|49|96;pilana|Pilana|280|75|77;vesto|Vesto|280|52|93;topstrong|Topstrong|280|54|91;baukraft|Baukraft|280|52|93;basic-skillco|Basic Skillco|280|84|73;procraft|Procraft|280|69|81;topmaster|Topmaster|280|65|83;mefisto|Mefisto|280|62|85;rino|Rino|247|112|59;whirlpower|Whirlpower|280|96|68;gadget|Gadget|280|88|71;sfit|SFIT|280|71|79;jip|JIP|252|112|60;nilson|Nilson|280|57|89;gardex|Gardex|280|97|68;topgarden|TopGarden|280|42|100;elefant-tools|Elefant Tools|230|112|57;rotor|Rotor|280|43|100" | split: ';'
+  assign total = row_1.size | plus: row_2.size
+  assign shown = total | divided_by: 10 | floor | times: 10
+-%}
+
+<section class="hm-section hm-brands" aria-labelledby="HmBrands-{{ section.id }}">
+  <div class="page-width">
+    <div class="hm-section-head hm-section-head--center">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="hm-eyebrow" data-reveal>{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="hm-h2" id="HmBrands-{{ section.id }}" data-reveal style="--d: 1">
+        <span class="hm-gradient-text hm-brands__count" data-count="{{ shown }}" data-count-text="{{ shown }}+">{{ shown }}+</span>
+        {{ section.settings.heading | escape }}
+      </h2>
+      {%- if section.settings.text != blank -%}
+        <p class="hm-sub" data-reveal style="--d: 2">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="hm-brands__rows" data-load-near>
+    {%- for row in (1..2) -%}
+      {%- liquid
+        if row == 1
+          assign items = row_1
+          assign speed = section.settings.speed
+        else
+          assign items = row_2
+          assign speed = section.settings.speed | times: 115 | divided_by: 100
+        endif
+      -%}
+      <div class="hm-brands__row{% if row == 2 %} hm-brands__row--rev{% endif %}" style="--speed: {{ speed }}s;">
+        {%- for copy in (1..2) -%}
+          <ul class="hm-brands__list"{% if copy == 2 %} aria-hidden="true"{% endif %}>
+            {%- for item in items -%}
+              {%- assign p = item | split: '|' -%}
+              <li class="hm-brands__card">
+                <img
+                  src="{{ 'brand-' | append: p[0] | append: '.webp' | asset_url }}"
+                  alt="{% if copy == 1 %}{{ p[1] | escape }}{% endif %}"
+                  width="{{ p[2] }}"
+                  height="{{ p[3] }}"
+                  style="width: {{ p[4] }}%;"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endfor -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Хамелеон: brands strip",
+  "tag": "div",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Марките в магазина" },
+    { "type": "text", "id": "heading", "label": "Heading (after the count)", "default": "марки, на които държим" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Бои, строителна химия и инструменти от производители, които познаваме от години." },
+    { "type": "range", "id": "speed", "label": "Row speed (seconds per loop)", "min": 60, "max": 240, "step": 10, "default": 150 }
+  ],
+  "presets": [{ "name": "Хамелеон: brands strip" }]
+}
+{% endschema %}
