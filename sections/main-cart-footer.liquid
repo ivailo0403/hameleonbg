@@ -132,7 +132,11 @@
                   <a href="tel:{{ settings.hm_store_phone_link | escape }}">{{ settings.hm_store_phone | escape }}</a> или я махнете от количката, за да продължите.
                 </p>
               {%- endif -%}
-              {%- if cart != empty -%}{%- render 'hameleon-invoice' -%}{%- endif -%}
+              {%- comment -%} Хамелеон: clear leftover cart attributes from the removed Dostavi.bg app and old cart picker, so they don't clutter orders. Invoice details come from Sendway's »Данни за фактура« fields. {%- endcomment -%}
+              {%- capture hm_stale -%}{%- for a in cart.attributes -%}{%- assign k = a | first -%}{%- if k contains 'dostavi_bg' or k == 'Избор на доставка' or k == 'Доставка' or k == 'Офис' or k contains 'Фактура' -%}{{ k | json }},{%- endif -%}{%- endfor -%}{%- endcapture -%}
+              {%- if hm_stale != blank -%}
+                <script>(function(){var b={};[{{ hm_stale | remove_last: ',' }}].forEach(function(k){b[k]='';});fetch('/cart/update.js',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({attributes:b})}).catch(function(){});})();</script>
+              {%- endif -%}
               <div class="cart__ctas" {{ block.shopify_attributes }}>
                 <button
                   type="submit"
