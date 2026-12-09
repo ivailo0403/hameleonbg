@@ -201,7 +201,9 @@
       isCheckoutEvent(e) {
         var t = e.type === 'submit' ? e.submitter : e.target.closest && e.target.closest('button, a, input[type="submit"]');
         if (!t) return false;
-        if (t.name === 'checkout' || t.id === 'checkout') return true;
+        // Sendway swaps the cart button for its own copy without name/id, so match by place too.
+        if (t.name === 'checkout' || t.id === 'checkout' || t.classList.contains('cart__checkout-button')) return true;
+        if (t.closest('.cart__ctas, #cart-notification-form')) return true;
         var href = t.getAttribute && t.getAttribute('href');
         return !!(href && /\/checkout/.test(href));
       }
