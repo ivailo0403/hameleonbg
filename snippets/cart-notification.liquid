@@ -51,6 +51,8 @@
             {{ 'sections.cart.checkout' | t }}
           </button>
         </form>
+        <a href="{{ routes.cart_url }}#invoice" class="hm-inv-link">Искам фактура: попълнете данните в количката</a>
+        <style>.hm-inv-link{display:block;margin-top:1rem;text-align:center;font-size:1.3rem;color:var(--hm-link,#0b6c7a);text-decoration:underline;text-underline-offset:.2rem}</style>
         <button type="button" class="link button-label">{{ 'general.continue_shopping' | t }}</button>
       </div>
     </div>

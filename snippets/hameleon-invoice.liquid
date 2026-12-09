@@ -1,0 +1,231 @@
+{%- comment -%}
+  Хамелеон: »Искам фактура« switch for company invoices (cart page).
+  Saves the details as cart attributes, so they reach the order (admin → Допълнителни подробности)
+  through the Shopify checkout and the Sendway window. Invoices are issued in Янак from the
+  "Онлайн магазин" обект with its own number range (ППЗДДС чл. 78 ал. 4).
+{%- endcomment -%}
+{%- assign hm_inv_on = false -%}
+{%- if cart.attributes['Фактура'] == 'Да' -%}{%- assign hm_inv_on = true -%}{%- endif -%}
+{%- assign hm_inv_vat = cart.attributes['Фактура: ДДС №'] -%}
+<hm-invoice class="hm-inv{% if hm_inv_on %} is-on{% endif %}" id="invoice">
+  <label class="hm-inv__head">
+    <span class="hm-inv__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg></span>
+    <span class="hm-inv__lbl"><b>Искам фактура</b><span>За фирми, с ЕИК</span></span>
+    <input type="checkbox" class="hm-inv__toggle" role="switch" data-hm-inv-toggle {% if hm_inv_on %}checked{% endif %}>
+    <span class="hm-inv__sw" aria-hidden="true"></span>
+  </label>
+  <div class="hm-inv__fields" data-hm-inv-fields {% unless hm_inv_on %}hidden{% endunless %}>
+    <div class="hm-inv__f">
+      <label for="HmInvEik">ЕИК / Булстат *</label>
+      <input id="HmInvEik" type="text" inputmode="numeric" autocomplete="off" maxlength="13" data-hm-inv="Фактура: ЕИК" value="{{ cart.attributes['Фактура: ЕИК'] | escape }}">
+      <p class="hm-inv__hint" data-hm-inv-eik-hint aria-live="polite"></p>
+    </div>
+    <div class="hm-inv__f">
+      <label for="HmInvCompany">Име на фирмата *</label>
+      <input id="HmInvCompany" type="text" autocomplete="organization" data-hm-inv="Фактура: фирма" value="{{ cart.attributes['Фактура: фирма'] | escape }}">
+    </div>
+    <label class="hm-inv__chk">
+      <input type="checkbox" data-hm-inv-vatreg {% if hm_inv_vat != blank %}checked{% endif %}>
+      <span>Фирмата е регистрирана по ДДС</span>
+    </label>
+    <div class="hm-inv__f" data-hm-inv-vatrow {% if hm_inv_vat == blank %}hidden{% endif %}>
+      <label for="HmInvVat">ДДС номер</label>
+      <input id="HmInvVat" type="text" autocomplete="off" data-hm-inv="Фактура: ДДС №" value="{{ hm_inv_vat | escape }}">
+    </div>
+    <div class="hm-inv__f">
+      <label for="HmInvMol">МОЛ *</label>
+      <input id="HmInvMol" type="text" autocomplete="name" data-hm-inv="Фактура: МОЛ" value="{{ cart.attributes['Фактура: МОЛ'] | escape }}">
+    </div>
+    <div class="hm-inv__f">
+      <label for="HmInvAddr">Адрес по регистрация *</label>
+      <input id="HmInvAddr" type="text" autocomplete="street-address" data-hm-inv="Фактура: адрес" value="{{ cart.attributes['Фактура: адрес'] | escape }}">
+    </div>
+    <p class="hm-inv__err" data-hm-inv-err role="alert" hidden>Попълнете данните за фактурата, за да продължите.</p>
+    <p class="hm-inv__note">Фактурата идва на имейла ви до 5 дни след плащането. Ако взимате от магазина, ще ви я дадем и на хартия.</p>
+  </div>
+</hm-invoice>
+
+<style>
+  .hm-inv{display:block;margin:1.4rem 0 0;border:1px solid var(--hm-border,#dde2e0);border-radius:12px;background:var(--hm-surface-sunken,#f4f6f5);text-align:left;transition:background .2s,border-color .2s,box-shadow .2s}
+  .hm-inv.is-on{background:#fff;border-color:var(--hm-primary,#12803a);box-shadow:0 0 0 3px rgba(18,128,58,.1)}
+  .hm-inv__head{display:flex;align-items:center;gap:1.2rem;padding:1.3rem 1.4rem;cursor:pointer;position:relative}
+  .hm-inv__ico{width:3.4rem;height:3.4rem;border-radius:10px;background:#fff;border:1px solid var(--hm-border,#dde2e0);display:grid;place-items:center;flex:none}
+  .hm-inv.is-on .hm-inv__ico{background:var(--hm-in-stock-bg,#e7f5ec);border-color:transparent}
+  .hm-inv__ico svg{width:1.8rem;height:1.8rem;fill:none;stroke:var(--hm-primary,#12803a);stroke-width:2;stroke-linejoin:round}
+  .hm-inv__lbl{flex:1;line-height:1.3}
+  .hm-inv__lbl b{display:block;font-size:1.4rem;color:var(--hm-text-strong,#1a1c1e)}
+  .hm-inv__lbl span{font-size:1.2rem;color:var(--hm-text-muted,#5b6166)}
+  .hm-inv__toggle{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+  .hm-inv__sw{width:4.6rem;height:2.8rem;border-radius:99px;background:#c9cfcd;position:relative;flex:none;transition:background .2s}
+  .hm-inv__sw::after{content:"";position:absolute;top:.3rem;left:.3rem;width:2.2rem;height:2.2rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s var(--hm-ease,ease)}
+  .hm-inv__toggle:checked + .hm-inv__sw{background:var(--hm-primary,#12803a)}
+  .hm-inv__toggle:checked + .hm-inv__sw::after{left:2.1rem}
+  .hm-inv__toggle:focus-visible + .hm-inv__sw{outline:2px solid var(--hm-link,#0b6c7a);outline-offset:2px}
+  .hm-inv__fields{display:grid;gap:1rem;padding:.2rem 1.4rem 1.4rem}
+  .hm-inv__fields[hidden],.hm-inv__f[hidden]{display:none}
+  .hm-inv__f label{display:block;font-size:1.2rem;font-weight:600;color:var(--hm-text-strong,#1a1c1e);margin-bottom:.4rem}
+  .hm-inv__f input{width:100%;box-sizing:border-box;border:1px solid var(--hm-border-strong,#8a9297);border-radius:10px;padding:1.1rem 1.2rem;font:inherit;font-size:1.6rem;color:var(--hm-text-strong,#1a1c1e);background:#fff}
+  .hm-inv__f input:focus{outline:none;border-color:var(--hm-primary,#12803a);box-shadow:0 0 0 3px rgba(18,128,58,.15)}
+  .hm-inv__f input.is-ok{border-color:var(--hm-primary,#12803a)}
+  .hm-inv__f input.is-bad{border-color:var(--hm-sale,#b42318)}
+  .hm-inv__hint{margin:.4rem 0 0;font-size:1.2rem;font-weight:600;min-height:0}
+  .hm-inv__hint.is-ok{color:var(--hm-in-stock,#0f6e33)}
+  .hm-inv__hint.is-bad{color:var(--hm-sale,#b42318)}
+  .hm-inv__chk{display:flex;gap:.8rem;align-items:center;font-size:1.3rem;color:var(--hm-text-strong,#1a1c1e);cursor:pointer}
+  .hm-inv__chk input{width:2rem;height:2rem;accent-color:var(--hm-primary,#12803a);margin:0}
+  .hm-inv__err{margin:0;font-size:1.3rem;font-weight:600;color:var(--hm-sale,#b42318)}
+  .hm-inv__note{margin:0;font-size:1.2rem;line-height:1.45;color:var(--hm-text-muted,#5b6166);background:var(--hm-surface-sunken,#f4f6f5);border-radius:10px;padding:1rem 1.2rem}
+  @media (prefers-reduced-motion:reduce){.hm-inv,.hm-inv__sw,.hm-inv__sw::after{transition:none}}
+</style>
+
+<script>
+  (function () {
+    if (window.customElements.get('hm-invoice')) return;
+    var KEYS = ['Фактура', 'Фактура: ЕИК', 'Фактура: фирма', 'Фактура: ДДС №', 'Фактура: МОЛ', 'Фактура: адрес'];
+
+    // Bulgarian ЕИК/Булстат checksum (9 or 13 digits).
+    function eikValid(v) {
+      if (!/^(\d{9}|\d{13})$/.test(v)) return false;
+      var d = v.split('').map(Number), s = 0, i, c;
+      for (i = 0; i < 8; i++) s += d[i] * (i + 1);
+      c = s % 11;
+      if (c === 10) { s = 0; for (i = 0; i < 8; i++) s += d[i] * (i + 3); c = s % 11; if (c === 10) c = 0; }
+      if (c !== d[8]) return false;
+      if (v.length === 9) return true;
+      var w1 = [2, 7, 3, 5], w2 = [4, 9, 5, 7];
+      s = 0; for (i = 0; i < 4; i++) s += d[8 + i] * w1[i];
+      c = s % 11;
+      if (c === 10) { s = 0; for (i = 0; i < 4; i++) s += d[8 + i] * w2[i]; c = s % 11; if (c === 10) c = 0; }
+      return c === d[12];
+    }
+
+    class HmInvoice extends HTMLElement {
+      connectedCallback() {
+        this.toggle = this.querySelector('[data-hm-inv-toggle]');
+        this.fields = this.querySelector('[data-hm-inv-fields]');
+        this.inputs = Array.prototype.slice.call(this.querySelectorAll('[data-hm-inv]'));
+        this.eik = this.querySelector('#HmInvEik');
+        this.vat = this.querySelector('#HmInvVat');
+        this.vatReg = this.querySelector('[data-hm-inv-vatreg]');
+        this.vatRow = this.querySelector('[data-hm-inv-vatrow]');
+        this.hint = this.querySelector('[data-hm-inv-eik-hint]');
+        this.err = this.querySelector('[data-hm-inv-err]');
+        this.pending = null;
+        this.timer = null;
+
+        this.toggle.addEventListener('change', () => {
+          var on = this.toggle.checked;
+          this.classList.toggle('is-on', on);
+          this.fields.hidden = !on;
+          if (on) this.eik.focus({ preventScroll: true });
+          this.save(true);
+        });
+        this.vatReg.addEventListener('change', () => {
+          this.vatRow.hidden = !this.vatReg.checked;
+          if (this.vatReg.checked && !this.vat.value && eikValid(this.eik.value.trim())) this.vat.value = 'BG' + this.eik.value.trim();
+          if (!this.vatReg.checked) this.vat.value = '';
+          this.save(true);
+        });
+        this.eik.addEventListener('input', () => {
+          this.eik.value = this.eik.value.replace(/\D/g, '');
+          this.checkEik(false);
+          if (this.vatReg.checked && eikValid(this.eik.value)) this.vat.value = 'BG' + this.eik.value;
+        });
+        this.eik.addEventListener('blur', () => this.checkEik(true));
+        this.inputs.forEach((el) => el.addEventListener('input', () => this.save(false)));
+        if (this.eik.value) this.checkEik(true);
+        if (location.hash === '#invoice' && !this.toggle.checked) {
+          this.toggle.checked = true;
+          this.toggle.dispatchEvent(new Event('change'));
+          this.scrollIntoView({ block: 'center' });
+        }
+
+        // Stop checkout (cart button, Sendway window) until the details are complete and saved.
+        this.onCheckout = this.onCheckout.bind(this);
+        window.addEventListener('click', this.onCheckout, true);
+        window.addEventListener('submit', this.onCheckout, true);
+      }
+
+      disconnectedCallback() {
+        window.removeEventListener('click', this.onCheckout, true);
+        window.removeEventListener('submit', this.onCheckout, true);
+      }
+
+      checkEik(strict) {
+        var v = this.eik.value.trim(), ok = eikValid(v);
+        this.eik.classList.toggle('is-ok', ok);
+        this.eik.classList.toggle('is-bad', !ok && (strict || v.length >= 9) && v.length > 0);
+        this.hint.className = 'hm-inv__hint' + (ok ? ' is-ok' : (this.eik.classList.contains('is-bad') ? ' is-bad' : ''));
+        this.hint.textContent = ok ? 'Валиден ЕИК' : (this.eik.classList.contains('is-bad') ? 'Проверете ЕИК: 9 или 13 цифри' : '');
+        return ok;
+      }
+
+      isComplete() {
+        if (!this.toggle.checked) return true;
+        var ok = this.checkEik(true);
+        this.inputs.forEach((el) => {
+          if (el === this.vat || el === this.eik) return;
+          var bad = !el.value.trim();
+          el.classList.toggle('is-bad', bad);
+          if (bad) ok = false;
+        });
+        return ok;
+      }
+
+      values() {
+        var on = this.toggle.checked, a = {};
+        KEYS.forEach((k) => (a[k] = ''));
+        if (!on) return a;
+        a['Фактура'] = 'Да';
+        this.inputs.forEach((el) => (a[el.dataset.hmInv] = el.value.trim()));
+        return a;
+      }
+
+      save(now) {
+        clearTimeout(this.timer);
+        this.timer = null;
+        var run = () => {
+          this.timer = null;
+          this.pending = fetch((window.routes && window.routes.cart_update_url ? window.routes.cart_update_url : '/cart/update') + '.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ attributes: this.values() })
+          }).catch(function () {}).finally(() => { this.pending = null; });
+          return this.pending;
+        };
+        if (now) return run();
+        this.timer = setTimeout(run, 400);
+        return null;
+      }
+
+      isCheckoutEvent(e) {
+        var t = e.type === 'submit' ? e.submitter : e.target.closest && e.target.closest('button, a, input[type="submit"]');
+        if (!t) return false;
+        // Sendway swaps the cart button for its own copy without name/id, so match by place too.
+        if (t.name === 'checkout' || t.id === 'checkout' || t.classList.contains('cart__checkout-button')) return true;
+        if (t.closest('.cart__ctas, #cart-notification-form')) return true;
+        var href = t.getAttribute && t.getAttribute('href');
+        return !!(href && /\/checkout/.test(href));
+      }
+
+      onCheckout(e) {
+        if (this.passing || !this.isCheckoutEvent(e)) return;
+        var target = e.type === 'submit' ? e.submitter : e.target.closest('button, a, input[type="submit"]');
+        if (!this.isComplete()) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          this.err.hidden = false;
+          this.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        this.err.hidden = true;
+        if (!this.timer && !this.pending) return;
+        // Flush the last save, then continue the same click.
+        e.preventDefault(); e.stopImmediatePropagation();
+        var go = () => { this.passing = true; target.click(); setTimeout(() => (this.passing = false), 500); };
+        var p = this.timer ? this.save(true) : this.pending;
+        (p || Promise.resolve()).then(go, go);
+      }
+    }
+    window.customElements.define('hm-invoice', HmInvoice);
+  })();
+</script>
