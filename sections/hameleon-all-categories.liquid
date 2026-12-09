@@ -301,6 +301,15 @@
       display: none;
     }
 
+    /* The chips already list every subcategory, so a bare count only wrapped under the link. */
+    .hm-acat__count:not(:has(.hm-acat__rest)) {
+      display: none;
+    }
+
+    .hm-acat__foot {
+      flex-wrap: nowrap;
+    }
+
     .hm-acat__rest {
       display: inline;
     }
@@ -395,7 +404,7 @@
                 <span class="hm-acat__more">{{ section.settings.go_label | escape }} <span aria-hidden="true">→</span></span>
                 {%- if subs_count > 0 -%}
                   <span class="hm-acat__count">
-                    <span class="hm-acat__n">{{ subs_count }} подкатегории</span>
+                    <span class="hm-acat__n">{{ subs_count }} {% if subs_count == 1 %}подкатегория{% else %}подкатегории{% endif %}</span>
                     {%- if rest > 0 -%}<span class="hm-acat__rest">+ още {{ rest }}</span>{%- endif -%}
                   </span>
                 {%- endif -%}

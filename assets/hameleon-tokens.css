@@ -1322,3 +1322,9 @@ html {
     transform: none;
   }
 }
+
+/* Form controls don't inherit the page font by default (they fell back to Arial,
+   e.g. colour names in the catalogue chips). :where() keeps this at zero specificity. */
+:where(button, input, select, textarea) {
+  font-family: inherit;
+}

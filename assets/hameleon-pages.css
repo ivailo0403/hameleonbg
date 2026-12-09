@@ -1299,3 +1299,16 @@
   width: 100%;
   max-width: none;
 }
+
+/* Checkout button: one line on phones (Sendway clones this button, so style the class). */
+.hm-cart .cart__checkout-button {
+  padding: 0 1.6rem;
+  white-space: nowrap;
+}
+
+/* A product without a price blocks checkout. Sendway's cloned button isn't disabled, so block it here. */
+.hm-cart:has([data-hm-unpriced]) .cart__checkout-button {
+  opacity: 0.45;
+  pointer-events: none;
+  box-shadow: none;
+}

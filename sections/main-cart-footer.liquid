@@ -124,12 +124,13 @@
               {%- comment -%} Хамелеон: a product without a price yet (0 €) can't go to checkout; the customer calls or orders in Viber. {%- endcomment -%}
               {%- assign hm_unpriced = '' -%}
               {%- for item in cart.items -%}
-                {%- if item.original_price == 0 -%}{%- assign hm_unpriced = hm_unpriced | append: item.product.title | append: '|' -%}{%- endif -%}
+                {%- if item.original_price == 0 -%}{%- assign hm_t = item.product.title | append: '|' -%}{%- unless hm_unpriced contains hm_t -%}{%- assign hm_unpriced = hm_unpriced | append: hm_t -%}{%- endunless -%}{%- endif -%}
               {%- endfor -%}
               {%- if hm_unpriced != blank -%}
                 <p class="hm-cart-unpriced" role="alert" data-hm-unpriced>
-                  Цената на {{ hm_unpriced | split: '|' | join: ', ' | escape }} се уточнява. Обадете се на
-                  <a href="tel:{{ settings.hm_store_phone_link | escape }}">{{ settings.hm_store_phone | escape }}</a> или я махнете от количката, за да продължите.
+                  {%- assign hm_unpriced_list = hm_unpriced | split: '|' -%}
+                  Цената на {{ hm_unpriced_list | join: ', ' | escape }} се уточнява. Обадете се на
+                  <a href="tel:{{ settings.hm_store_phone_link | escape }}">{{ settings.hm_store_phone | escape }}</a> или {% if hm_unpriced_list.size > 1 %}ги махнете{% else %}я махнете{% endif %} от количката, за да продължите.
                 </p>
               {%- endif -%}
               {%- comment -%} Хамелеон: clear leftover cart attributes from the removed Dostavi.bg app and old cart picker, so they don't clutter orders. Invoice details come from Sendway's »Данни за фактура« fields. {%- endcomment -%}
