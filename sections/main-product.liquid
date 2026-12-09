@@ -699,7 +699,11 @@
                 {%- when 'hm_tool_meta' -%}
                   {%- render 'hameleon-tool-meta', product: product, block: block -%}
                 {%- when 'hm_tool_chips' -%}
-                  {%- render 'hameleon-tool-specs', product: product, block: block, mode: 'chips' -%}
+                  {%- if block.settings.paint -%}
+                    {%- render 'hameleon-tool-specs', product: product, block: block, mode: 'paint_chips' -%}
+                  {%- else -%}
+                    {%- render 'hameleon-tool-specs', product: product, block: block, mode: 'chips' -%}
+                  {%- endif -%}
                 {%- when 'hm_tool_specs' -%}
                   {%- render 'hameleon-tool-specs', product: product, block: block, mode: 'details' -%}
                 {%- when 'hm_tool_ways' -%}
@@ -720,7 +724,9 @@
                           endfor
                         endif
                       -%}
-                      {%- if hm_ext -%}
+                      {%- if v.available and block.settings.stock_text != blank and hm_ext == false -%}
+                        <span class="hm-tstock" data-hm-tstock>{{ block.settings.stock_text | escape }}</span>
+                      {%- elsif hm_ext -%}
                         {%- assign hm_uid = section.id | append: '-' | append: product.id -%}
                         {%- render 'hameleon-supplier-stock', product: product, style: 'product', uid: hm_uid -%}
                       {%- else -%}
@@ -819,7 +825,8 @@
       "name": "Хамелеон: ключови данни",
       "limit": 1,
       "settings": [
-        { "type": "paragraph", "content": "Up to 4 short values from the \"Ключ: стойност\" lines of the description." }
+        { "type": "paragraph", "content": "Up to 4 short values from the \"Ключ: стойност\" lines of the description." },
+        { "type": "checkbox", "id": "paint", "label": "Paint: class, coverage, packs, colours", "default": false }
       ]
     },
     {
@@ -853,7 +860,8 @@
       "limit": 1,
       "settings": [
         { "type": "paragraph", "content": "Starts the white buy card. Put \"Хамелеон: карта край\" after the buy buttons." },
-        { "type": "checkbox", "id": "show_stock", "label": "Show stock status", "default": true }
+        { "type": "checkbox", "id": "show_stock", "label": "Show stock status", "default": true },
+        { "type": "text", "id": "stock_text", "label": "Text instead of »Наличен за поръчка«", "info": "E.g. »Тонираме до 30 минути« on paint" }
       ]
     },
     {

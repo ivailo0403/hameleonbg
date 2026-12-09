@@ -49,7 +49,45 @@
   assign keys = keys | split: '§'
   assign vals = vals | split: '§'
 -%}
-{%- if mode == 'chips' -%}
+{%- if mode == 'paint_chips' -%}
+  {%- comment -%}
+    Paint: chips from the »Накратко« lines (Клас, Разход, Опаковки, Цвят), e.g. »Среден клас«,
+    »11 м²/л«, »1 л · 3 л · 9 л · 15 л«, »1320 цвята Vitex«.
+  {%- endcomment -%}
+  {%- liquid
+    assign chips = ''
+    assign shown = 0
+    for k in keys
+      if shown >= 4
+        break
+      endif
+      assign lk = k | downcase
+      assign v = vals[forloop.index0]
+      assign label = ''
+      if lk == 'клас'
+        assign label = v
+      elsif lk contains 'разход' and v contains 'м²'
+        assign num = v | remove: 'около' | split: 'м²' | first | strip
+        if num.size <= 8
+          assign label = num | append: ' м²/л'
+        endif
+      elsif lk == 'опаковки'
+        assign label = v | replace: ', ', ' · '
+      elsif lk == 'цвят' or lk == 'цветове'
+        assign label = v | split: ',' | first | strip
+      endif
+      if label != blank and label.size <= 26
+        assign k_esc = k | escape
+        assign label_esc = label | escape
+        assign chips = chips | append: '<li title="' | append: k_esc | append: '">' | append: label_esc | append: '</li>'
+        assign shown = shown | plus: 1
+      endif
+    endfor
+  -%}
+  {%- if shown > 0 -%}
+    <ul class="hm-tchips" {{ block.shopify_attributes }}>{{ chips }}</ul>
+  {%- endif -%}
+{%- elsif mode == 'chips' -%}
   {%- comment -%}
     Up to 4 short specs, the useful ones first (power, voltage, battery, chuck, speed, type), each
     with the unit from its key, e.g. "Номинална мощност (W)" + "900" = "900 W". Skips yes/no,
