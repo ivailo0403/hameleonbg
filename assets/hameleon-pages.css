@@ -1312,3 +1312,8 @@
   pointer-events: none;
   box-shadow: none;
 }
+
+/* »Цена при запитване« (0 € products) in the buy card: a label, not a 2-line headline. */
+.hm-tbuy .price--ask .price-item {
+  font-size: 2.2rem;
+}
