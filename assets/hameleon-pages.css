@@ -1317,3 +1317,149 @@
 .hm-tbuy .price--ask .price-item {
   font-size: 2.2rem;
 }
+
+/* ---------- Cart, desktop: lines on the left, sticky summary on the right ---------- */
+@media screen and (min-width: 990px) {
+  #MainContent:has(> .cart__footer-wrapper):has(cart-items:not(.is-empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40rem;
+    column-gap: 3.2rem;
+    align-items: start;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 5rem;
+  }
+
+  #MainContent:has(> .cart__footer-wrapper):has(cart-items:not(.is-empty)) > .shopify-section {
+    grid-column: 1 / -1;
+  }
+
+  #MainContent:has(> .cart__footer-wrapper):has(cart-items:not(.is-empty)) > .shopify-section:has(cart-items) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #MainContent:has(> .cart__footer-wrapper):has(cart-items:not(.is-empty)) > .shopify-section.cart__footer-wrapper {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 2rem;
+    margin-top: 9.8rem; /* lines the summary up with the free-delivery bar */
+  }
+
+  #MainContent:has(> .cart__footer-wrapper):has(cart-items:not(.is-empty)) .page-width {
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  #MainContent:has(cart-items:not(.is-empty)) > .cart__footer-wrapper .cart__footer {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  #MainContent:has(cart-items:not(.is-empty)) > .cart__footer-wrapper .cart__blocks,
+  #MainContent:has(cart-items:not(.is-empty)) > .cart__footer-wrapper .hm-cart-sum {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* ---------- Page header card (contact page) ---------- */
+.hm-phead {
+  padding: 3.2rem 2rem;
+}
+
+.hm-phead__text {
+  max-width: 52rem;
+  margin: -0.6rem auto 0;
+  font-size: 1.6rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.hm-phead__btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.hm-phead__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 4.8rem;
+  padding: 0 2.2rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 1.2rem;
+  font: 800 1.5rem var(--hm-font-display);
+  color: #fff;
+  text-decoration: none;
+}
+
+.hm-phead__btn--light {
+  border-color: #fff;
+  background: #fff;
+  color: var(--hm-primary);
+}
+
+.hm-phead__btn svg {
+  width: 1.8rem;
+  height: 1.8rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Contact form ---------- */
+.contact.page-width {
+  max-width: 72rem;
+}
+
+.contact .h1,
+.contact h2 {
+  margin-bottom: 1.6rem;
+  font: 800 clamp(2.4rem, 3vw, 3.2rem)/1.15 var(--hm-font-display);
+  letter-spacing: -0.02em;
+  color: var(--hm-text-strong);
+}
+
+.contact form {
+  padding: 2.4rem 2rem;
+  border: 1px solid var(--hm-border);
+  border-radius: 2rem;
+  background: #fff;
+  box-shadow: var(--hm-shadow-sm);
+}
+
+.contact .field::after,
+.contact .field::before,
+.contact .field__input {
+  border-radius: 1.2rem;
+}
+
+.contact .field__label {
+  font-size: 1.4rem;
+}
+
+.contact .field__input:focus ~ .field__label,
+.contact .field__input:not(:placeholder-shown) ~ .field__label {
+  font-size: 1.1rem;
+}
+
+.contact .contact__button .button {
+  width: 100%;
+  min-height: 5.2rem;
+  border-radius: 1.2rem;
+  font: 800 1.6rem var(--hm-font-display);
+}
+
+@media screen and (min-width: 750px) {
+  .contact form {
+    padding: 3.2rem;
+  }
+}
