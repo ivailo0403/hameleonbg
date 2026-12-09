@@ -1339,7 +1339,7 @@
     grid-row: 1;
   }
 
-  #MainContent:has(cart-items:not(.is-empty)) > .cart__footer-wrapper {
+  #MainContent:has(> .cart__footer-wrapper):has(cart-items:not(.is-empty)) > .shopify-section.cart__footer-wrapper {
     grid-column: 2;
     grid-row: 1;
     position: sticky;
