@@ -59,7 +59,9 @@ if (!customElements.get('hameleon-hero')) {
         if (/^(ss|gg|tt|s|g|t)\s*-?\s*\d{1,3}$/i.test(value) && window.HameleonMotivo) {
           return window.Hameleon.motivo.find(value);
         }
-        return window.Hameleon.vitex && window.HameleonColors ? window.Hameleon.vitex.findLoose(value) : null;
+        const vitex = window.Hameleon.vitex && window.HameleonColors ? window.Hameleon.vitex.findLoose(value) : null;
+        /* RAL is searchable too (not a catalogue): "RAL 7016", or a bare 4-digit RAL Classic code no Vitex colour has. */
+        return vitex || (window.Hameleon.ral ? window.Hameleon.ral.find(value, /^\d{4}$/.test(value)) : null);
       }
 
       initCodeSearch() {
@@ -70,17 +72,18 @@ if (!customElements.get('hameleon-hero')) {
         let timer;
         input.addEventListener('input', () => {
           clearTimeout(timer);
+          if (window.Hameleon && window.Hameleon.ral && !window.HameleonRal) window.Hameleon.ral.load().then((data) => data && input.dispatchEvent(new Event('input')));
           timer = setTimeout(() => {
             const found = this.lookup(input.value);
             if (note) note.textContent = '';
             if (!found) return;
             clearInterval(this.timer);
             this.style.setProperty('--wall', found.hex);
-            this.nameEl.textContent = found.catalogue === 'Motivo' ? found.code : found.name || `№ ${found.code}`;
-            this.codeEl.textContent = found.catalogue === 'Motivo' ? found.name : found.name ? `№ ${found.code}` : '';
+            this.nameEl.textContent = found.ral ? found.name || found.code : found.catalogue === 'Motivo' ? found.code : found.name || `№ ${found.code}`;
+            this.codeEl.textContent = found.ral ? (found.name ? found.code : '') : found.catalogue === 'Motivo' ? found.name : found.name ? `№ ${found.code}` : '';
             this.swatches.forEach((s) => s.setAttribute('aria-pressed', 'false'));
             this.setOrderLink(found.code, this.tabOf(found));
-            const where = found.catalogue === 'Motivo' ? 'Motivo' : `Vitex ${found.collection}`;
+            const where = found.ral ? `RAL ${found.collection}` : found.catalogue === 'Motivo' ? 'Motivo' : `Vitex ${found.collection}`;
             if (note) note.textContent = `${found.code} от ${where} е на стената. Натиснете »Търси«, за да го поръчате.`;
           }, 180);
         });

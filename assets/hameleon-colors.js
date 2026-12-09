@@ -109,3 +109,80 @@ window.Hameleon.vitex = {
     return null;
   },
 };
+
+/*
+  RAL colours: searchable only, never a catalogue tab. The data (assets/hameleon-ral.js, 215 Classic + 1825 Design)
+  loads on the first search keystroke. A RAL colour is a "custom" colour (we tint by the code, like any other fan
+  deck) that also has a hex, so the room and the cart can show it. Order line: Цвят "RAL 7016 Антрацит", Каталог "RAL".
+*/
+window.Hameleon.ral = {
+  load() {
+    if (window.HameleonRal) return Promise.resolve(window.HameleonRal);
+    if (this.loading) return this.loading;
+    const own = document.querySelector('script[src*="hameleon-colors.js"]');
+    if (!own) return Promise.resolve(null);
+    this.loading = new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = own.src.replace('hameleon-colors.js', 'hameleon-ral.js');
+      script.async = true;
+      script.onload = () => resolve(window.HameleonRal || null);
+      script.onerror = () => resolve(null);
+      document.head.appendChild(script);
+    });
+    return this.loading;
+  },
+  color(item, design) {
+    return {
+      code: `RAL ${item[0]}`,
+      name: design ? '' : item[1],
+      hex: `#${item[item.length - 1]}`,
+      catalogue: 'RAL',
+      collection: design ? 'Design' : 'Classic',
+      custom: true,
+      ral: true,
+    };
+  },
+  /* "ral 7016", "RAL7016", "7016" → digits "7016"; Design "210 50 15" → "2105015". */
+  digits(input) {
+    const value = String(input || '').trim().replace(/^ral\s*/i, '');
+    return /^[\d\s]+$/.test(value) ? value.replace(/\s/g, '') : '';
+  },
+  /* Colours whose code starts with what was typed (3+ digits), or Classic names (4+ letters). */
+  search(input) {
+    const data = window.HameleonRal;
+    if (!data) return [];
+    const typed = String(input || '').trim();
+    const named = /^ral/i.test(typed);
+    const digits = this.digits(typed);
+    if (digits) {
+      if (digits.length < (named ? 1 : 3)) return [];
+      const classic = data.classic.filter((c) => c[0].startsWith(digits)).map((c) => this.color(c, false));
+      /* Design codes ("210 50 15") only when typed as RAL or in groups, so a Colourful "220-20" stays clean. */
+      if (classic.length || digits.length < 3 || !(named || /\d\s+\d/.test(typed))) return classic;
+      return data.design.filter((c) => c[0].replace(/\s/g, '').startsWith(digits)).map((c) => this.color(c, true));
+    }
+    const q = typed.replace(/^ral\s*/i, '').toLowerCase();
+    if (q.length < 4 && !(named && q.length)) return [];
+    return data.classic.filter((c) => c[1].toLowerCase().includes(q)).map((c) => this.color(c, false));
+  },
+  /* One exact code: "RAL 7016", "ral7016", "RAL 210 50 15". A bare "7016" only when allowBare. */
+  find(input, allowBare) {
+    const data = window.HameleonRal;
+    if (!data) return null;
+    const typed = String(input || '').trim();
+    if (!/^ral/i.test(typed) && !allowBare) return null;
+    const digits = this.digits(typed);
+    if (!digits) return null;
+    const classic = data.classic.find((c) => c[0] === digits);
+    if (classic) return this.color(classic, false);
+    const design = data.design.find((c) => c[0].replace(/\s/g, '') === digits);
+    return design ? this.color(design, true) : null;
+  },
+  /* What to call it on screen: "RAL 7016 · Антрацит" or "RAL 210 50 15". */
+  label(color) {
+    return [color.code, color.name].filter(Boolean).join(' · ');
+  },
+};
+
+/* The swatch for any colour: photo, hex, or stripes for a code we cannot draw. */
+window.Hameleon.swatchOf = (color) => (color && color.hex ? color.hex : window.Hameleon.customSwatch || '#F4F4F0');
