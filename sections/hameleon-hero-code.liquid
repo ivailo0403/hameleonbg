@@ -2,7 +2,7 @@
   Хамелеон: home hero "Код в ръката" (approved 2026-12-08, mock A1).
   One focus: the visitor's colour. Headline, then a room whose wall cycles through a few Vitex colours,
   the colour row under it, and a search box for a code or name they already have. Under the hero:
-  three promises and a row of tool categories.
+  three promises and the dark tools card (all categories, 3 per row on phones, one row on desktop).
   Phone order: badge, headline, text, room, colours, search, promises. Desktop: copy and search on the
   left, the room on the right. Room logic and the live code preview: assets/hameleon-hero.js.
   The search box is a plain GET form to the colour catalogue (?color=…), so it also works without JS.
@@ -294,94 +294,145 @@
     color: var(--hm-primary);
   }
 
-  /* Tool categories under the hero */
-  .hm-hc__tiles {
-    padding: 2.4rem 0 2.8rem;
-    background: var(--hm-surface-sunken);
+  /* Tool categories under the hero: the dark tools card (approved look, 2026-12-04), all categories visible. */
+  .hm-hc__tools {
+    padding: 0.4rem 0 3.2rem;
   }
 
-  .hm-hc__tiles-head {
+  .hm-hc__tcard {
+    position: relative;
+    overflow: hidden;
+    padding: 1.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 2.4rem;
+    background: linear-gradient(160deg, #202528, #131517);
+    color: #ffffff;
+    box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.55);
+  }
+
+  .hm-hc__tmark {
+    position: absolute;
+    top: -3rem;
+    right: -3rem;
+    width: 17rem;
+    height: 17rem;
+    color: rgba(255, 255, 255, 0.035);
+    pointer-events: none;
+  }
+
+  .hm-hc__tmark svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .hm-hc__thead {
+    position: relative;
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1.6rem;
-    margin-bottom: 1.2rem;
-  }
-
-  .hm-hc__tiles-head h2 {
-    margin: 0;
-    font-family: var(--hm-font-display);
-    font-size: 1.9rem;
-    font-weight: 800;
-    line-height: 1.2;
-    color: var(--hm-text-strong);
-  }
-
-  .hm-hc__tiles-head a {
-    flex: none;
-    font-family: var(--hm-font-display);
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--hm-link);
+    align-items: center;
+    gap: 1.2rem;
+    color: #ffffff;
     text-decoration: none;
-    white-space: nowrap;
   }
 
-  .hm-hc__tiles ul[role='list'] {
-    display: flex;
-    gap: 1rem;
-    margin: 0 -1.5rem;
-    padding: 0.2rem 1.5rem 0.6rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-left: 1.5rem;
-    scrollbar-width: none;
+  .hm-hc__tbadge {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 5.2rem;
+    height: 5.2rem;
+    border-radius: 50%;
+    background: linear-gradient(225deg, #2bd36a, #12803a);
+    box-shadow: 0 0 0 4px rgba(25, 165, 74, 0.16);
+  }
+
+  .hm-hc__tbadge svg {
+    width: 2.6rem;
+    height: 2.6rem;
+    transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .hm-hc__ttext {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .hm-hc__tcard .hm-hc__ttitle {
+    display: block;
+    margin: 0;
+    color: #ffffff;
+    font-family: var(--hm-font-display);
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .hm-hc__tsub {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #9aa39f;
+  }
+
+  .hm-hc__tarrow {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #131517;
+    font-family: var(--hm-font-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    transition: transform 0.25s var(--hm-ease);
+  }
+
+  .hm-hc__tools ul[role='list'] {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin: 1.6rem 0 0;
+    padding: 1.6rem 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     list-style: none;
-  }
-
-  .hm-hc__tiles ul::-webkit-scrollbar {
-    display: none;
-  }
-
-  .hm-hc__tiles li {
-    flex: 0 0 11.6rem;
-    scroll-snap-align: start;
   }
 
   .hm-hc__tile {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 0.8rem;
     height: 100%;
+    min-height: 7.6rem;
     box-sizing: border-box;
-    padding: 1.2rem 0.6rem 1.1rem;
-    border: 1px solid var(--hm-border);
+    padding: 1.2rem 0.4rem 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 1.4rem;
-    background: #ffffff;
-    font-family: var(--hm-font-display);
+    background: rgba(255, 255, 255, 0.05);
+    font-family: var(--hm-font-body);
     font-size: 1.2rem;
     font-weight: 700;
-    line-height: 1.25;
-    color: var(--hm-text-strong);
+    line-height: 1.2;
+    color: #e6ebe8;
     text-align: center;
     text-decoration: none;
-    transition: transform 0.25s var(--hm-ease), box-shadow 0.25s var(--hm-ease), border-color 0.2s;
+    transition: transform 0.2s var(--hm-ease), background-color 0.2s, color 0.2s;
   }
 
-  .hm-hc__tile-icon {
-    display: grid;
-    place-items: center;
-    width: 4.4rem;
-    height: 4.4rem;
-    border-radius: 1.2rem;
-    background: var(--hm-in-stock-bg);
-    color: var(--hm-primary);
-  }
-
-  .hm-hc__tile-icon svg {
+  .hm-hc__tile svg {
     width: 2.4rem;
     height: 2.4rem;
+    color: #4fdc8a;
+  }
+
+  .hm-hc__tile:active {
+    transform: scale(0.96);
   }
 
   @media (hover: hover) {
@@ -394,10 +445,18 @@
       transform: scale(1.08);
     }
 
+    .hm-hc__thead:hover .hm-hc__tbadge svg {
+      transform: rotate(-14deg);
+    }
+
+    .hm-hc__thead:hover .hm-hc__tarrow {
+      transform: translateX(3px);
+    }
+
     .hm-hc__tile:hover {
-      transform: translateY(-3px);
-      border-color: transparent;
-      box-shadow: var(--hm-shadow-md);
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.09);
+      color: #4fdc8a;
     }
   }
 
@@ -410,6 +469,15 @@
   }
 
   @media screen and (max-width: 389px) {
+    .hm-hc__tcard {
+      padding: 1.6rem 1.4rem;
+    }
+
+    .hm-hc__tile {
+      padding-inline: 0.2rem;
+      font-size: 1.1rem;
+    }
+
     .hm-hc__rail .hm-rail__swatch {
       width: 3rem;
       height: 3rem;
@@ -425,25 +493,57 @@
       padding: 4.8rem 0;
     }
 
-    .hm-hc__tiles {
-      padding: 3.2rem 0;
+    .hm-hc__tools {
+      padding: 0.8rem 0 4.8rem;
     }
 
-    .hm-hc__tiles ul[role='list'] {
-      margin: 0;
-      padding: 0.2rem 0 0.6rem;
-      overflow: visible;
-      flex-wrap: nowrap;
+    .hm-hc__tcard {
+      padding: 2.2rem 2.4rem;
     }
 
-    .hm-hc__tiles li {
-      flex: 1 1 0;
-      min-width: 0;
+    .hm-hc__tcard .hm-hc__ttitle {
+      font-size: 2.1rem;
+    }
+
+    .hm-hc__tsub {
+      font-size: 1.35rem;
+    }
+
+    .hm-hc__tools ul[role='list'] {
+      grid-template-columns: repeat(var(--hm-tiles, 6), minmax(0, 1fr));
     }
 
     .hm-hc__tile {
-      padding: 1.4rem 0.8rem 1.3rem;
-      font-size: 1.35rem;
+      min-height: 8.8rem;
+      padding-inline: 0.2rem;
+      font-size: 1.25rem;
+    }
+  }
+
+  /* Wide screens: title on the left, the categories in one row on the right. */
+  @media screen and (min-width: 1100px) {
+    .hm-hc__tcard {
+      display: flex;
+      align-items: center;
+      gap: 2.8rem;
+      padding: 2.2rem 2.2rem 2.2rem 2.6rem;
+    }
+
+    .hm-hc__tmark,
+    .hm-hc__tarrow {
+      display: none;
+    }
+
+    .hm-hc__thead {
+      flex: 0 0 30rem;
+    }
+
+    .hm-hc__tools ul[role='list'] {
+      flex: 1;
+      margin: 0;
+      padding: 0 0 0 2.8rem;
+      border-top: 0;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
     }
   }
 
@@ -590,24 +690,31 @@
   </div>
 
   {%- if section.blocks.size > 0 -%}
-    <div class="hm-hc__tiles">
+    <div class="hm-hc__tools">
       <div class="page-width">
-        <div class="hm-hc__tiles-head">
-          <h2>{{ section.settings.tiles_title | escape }}</h2>
-          {%- if section.settings.tiles_link_label != blank -%}
-            <a href="{{ section.settings.tiles_link | default: '/collections/instrumenti' }}">{{ section.settings.tiles_link_label | escape }} →</a>
-          {%- endif -%}
+        <div class="hm-hc__tcard" data-reveal style="--hm-tiles: {{ section.blocks.size }}">
+          <span class="hm-hc__tmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-45 12 12)"><path d="M12 7.5V21.5"/><path d="M7.5 3h9v4.5h-9z"/></g><g transform="rotate(45 12 12)"><path d="M12 8V21.5"/><path d="M9.3 2.5v3a2.7 2.7 0 0 0 5.4 0v-3"/></g></svg></span>
+          <a class="hm-hc__thead" href="{{ section.settings.tiles_link | default: '/collections/instrumenti' }}">
+            <span class="hm-hc__tbadge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-45 12 12)"><path d="M12 7.5V21.5"/><path d="M7.5 3h9v4.5h-9z"/></g><g transform="rotate(45 12 12)"><path d="M12 8V21.5"/><path d="M9.3 2.5v3a2.7 2.7 0 0 0 5.4 0v-3"/></g></svg></span>
+            <span class="hm-hc__ttext">
+              <h2 class="hm-hc__ttitle">{{ section.settings.tiles_title | escape }}</h2>
+              {%- if section.settings.tiles_text != blank -%}
+                <span class="hm-hc__tsub">{{ section.settings.tiles_text | escape }}</span>
+              {%- endif -%}
+            </span>
+            <span class="hm-hc__tarrow" aria-hidden="true">→</span>
+          </a>
+          <ul role="list">
+            {%- for block in section.blocks -%}
+              <li {{ block.shopify_attributes }}>
+                <a class="hm-hc__tile" href="{{ block.settings.link | default: '/collections/all' }}">
+                  {%- render 'hameleon-icon', icon: block.settings.icon -%}
+                  {{- block.settings.label | escape -}}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
         </div>
-        <ul role="list">
-          {%- for block in section.blocks -%}
-            <li {{ block.shopify_attributes }}>
-              <a class="hm-hc__tile" href="{{ block.settings.link | default: '/collections/all' }}">
-                <span class="hm-hc__tile-icon" aria-hidden="true">{%- render 'hameleon-icon', icon: block.settings.icon -%}</span>
-                {{- block.settings.label | escape -}}
-              </a>
-            </li>
-          {%- endfor -%}
-        </ul>
       </div>
     </div>
   {%- endif -%}
@@ -642,7 +749,7 @@
     { "type": "text", "id": "trust_3", "label": "Promise 3 (truck)", "default": "Безплатна доставка над 100 €" },
     { "type": "header", "content": "Tool categories" },
     { "type": "text", "id": "tiles_title", "label": "Title", "default": "Инструменти и железария" },
-    { "type": "text", "id": "tiles_link_label", "label": "Link label", "default": "Всички" },
+    { "type": "text", "id": "tiles_text", "label": "Line under the title", "default": "На склад във Велико Търново" },
     { "type": "url", "id": "tiles_link", "label": "Link", "info": "Empty = /collections/instrumenti" }
   ],
   "blocks": [
