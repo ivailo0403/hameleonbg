@@ -1284,3 +1284,18 @@
 .hm-tinted-pay p { margin: 0; }
 .hm-tinted-pay strong { display: block; margin-bottom: .2rem; }
 .hm-tinted-pay__icon { flex: none; margin-top: .1rem; color: #12803a; }
+
+/* Cart summary: one left edge for the note, button and trust list (2026-12-09). */
+.hm-cart .tax-note {
+  margin: 1.2rem 0 1.6rem;
+  text-align: left;
+}
+
+.hm-cart .cart__ctas {
+  display: block;
+}
+
+.hm-cart .cart__ctas .cart__checkout-button {
+  width: 100%;
+  max-width: none;
+}
