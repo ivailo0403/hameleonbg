@@ -165,7 +165,7 @@ if (!customElements.get('hameleon-product-color')) {
         /* Vitex: Global (0893, or 893) first, then Colourful (CL 11, 150-10 R); the tab the visitor is on decides shared codes. */
         if (this.catalogue === 'Vitex' && window.Hameleon.vitex) {
           const studio = document.querySelector('hameleon-catalogue');
-          return window.Hameleon.vitex.find(value, studio && studio.tab === 'colourful' ? 'colourful' : 'global');
+          return window.Hameleon.vitex.findLoose(value, studio && studio.tab === 'colourful' ? 'colourful' : 'global');
         }
         return null;
       }

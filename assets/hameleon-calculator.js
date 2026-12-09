@@ -44,7 +44,7 @@ window.Hameleon.findColor = (code, prefer) => {
   const value = String(code || '').trim();
   if (!value) return null;
   if (/^[sgt]/i.test(value) && window.Hameleon.motivo) return window.Hameleon.motivo.find(value, '', '');
-  if (window.Hameleon.vitex && window.HameleonColors) return window.Hameleon.vitex.find(value, prefer);
+  if (window.Hameleon.vitex && window.HameleonColors) return window.Hameleon.vitex.findLoose(value, prefer);
   return null;
 };
 

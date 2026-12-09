@@ -83,6 +83,22 @@ window.Hameleon.vitex = {
     }
     return null;
   },
+  /* A typed code that is the start of exactly one code in either collection: "220-30" is 220-30 YR. */
+  findLoose(input, prefer) {
+    const exact = this.find(input, prefer);
+    if (exact) return exact;
+    const wanted = this.key(input);
+    if (wanted.length < 3) return null;
+    const hits = [];
+    for (const collection of this.collections) {
+      for (const family of collection.families()) {
+        family.items.forEach((c) => {
+          if (this.key(c[0]).startsWith(wanted)) hits.push(this.color(collection, c, family));
+        });
+      }
+    }
+    return hits.length === 1 ? hits[0] : null;
+  },
   /* prefer: 'global' or 'colourful'; the other collection is tried next. */
   find(input, prefer) {
     const order = prefer === 'colourful' ? ['colourful', 'global'] : ['global', 'colourful'];

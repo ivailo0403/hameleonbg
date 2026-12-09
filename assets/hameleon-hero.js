@@ -50,8 +50,8 @@ if (!customElements.get('hameleon-hero')) {
         this.order.href = url.pathname + url.search;
       }
 
-      /* Hero "Код в ръката": a typed code or name previews on the wall as soon as it matches (Vitex
-         Global or Colourful, Motivo S-/G-/T-). Search opens the catalogue on that colour; anything
+      /* Hero "Код в ръката": a typed code or name previews on the wall as soon as it matches, in any
+         catalogue (Vitex Global or Colourful, Motivo S-/G-/T-; "220-30" is Colourful 220-30 YR). Search opens the catalogue on that colour; anything
          that does not match opens the catalogue with the text in its search box (?q=). */
       lookup(text) {
         const value = String(text || '').trim();
@@ -59,7 +59,7 @@ if (!customElements.get('hameleon-hero')) {
         if (/^(ss|gg|tt|s|g|t)\s*-?\s*\d{1,3}$/i.test(value) && window.HameleonMotivo) {
           return window.Hameleon.motivo.find(value);
         }
-        return window.Hameleon.vitex && window.HameleonColors ? window.Hameleon.vitex.find(value) : null;
+        return window.Hameleon.vitex && window.HameleonColors ? window.Hameleon.vitex.findLoose(value) : null;
       }
 
       initCodeSearch() {
@@ -80,7 +80,8 @@ if (!customElements.get('hameleon-hero')) {
             this.codeEl.textContent = found.catalogue === 'Motivo' ? found.name : found.name ? `№ ${found.code}` : '';
             this.swatches.forEach((s) => s.setAttribute('aria-pressed', 'false'));
             this.setOrderLink(found.code, this.tabOf(found));
-            if (note) note.textContent = 'Цветът е на стената. Натиснете »Търси«, за да го поръчате.';
+            const where = found.catalogue === 'Motivo' ? 'Motivo' : `Vitex ${found.collection}`;
+            if (note) note.textContent = `${found.code} от ${where} е на стената. Натиснете »Търси«, за да го поръчате.`;
           }, 180);
         });
         form.addEventListener('submit', (event) => {
