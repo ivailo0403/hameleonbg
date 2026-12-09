@@ -213,6 +213,10 @@
                           role="list"
                         >
                           {%- for value in sorted_values -%}
+                            {%- comment -%} Products without a known brand carry the store name as vendor: not a brand to filter by. {%- endcomment -%}
+                            {%- if filter.param_name == 'filter.p.vendor' and value.value == 'Хамелеон' and value.active == false -%}
+                              {%- continue -%}
+                            {%- endif -%}
                             {% liquid
                               assign input_id = 'Filter-' | append: filter.param_name | escape | append: '-' | append: forloop.index
                               assign is_disabled = false
