@@ -54,6 +54,9 @@ if (!customElements.get('hameleon-product-color')) {
           if (code) document.dispatchEvent(new CustomEvent('hameleon:color', { detail: window.Hameleon.customColor(code) }));
         });
 
+        /* RAL codes (search only) load when the visitor starts typing a code. */
+        this.querySelector('[data-code-input]').addEventListener('focus', () => window.Hameleon.ral && window.Hameleon.ral.load(), { once: true });
+
         this.querySelector('[data-code-form]').addEventListener('submit', (event) => {
           event.preventDefault();
           this.applyCode(this.querySelector('[data-code-input]').value);
@@ -96,6 +99,13 @@ if (!customElements.get('hameleon-product-color')) {
             this.set(color);
             /* The studio and calculator on the page pick a catalogue colour from the URL themselves; a custom code they hear from here. */
             if (color.custom) setTimeout(() => document.dispatchEvent(new CustomEvent('hameleon:color', { detail: color })), 0);
+          }
+          /* A RAL code from the calculator keeps its swatch once the RAL data is in. */
+          if (params.get('custom') && /^ral/i.test(fromUrl) && window.Hameleon.ral) {
+            window.Hameleon.ral.load().then(() => {
+              const ral = window.Hameleon.ral.find(fromUrl);
+              if (ral) document.dispatchEvent(new CustomEvent('hameleon:color', { detail: ral }));
+            });
           }
         }
 
@@ -183,7 +193,7 @@ if (!customElements.get('hameleon-product-color')) {
           }
         }
         /* A code from another brand's fan deck (RAL, NCS, …) is fine too: we tint by it in the store. */
-        const color = this.find(value) || window.Hameleon.customColor(value);
+        const color = this.find(value) || (window.Hameleon.ral && window.Hameleon.ral.find(value, true)) || window.Hameleon.customColor(value);
         this.querySelector('[data-code-input]').value = '';
         this.typed = color.custom ? '' : value;
         /* The studio paints the room and tells the calculator; without it, this box takes the colour itself. */
@@ -206,7 +216,7 @@ if (!customElements.get('hameleon-product-color')) {
           this.props.catalogue.value = '—';
           this.props.hex.value = '';
         } else {
-          this.props.color.value = color.custom ? color.code : [color.code, color.name].filter(Boolean).join(' ');
+          this.props.color.value = color.custom && !color.ral ? color.code : [color.code, color.name].filter(Boolean).join(' ');
           /* Staff need the fan deck: "Vitex Global Collection" or "Vitex Colourful Collection". */
           this.props.catalogue.value = color.collection ? `${color.catalogue} ${color.collection}` : color.catalogue;
           this.props.hex.value = color.hex || '';
@@ -220,6 +230,10 @@ if (!customElements.get('hameleon-product-color')) {
           chip.style.background = '#FFFFFF';
           name.textContent = 'Бяла, без тониране';
           this.message('Добре, без тониране. Ако решите за цвят, въведете кода му или изберете от каталога.', false);
+        } else if (color.ral) {
+          chip.style.background = color.hex;
+          name.textContent = window.Hameleon.ral.label(color);
+          this.message('Цветът на екрана е приблизителен. Тонираме точно по кода RAL.', false);
         } else if (color.custom) {
           chip.style.background = window.Hameleon.customSwatch;
           name.textContent = `„${color.code}“ · друг каталог`;

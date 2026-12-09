@@ -573,7 +573,11 @@ if (!customElements.get('hameleon-paint-calc')) {
           return;
         }
         link.hidden = false;
-        if (color && color.custom) {
+        if (color && color.ral) {
+          chip.style.background = color.hex;
+          name.textContent = window.Hameleon.ral.label(color);
+          link.textContent = 'Смени';
+        } else if (color && color.custom) {
           chip.style.background = window.Hameleon.customSwatch || '#F4F4F0';
           name.textContent = `„${color.code}“ · друг каталог`;
           link.textContent = 'Смени';
@@ -662,7 +666,7 @@ if (!customElements.get('hameleon-paint-calc')) {
         const packs = (combo) => combo.map((p) => `${p.count} × ${this.format(p.size)} л`).join(', ');
         const lines = ['Здравейте! Искам да поръчам:', `${product.dataset.name} – ${packs(this.combo)}`];
         lines.push(
-          `Цвят: ${tintable && color && !color.white ? (color.custom ? color.code : [color.code, color.name].filter(Boolean).join(' ')) + (color.catalogue ? ` (${[color.catalogue, color.collection].filter(Boolean).join(' ')})` : '') : 'бяла, без тониране'}`
+          `Цвят: ${tintable && color && !color.white ? (color.custom && !color.ral ? color.code : [color.code, color.name].filter(Boolean).join(' ')) + (color.catalogue ? ` (${[color.catalogue, color.collection].filter(Boolean).join(' ')})` : '') : 'бяла, без тониране'}`
         );
         lines.push(`Площ: ${this.format(area)} м², ${coats} ${coats === '1' ? 'ръка' : 'ръце'}`);
         const primer = this.querySelector('[data-primer]');
@@ -687,7 +691,7 @@ if (!customElements.get('hameleon-paint-calc')) {
         const coatsInput = this.querySelector('[data-coats]:checked');
         const coats = plaster ? '1' : coatsInput ? coatsInput.value : '2';
         const properties = {
-          'Цвят': tintable && color && !color.white ? (color.custom ? color.code : [color.code, color.name].filter(Boolean).join(' ')) : 'Бяла (без тониране)',
+          'Цвят': tintable && color && !color.white ? (color.custom && !color.ral ? color.code : [color.code, color.name].filter(Boolean).join(' ')) : 'Бяла (без тониране)',
           'Каталог': tintable && color && !color.white ? (color.collection ? `${color.catalogue} ${color.collection}` : color.catalogue) : '—',
           'Сметка': plaster
             ? `${this.format(area)} м², 1 ръка върху грунд в същия цвят`

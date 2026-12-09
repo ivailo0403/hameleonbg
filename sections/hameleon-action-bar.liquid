@@ -91,7 +91,7 @@
     const chip = bar.querySelector('[data-abar-chip]');
     document.addEventListener('hameleon:color', (event) => {
       const color = event.detail;
-      chip.hidden = !(color && color.hex && !color.custom);
+      chip.hidden = !(color && color.hex && (!color.custom || color.ral));
       if (!chip.hidden) chip.style.background = color.hex;
     });
     const calc = document.getElementById('kalkulator');

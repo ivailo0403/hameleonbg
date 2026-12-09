@@ -52,7 +52,10 @@ if (!customElements.get('hameleon-catalogue')) {
         this.querySelector('[data-search]').addEventListener('input', (event) => {
           this.rawQuery = event.target.value.replace(/[<>"]/g, '').trim();
           this.query = this.rawQuery.toLowerCase();
+          this.ralCap = 12;
           this.render();
+          /* RAL colours are only for search: their data loads with the first keystroke. */
+          if (this.rawQuery && !window.HameleonRal && this.dataset.only !== 'motivo') window.Hameleon.ral.load().then(() => this.render(true));
         });
         this.querySelectorAll('[data-scene-btn]').forEach((button) =>
           button.addEventListener('click', () => this.setScene(button.dataset.sceneBtn))
@@ -69,6 +72,11 @@ if (!customElements.get('hameleon-catalogue')) {
             this.setTab(goto.dataset.gotoTab);
             return;
           }
+          if (event.target.closest('[data-ral-more]')) {
+            this.ralCap += 48;
+            this.render(true);
+            return;
+          }
           if (event.target.closest('[data-more]')) {
             this.limit += window.matchMedia('(min-width: 990px)').matches ? 240 : 60;
             this.render(true);
@@ -76,6 +84,10 @@ if (!customElements.get('hameleon-catalogue')) {
           }
           const chip = event.target.closest('[data-code]');
           if (!chip) return;
+          if (chip.dataset.col === 'ral') {
+            this.select(window.Hameleon.ral.find(chip.dataset.code), true);
+            return;
+          }
           /* A colour found in another catalogue opens that catalogue, with the search kept. */
           if (chip.dataset.chipTab) this.setTab(chip.dataset.chipTab);
           this.select(this.colorFromCode(chip.dataset.code, chip.dataset.col), true);
@@ -121,6 +133,13 @@ if (!customElements.get('hameleon-catalogue')) {
         /* The catalogue page paints a sample colour on the wall, but the calculator only gets a colour the visitor chose. */
         const fallback = this.hasAttribute('data-no-default') ? null : this.colorFromCode(this.tab === 'motivo' ? 'S-001' : '0675', 'global');
         const fromUrl = this.colorFromCode(params.get('color'));
+        /* A RAL code in the link (from the home search): select it once the RAL data is in. */
+        if (/^ral/i.test(params.get('color') || '') && this.dataset.only !== 'motivo') {
+          window.Hameleon.ral.load().then(() => {
+            const ral = window.Hameleon.ral.find(params.get('color'));
+            if (ral) this.select(ral, true);
+          });
+        }
         /* Wait a tick so the calculator (defined in another deferred script) hears the first colour. */
         setTimeout(() => this.select(fromUrl || fallback, false, Boolean(fromUrl)), 0);
         /* From the home hero's code search: a name or code that did not match goes into the search box. */
@@ -245,6 +264,7 @@ if (!customElements.get('hameleon-catalogue')) {
       }
 
       tabTitle(tab) {
+        if (tab === 'ral') return 'RAL';
         return tab === 'motivo' ? 'Motivo' : `Vitex ${window.Hameleon.vitex.collection(tab).name}`;
       }
 
@@ -291,10 +311,10 @@ if (!customElements.get('hameleon-catalogue')) {
 
       chip(i, tab) {
         const current = this.current ? this.current.code : '';
-        const currentCol = this.current && this.current.collection ? window.Hameleon.vitex.collection(this.current.collection).key : '';
-        const pressed = tab === this.tab && i.code === current && (!i.col || i.col === currentCol);
+        const currentCol = this.current && this.current.collection ? (window.Hameleon.vitex.collection(this.current.collection) || {}).key || '' : '';
+        const pressed = tab === 'ral' ? Boolean(this.current && this.current.ral && i.code === current) : tab === this.tab && i.code === current && (!i.col || i.col === currentCol);
         return (
-          `<button type="button" class="hm-chip" data-code="${i.code}"${i.col ? ` data-col="${i.col}"` : ''}${tab !== this.tab ? ` data-chip-tab="${tab}"` : ''} aria-pressed="${pressed}" aria-label="${i.label} ${this.escape(i.name)}${tab !== this.tab ? `, ${this.tabTitle(tab)}` : ''}">` +
+          `<button type="button" class="hm-chip" data-code="${i.code}"${i.col ? ` data-col="${i.col}"` : ''}${tab !== this.tab && tab !== 'ral' ? ` data-chip-tab="${tab}"` : ''} aria-pressed="${pressed}" aria-label="${i.label} ${this.escape(i.name)}${tab !== this.tab ? `, ${this.tabTitle(tab)}` : ''}">` +
           `<span class="hm-chip__color" style="${i.style}"></span>` +
           `<span class="hm-chip__meta"><span class="hm-chip__code">${i.label}</span><span class="hm-chip__name">${i.name}</span></span></button>`
         );
@@ -312,6 +332,9 @@ if (!customElements.get('hameleon-catalogue')) {
               .map((tab) => ({ tab, items: this.itemsFor(tab, q, true) }))
               .filter((g) => g.items.length)
           : [];
+        /* RAL: not a catalogue tab, only search results (paint pages too; not plaster pages). */
+        const ral = q && this.dataset.only !== 'motivo' ? window.Hameleon.ral.search(this.rawQuery) : [];
+        if (ral.length) others.push({ tab: 'ral', items: ral.map((c) => ({ code: c.code, col: 'ral', label: c.code, name: c.name || 'RAL Design', style: `background:${c.hex}` })) });
         const otherCount = others.reduce((sum, g) => sum + g.items.length, 0);
         const total = items.length + otherCount;
         const word = (n) => `${n} ${n === 1 ? 'цвят' : 'цвята'}`;
@@ -319,6 +342,8 @@ if (!customElements.get('hameleon-catalogue')) {
         this.querySelector('[data-count]').textContent = !total
           ? ''
           : !others.length
+          ? word(total)
+          : !items.length && others.length === 1 && others[0].tab === 'ral'
           ? word(total)
           : !items.length
           ? `${word(total)} в ${others.length === 1 ? 'друг каталог' : 'други каталози'}`
@@ -335,14 +360,17 @@ if (!customElements.get('hameleon-catalogue')) {
             html += `<button type="button" class="hm-btn hm-btn--secondary hm-cat__more" data-more>Още цветове (${items.length - shown.length})</button>`;
           }
         } else if (q && others.length) {
-          html += `<p class="hm-cat__none">Няма „${this.escape((this.rawQuery || '').slice(0, 20))}“ в ${this.tabTitle(this.tab)}, но го има в:</p>`;
+          html += `<p class="hm-cat__none">Няма „${this.escape((this.rawQuery || '').slice(0, 20))}“ в ${this.tabTitle(this.tab)}, ${others.length === 1 && others[0].tab === 'ral' ? 'но има такъв цвят RAL' : 'но го има в'}:</p>`;
         }
         others.forEach((g) => {
-          const cap = 12;
+          const cap = g.tab === 'ral' ? this.ralCap || 12 : 12;
           html += head(g.tab, g.items.length, Boolean(items.length));
           html += g.items.slice(0, cap).map((i) => this.chip(i, g.tab)).join('');
           if (g.items.length > cap) {
-            html += `<button type="button" class="hm-btn hm-btn--secondary hm-cat__more" data-goto-tab="${g.tab}">Всички ${g.items.length} в ${this.tabTitle(g.tab)}</button>`;
+            html +=
+              g.tab === 'ral'
+                ? `<button type="button" class="hm-btn hm-btn--secondary hm-cat__more" data-ral-more>Още RAL цветове (${g.items.length - cap})</button>`
+                : `<button type="button" class="hm-btn hm-btn--secondary hm-cat__more" data-goto-tab="${g.tab}">Всички ${g.items.length} в ${this.tabTitle(g.tab)}</button>`;
           }
         });
         if (total) {
@@ -517,7 +545,7 @@ if (!customElements.get('hameleon-catalogue')) {
       /* A colour the visitor chose: tick step 2, light step 3, show the bar. */
       guidePicked(color) {
         if (this.funnelState) {
-          this.funnelDone('color', color.custom ? color.code : [`№ ${color.code}`, color.name].filter(Boolean).join(' · '));
+          this.funnelDone('color', color.ral ? window.Hameleon.ral.label(color) : color.custom ? color.code : [`№ ${color.code}`, color.name].filter(Boolean).join(' · '));
           return;
         }
         if (!this.float) return;
@@ -525,10 +553,8 @@ if (!customElements.get('hameleon-catalogue')) {
         const chip = this.float.querySelector('.hm-pcol-float__chip');
         chip.style.background = color.image
           ? `center / cover url('${window.Hameleon.thumb(color.image)}') ${color.hex}`
-          : color.custom
-            ? window.Hameleon.customSwatch
-            : color.hex;
-        this.float.querySelector('strong').textContent = color.custom ? color.code : [color.catalogue === 'Motivo' ? color.code : `№ ${color.code}`, color.name].filter(Boolean).join(' · ');
+          : window.Hameleon.swatchOf(color);
+        this.float.querySelector('strong').textContent = color.ral ? window.Hameleon.ral.label(color) : color.custom ? color.code : [color.catalogue === 'Motivo' ? color.code : `№ ${color.code}`, color.name].filter(Boolean).join(' · ');
         if (this.guide) {
           const pick = this.guide.querySelector('[data-guide-pick]');
           pick.classList.replace('is-now', 'is-done');
@@ -565,8 +591,12 @@ if (!customElements.get('hameleon-catalogue')) {
         });
 
         const chip = this.querySelector('[data-now-chip]');
-        chip.style.backgroundImage = color.image ? `url('${window.Hameleon.thumb(color.image)}')` : color.custom ? window.Hameleon.customSwatch : '';
-        this.querySelector('[data-now-code]').textContent = color.custom
+        chip.style.backgroundImage = color.image ? `url('${window.Hameleon.thumb(color.image)}')` : color.custom && !color.hex ? window.Hameleon.customSwatch : '';
+        this.querySelector('[data-now-code]').textContent = color.ral
+          ? color.name
+            ? `RAL Classic · ${color.code}`
+            : 'RAL Design'
+          : color.custom
           ? 'Друг каталог'
           : color.catalogue === 'Motivo'
             ? `Motivo · ${color.code}`
@@ -574,13 +604,15 @@ if (!customElements.get('hameleon-catalogue')) {
               ? `Vitex ${String(color.collection || '').replace(' Collection', '')} · № ${color.code}`
               : `Vitex ${color.collection}`;
         /* Colourful colours have no name: the code is the big line ("№ NC 110", never split). */
-        this.querySelector('[data-now-name]').textContent = color.custom
+        this.querySelector('[data-now-name]').textContent = color.ral
+          ? color.name || color.code
+          : color.custom
           ? color.code
           : color.name || `№ ${color.code}`.replace(/ /g, '\u00a0');
 
         this.grid.querySelectorAll('[aria-pressed="true"]').forEach((el) => el.setAttribute('aria-pressed', 'false'));
-        const col = color.collection ? window.Hameleon.vitex.collection(color.collection).key : '';
-        const inGrid = color.custom ? null : this.grid.querySelector(`[data-code="${CSS.escape(color.code)}"]${col ? `[data-col="${col}"]` : ''}`);
+        const col = color.collection && !color.ral ? window.Hameleon.vitex.collection(color.collection).key : '';
+        const inGrid = color.ral ? this.grid.querySelector(`[data-code="${CSS.escape(color.code)}"][data-col="ral"]`) : color.custom ? null : this.grid.querySelector(`[data-code="${CSS.escape(color.code)}"]${col ? `[data-col="${col}"]` : ''}`);
         if (inGrid) inGrid.setAttribute('aria-pressed', 'true');
         this.querySelectorAll('[data-popular] [data-code]').forEach((el) =>
           el.setAttribute('aria-pressed', String(!color.custom && el.dataset.code === color.code && (!col || col === 'global')))
