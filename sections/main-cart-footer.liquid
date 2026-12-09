@@ -132,6 +132,7 @@
                   <a href="tel:{{ settings.hm_store_phone_link | escape }}">{{ settings.hm_store_phone | escape }}</a> или я махнете от количката, за да продължите.
                 </p>
               {%- endif -%}
+              {%- if cart != empty -%}{%- render 'hameleon-invoice' -%}{%- endif -%}
               <div class="cart__ctas" {{ block.shopify_attributes }}>
                 <button
                   type="submit"
