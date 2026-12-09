@@ -17,6 +17,24 @@
     endif
   endfor
   assign title = collection.title | default: 'Промоции'
+  assign hub_url = section.settings.hub_url | default: '/collections/promocii'
+  assign hub_handle = hub_url | split: '/collections/' | last | split: '?' | first
+  assign is_hub = false
+  if collection.handle == hub_handle or collection == blank
+    assign is_hub = true
+  endif
+  assign promos_menu = section.settings.promos_menu
+  if promos_menu == blank
+    assign promos_menu = linklists['promocii']
+  endif
+  assign shown = 0
+  for link in promos_menu.links
+    if link.type == 'collection_link' and link.object.all_products_count > 0 and link.object.handle != collection.handle
+      assign shown = shown | plus: 1
+    elsif link.type != 'collection_link' and link.url != blank
+      assign shown = shown | plus: 1
+    endif
+  endfor
 -%}
 {%- style -%}
   .hm-sale-{{ section.id }} { padding: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px 0 {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px; }
@@ -37,11 +55,19 @@
         <nav class="hm-sale__crumbs" aria-label="Навигация">
           <a href="{{ routes.root_url }}">Начало</a>
           <span aria-hidden="true">/</span>
+          {%- unless is_hub -%}
+            <a href="{{ hub_url }}">Промоции</a>
+            <span aria-hidden="true">/</span>
+          {%- endunless -%}
           <span aria-current="page">{{ title | escape }}</span>
         </nav>
         <p class="hm-sale__eyebrow">{{ section.settings.eyebrow | escape }}</p>
         <h1 class="hm-sale__title">{{ title | escape }}</h1>
-        <p class="hm-sale__text">{{ section.settings.text | escape }}</p>
+        {%- if is_hub == false and collection.description != blank -%}
+          <p class="hm-sale__text">{{ collection.description | strip_html | truncatewords: 30 }}</p>
+        {%- else -%}
+          <p class="hm-sale__text">{{ section.settings.text | escape }}</p>
+        {%- endif -%}
         {%- if count > 0 -%}
           <ul class="hm-sale__stats">
             <li><strong>{{ count }}</strong> {% if count == 1 %}продукт с намаление{% else %}продукта с намаление{% endif %}</li>
@@ -68,6 +94,80 @@
       </ul>
     {%- endif -%}
 
+
+    {%- if shown > 0 -%}
+      <div class="hm-sale__promos">
+        <div class="hm-sale__phead">
+          <h2>{% if is_hub %}{{ section.settings.promos_title | escape }}{% else %}Още промоции{% endif %}</h2>
+          {%- unless is_hub -%}<a href="{{ hub_url }}">Всички промоции <span aria-hidden="true">→</span></a>{%- endunless -%}
+        </div>
+        <ul class="hm-sale__pgrid" role="list">
+          {%- for link in promos_menu.links -%}
+            {%- liquid
+              assign c = null
+              if link.type == 'collection_link'
+                assign c = link.object
+                if c.all_products_count == 0 or c.handle == collection.handle
+                  continue
+                endif
+              endif
+              assign p_best = 0
+              assign vend = ''
+              if c
+                for p in c.products limit: 50
+                  if p.compare_at_price > p.price
+                    assign off = p.compare_at_price | minus: p.price | times: 100 | divided_by: p.compare_at_price | floor
+                    if off > p_best
+                      assign p_best = off
+                    endif
+                  endif
+                endfor
+                if c.all_vendors.size == 1
+                  assign vend = c.all_vendors | first | split: ' ' | first | handleize
+                endif
+              endif
+              assign h = link.url | split: '/' | last | downcase
+              assign p_icon = 'kit'
+              if h contains 'gradin'
+                assign p_icon = 'garden'
+              elsif h contains 'boi' or h contains 'boya' or h contains 'mazil'
+                assign p_icon = 'paint'
+              elsif h contains 'elektro' or h contains 'mashin'
+                assign p_icon = 'power'
+              elsif h contains 'ruchni'
+                assign p_icon = 'hand'
+              endif
+            -%}
+            <li>
+              <a class="hm-sale__ptile" href="{{ link.url }}">
+                <span class="hm-sale__pmedia{% if c.image == blank and vend == '' %} hm-sale__pmedia--icon{% endif %}">
+                  {%- if c.image != blank -%}
+                    {{ c.image | image_url: width: 600 | image_tag: loading: 'lazy', alt: '', widths: '300, 600', sizes: '(min-width: 990px) 280px, 50vw' }}
+                  {%- elsif vend != '' -%}
+                    <img class="hm-sale__plogo" src="{{ 'brand-' | append: vend | append: '.webp' | asset_url }}" alt="" loading="lazy" width="280" height="112" onerror="this.parentNode.classList.add('hm-sale__pmedia--icon');this.remove()">
+                  {%- endif -%}
+                  <span class="hm-sale__picon" aria-hidden="true">{%- render 'hameleon-icon', icon: p_icon -%}</span>
+                  {%- if p_best > 0 -%}<span class="hm-sale__pbadge">до −{{ p_best }}%</span>{%- endif -%}
+                </span>
+                <span class="hm-sale__pbody">
+                  <strong>{{ link.title | escape }}</strong>
+                  {%- if c and c.description != blank -%}<small>{{ c.description | strip_html | truncatewords: 12 }}</small>{%- endif -%}
+                  <span class="hm-sale__pmeta">
+                    {%- if c -%}{{ c.all_products_count }} {% if c.all_products_count == 1 %}продукт{% else %}продукта{% endif %}{%- else -%}Вижте{%- endif -%}
+                    <span aria-hidden="true">→</span>
+                  </span>
+                </span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+    {%- if count > 0 and section.settings.grid_title != blank -%}
+      <h2 class="hm-sale__gtitle">{% if is_hub %}{{ section.settings.grid_title | escape }}{% else %}Намалени продукти{% endif %}</h2>
+    {%- endif -%}
+
     {%- if count == 0 -%}
       <div class="hm-sale__empty">
         <span class="hm-sale__tag" aria-hidden="true">%</span>
@@ -90,6 +190,10 @@
   "settings": [
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Само сега" },
     { "type": "text", "id": "text", "label": "Text", "default": "Всички намалени продукти и текущи оферти на едно място." },
+    { "type": "url", "id": "hub_url", "label": "All promotions page", "info": "Empty = /collections/promocii" },
+    { "type": "link_list", "id": "promos_menu", "label": "Promotions menu", "info": "One link per promotion (a collection). Empty = menu \"promocii\". Empty promotions hide." },
+    { "type": "text", "id": "promos_title", "label": "Promotions title", "default": "Текущи промоции" },
+    { "type": "text", "id": "grid_title", "label": "Products title", "default": "Всички намалени продукти" },
     { "type": "header", "content": "No products on sale" },
     { "type": "text", "id": "empty_title", "label": "Empty title", "default": "Новите намаления идват скоро" },
     { "type": "text", "id": "empty_text", "label": "Empty text", "default": "В момента няма продукти с намалена цена. Дотогава ви чака безплатна доставка за поръчки над 100 €." },

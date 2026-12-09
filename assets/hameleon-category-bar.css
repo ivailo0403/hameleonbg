@@ -636,13 +636,13 @@
   gap: 0.7rem;
   padding: 0 1.4rem 0 0.7rem;
   border-radius: var(--hm-radius-pill, 999px);
-  background: linear-gradient(135deg, #f4b63f 0%, #ef7d2d 45%, #e2513a 100%);
+  background: linear-gradient(135deg, #e8573f 0%, #c2321f 100%);
   color: #fff;
   font-family: var(--hm-font-display);
   font-weight: 800;
   letter-spacing: 0.01em;
   text-shadow: 0 1px 1px rgba(120, 30, 10, 0.25);
-  box-shadow: 0 6px 16px rgba(226, 81, 58, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  box-shadow: 0 6px 16px rgba(120, 20, 10, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
 }
 
 .hm-catbar__chip--promo::after {
@@ -663,7 +663,7 @@
   100% { left: 130%; }
 }
 
-.hm-catbar__chip--promo:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(226, 81, 58, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+.hm-catbar__chip--promo:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(120, 20, 10, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
 .hm-catbar__chip--promo:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .hm-catbar__pct {
@@ -673,7 +673,7 @@
   height: 2.8rem;
   border-radius: 50%;
   background: #fff;
-  color: #e2513a;
+  color: #c2321f;
   font: 900 1.4rem/1 var(--hm-font-display);
   text-shadow: none;
   transform: rotate(-12deg);
