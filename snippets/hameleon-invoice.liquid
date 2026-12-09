@@ -7,7 +7,9 @@
 {%- assign hm_inv_on = false -%}
 {%- if cart.attributes['Фактура'] == 'Да' -%}{%- assign hm_inv_on = true -%}{%- endif -%}
 {%- assign hm_inv_vat = cart.attributes['Фактура: ДДС №'] -%}
-<hm-invoice class="hm-inv{% if hm_inv_on %} is-on{% endif %}" id="invoice">
+{%- comment -%} Leftover cart attributes from the removed Dostavi.bg app and the old cart picker; cleared so »Фактура« lines are easy to find on orders. {%- endcomment -%}
+{%- capture hm_stale -%}{%- for a in cart.attributes -%}{%- assign k = a | first -%}{%- if k contains 'dostavi_bg' or k == 'Избор на доставка' or k == 'Доставка' or k == 'Офис' -%}{{ k | json }},{%- endif -%}{%- endfor -%}{%- endcapture -%}
+<hm-invoice class="hm-inv{% if hm_inv_on %} is-on{% endif %}" id="invoice" data-hm-stale="[{{ hm_stale | remove_last: ',' | escape }}]">
   <label class="hm-inv__head">
     <span class="hm-inv__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg></span>
     <span class="hm-inv__lbl"><b>Искам фактура</b><span>За фирми, с ЕИК</span></span>
@@ -139,6 +141,15 @@
           this.toggle.dispatchEvent(new Event('change'));
           this.scrollIntoView({ block: 'center' });
         }
+
+        try {
+          var stale = JSON.parse(this.dataset.hmStale || '[]');
+          if (stale.length) {
+            var blank = {};
+            stale.forEach(function (k) { blank[k] = ''; });
+            fetch('/cart/update.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ attributes: blank }) }).catch(function () {});
+          }
+        } catch (err) {}
 
         // Stop checkout (cart button, Sendway window) until the details are complete and saved.
         this.onCheckout = this.onCheckout.bind(this);
