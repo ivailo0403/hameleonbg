@@ -628,3 +628,81 @@
   .hm-catpanel__icon { width: 3.2rem; height: 3.2rem; }
   .hm-catpanel__icon svg { width: 2rem; height: 2rem; }
 }
+
+/* 2026-12-09: »Промоции« replaces the »Цветове« chip.
+   Desktop: same translucent chip as before, with a red % badge (red = discount, as on product cards).
+   Phone: the bar turns white (approved mock 1): gradient »Всички категории« button, red »Промоции« text link. */
+.hm-catbar__chip--promo {
+  gap: 0.8rem;
+  padding: 0 1.2rem 0 0.6rem;
+  border-radius: var(--hm-radius-pill, 999px);
+  background: #fdecea;
+  box-shadow: inset 0 0 0 1px #f5c2ba;
+  color: #b42318;
+  font-family: var(--hm-font-display);
+  font-weight: 800;
+}
+
+.hm-catbar__chip--promo:hover { background: #fff; transform: translateY(-1px); }
+.hm-catbar__chip--promo:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.hm-catbar__pct {
+  display: inline-grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: #d8432c;
+  color: #fff;
+  font: 900 1.3rem/1 var(--hm-font-display);
+  transform: rotate(-12deg);
+  box-shadow: 0 2px 6px rgba(120, 20, 10, 0.3);
+}
+
+.hm-catbar__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: #c2321f;
+  color: #fff;
+  font: 800 1.2rem/1 var(--hm-font-body);
+}
+
+@media screen and (max-width: 989px) {
+  .hm-catbar {
+    background: #fff;
+    color: var(--hm-text-strong, #1a1c1e);
+    border-top: 1px solid var(--hm-border, #dde2e0);
+    border-bottom: 1px solid var(--hm-border, #dde2e0);
+  }
+
+  .hm-catbar__toggle {
+    background: var(--hm-gradient, linear-gradient(225deg, #00aac1, #19a54a));
+    color: #fff;
+    box-shadow: none;
+  }
+
+  .hm-catbar__toggle:focus-visible { outline-color: #0b6c7a; }
+  .hm-catbar__burger i { background: #fff; }
+
+  .hm-catbar__chip--brand { color: var(--hm-text-strong, #1a1c1e); background: var(--hm-surface-sunken, #f4f6f5); box-shadow: none; }
+
+  .hm-catbar__chip--promo { gap: 0.6rem; padding: 0 1rem 0 0.5rem; font-size: 1.4rem; }
+  .hm-catbar__chip--promo:hover { background: #fdecea; transform: none; }
+  .hm-catbar__chip--promo:focus-visible { outline-color: #c2321f; }
+  .hm-catbar__count { min-width: 2rem; height: 2rem; font-size: 1.1rem; }
+  .hm-catbar__pct { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
+}
+
+@media screen and (max-width: 359px) {
+  .hm-catbar__pct { display: none; }
+}
+
+@media screen and (max-width: 389px) {
+  .hm-catbar__chip--promo { gap: 0.5rem; padding: 0 0.8rem 0 0.4rem; font-size: 1.3rem; }
+  .hm-catbar__pct { width: 2.2rem; height: 2.2rem; font-size: 1.1rem; }
+  .hm-catbar__count { min-width: 1.8rem; height: 1.8rem; padding: 0 0.4rem; }
+}
