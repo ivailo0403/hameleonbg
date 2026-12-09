@@ -17,6 +17,10 @@
 
 {%- if section.settings.hm_cards -%}
   {{ 'hameleon-collection.css' | asset_url | stylesheet_tag }}
+  {%- if section.settings.filter_type == 'vertical' -%}
+    {{ 'hameleon-filters.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'hameleon-filters.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
   {%- unless section.settings.quick_add == 'standard' -%}
     <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
   {%- endunless -%}
@@ -51,8 +55,26 @@
     {%- paginate collection.products by section.settings.products_per_page -%}
       {% comment %} Sort is the first tabbable element when filter type is vertical {% endcomment %}
       {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' -%}
-        <facet-filters-form class="facets facets-vertical-sort page-width small-hide">
+        <facet-filters-form class="facets facets-vertical-sort page-width{% unless section.settings.hm_cards %} small-hide{% endunless %}">
           <form class="facets-vertical-form" id="FacetSortForm">
+            {%- if section.settings.hm_cards and section.settings.enable_filtering and collection.filters != empty -%}
+              {%- liquid
+                assign hm_active = 0
+                for filter in collection.filters
+                  assign hm_active = hm_active | plus: filter.active_values.size
+                  if filter.type == 'price_range'
+                    if filter.min_value.value != null or filter.max_value.value != null
+                      assign hm_active = hm_active | plus: 1
+                    endif
+                  endif
+                endfor
+              -%}
+              <button type="button" class="hm-fbtn" data-hm-fsheet-open aria-controls="main-collection-filters">
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5h14M6 10h8M9 15h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Филтри
+                <b class="hm-fbtn__n{% if hm_active == 0 %} is-empty{% endif %}" data-hm-fbtn-count>{{ hm_active }}</b>
+              </button>
+            {%- endif -%}
             <div class="facet-filters sorting caption">
               <div class="facet-filters__field">
                 <h2 class="facet-filters__label caption-large text-body">
@@ -135,6 +157,42 @@
             data-cascade
           {% endif %}
         >
+          {%- if section.settings.hm_cards and section.settings.filter_type == 'vertical' -%}
+            {%- liquid
+              assign hm_sub = null
+              for filter in collection.filters
+                if filter.param_name contains 'podkategoriya'
+                  assign hm_sub = filter
+                  break
+                endif
+              endfor
+            -%}
+            {%- if hm_sub and hm_sub.values.size > 1 -%}
+              <nav class="hm-subchips" aria-label="{{ hm_sub.label | escape }}">
+                <a
+                  href="{{ hm_sub.url_to_remove }}"
+                  class="hm-subchips__chip{% if hm_sub.active_values.size == 0 %} is-on{% endif %}"
+                  data-hm-subchip
+                >
+                  Всички
+                </a>
+                {%- for value in hm_sub.values -%}
+                  {%- if value.count > 0 or value.active -%}
+                    <a
+                      href="{% if value.active %}{{ value.url_to_remove }}{% else %}{{ value.url_to_add }}{% endif %}"
+                      class="hm-subchips__chip{% if value.active %} is-on{% endif %}"
+                      data-hm-subchip
+                      {% if value.active %}
+                        aria-current="true"
+                      {% endif %}
+                    >
+                      {{- value.label | escape }} <em>{{ value.count }}</em>
+                    </a>
+                  {%- endif -%}
+                {%- endfor -%}
+              </nav>
+            {%- endif -%}
+          {%- endif -%}
           {%- if collection.products.size == 0 -%}
             <div class="collection collection--empty page-width" id="product-grid" data-id="{{ section.id }}">
               <div class="loading-overlay gradient"></div>
