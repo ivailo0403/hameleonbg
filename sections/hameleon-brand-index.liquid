@@ -1,0 +1,194 @@
+{%- comment -%}
+  Хамелеон: »Марки« page (template page.brands).
+  Every brand in the store, from the Марка filter of /collections/all (only live products count).
+  - Header in the collection-banner style with a brand search box.
+  - »Водещи марки«: logo cards for brands with a logo asset (brand-<handle>.webp), most products first.
+  - A–Я letter bar (sticky) and letter groups of brand links with product counts.
+  Each brand opens /collections/all filtered by that brand; the collection banner then shows
+  the brand name (sections/hameleon-collection-hero.liquid).
+  Vendor »Хамелеон« (products without a known brand) is skipped.
+{%- endcomment -%}
+{%- liquid
+  assign logos = ',agria,alkyton,bahco,basic-skillco,baukraft,belinka,berner,bosch,bulflex,celt,ceresit,dekorator,dewalt,diager,dolphin,dupli-color,elefant-tools,fino,fortis,forum,gadget,gardex,gedore,helios,ideal-standard,jip,klingspor,knipex,lakprom,licota,loctite,makalon,mefisto,metabo,metylan,moment,motip,neko,nilson,noveks,o-grill,olfa,pilana,pipelife,prep,presto,procraft,raider,rino,rotor,sakar,schuller,sfit,smirdex,sola,soma-fix,stahlwille,sun-fix,terazid,tesa,topgarden,topmaster,topstrong,total,vesto,vitex,vorel,wd-40,whirlpower,wurth,yato,zvezda,'
+  assign all = collections['all']
+  assign vfilter = nil
+  for f in all.filters
+    if f.param_name == 'filter.p.vendor'
+      assign vfilter = f
+    endif
+  endfor
+  assign base_url = routes.all_products_collection_url | default: '/collections/all'
+  assign skip = section.settings.skip_vendor | default: 'Хамелеон'
+-%}
+{{ 'hameleon-collection.css' | asset_url | stylesheet_tag }}
+{{ 'hameleon-brands-page.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'hameleon-brands-page.js' | asset_url }}" defer="defer"></script>
+
+{%- if vfilter -%}
+  {%- assign brands = vfilter.values | sort_natural: 'label' -%}
+  {%- assign by_count = vfilter.values | sort: 'count' | reverse -%}
+{%- else -%}
+  {%- assign brands = shop.vendors | sort_natural -%}
+  {%- assign by_count = brands -%}
+{%- endif -%}
+{%- liquid
+  assign letters = ''
+  assign n_brands = 0
+  for b in brands
+    assign name = b.label | default: b
+    if name == skip
+      continue
+    endif
+    assign n_brands = n_brands | plus: 1
+    assign first = name | slice: 0 | upcase
+    assign l = '#'
+    if 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' contains first
+      assign l = first
+    elsif 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЮЯ' contains first
+      assign l = first
+    endif
+    assign key = '|' | append: l | append: '|'
+    unless letters contains key
+      assign letters = letters | append: key
+    endunless
+  endfor
+  assign letter_list = letters | remove_first: '|' | split: '||'
+-%}
+
+<section class="hm-section hm-brandx" data-hm-brandx>
+  <div class="page-width">
+    <div class="hm-chero hm-brandx__hero" data-reveal="scale">
+      <span class="hm-chero__art" aria-hidden="true">{%- render 'hameleon-icon', icon: 'kit' -%}</span>
+      <div class="hm-chero__copy">
+        <nav class="hm-chero__crumbs" aria-label="Навигация">
+          <a href="{{ routes.root_url }}">Начало</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{{ section.settings.title | escape }}</span>
+        </nav>
+        <h1 class="hm-chero__title">{{ section.settings.title | escape }}</h1>
+        {%- if section.settings.text != blank -%}
+          <p class="hm-chero__text">{{ section.settings.text | escape }}</p>
+        {%- endif -%}
+        <ul class="hm-chero__stats">
+          <li><strong>{{ n_brands }}</strong> марки</li>
+          <li><strong>{{ all.all_products_count }}</strong> продукта</li>
+        </ul>
+      </div>
+      <div class="hm-brandx__find">
+        <label class="hm-brandx__label" for="HmBrandFind-{{ section.id }}">Намерете марка</label>
+        <div class="hm-brandx__field">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m14 14 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input
+            id="HmBrandFind-{{ section.id }}"
+            type="search"
+            placeholder="напр. Bosch, Yato, Vitex"
+            autocomplete="off"
+            data-hm-brand-find
+          >
+        </div>
+        <p class="hm-brandx__none" data-hm-brand-none hidden>Няма такава марка. Опитайте <a href="{{ routes.search_url }}">търсенето</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  {%- if section.settings.show_featured -%}
+    {%- capture featured -%}
+      {%- assign shown = 0 -%}
+      {%- for b in by_count -%}
+        {%- assign name = b.label | default: b -%}
+        {%- assign h = name | handleize -%}
+        {%- assign hk = ',' | append: h | append: ',' -%}
+        {%- if name == skip or shown >= section.settings.featured_limit -%}{%- continue -%}{%- endif -%}
+        {%- if logos contains hk -%}
+          {%- assign shown = shown | plus: 1 -%}
+          <li>
+            <a class="hm-brandx__logo" href="{{ base_url }}?filter.p.vendor={{ name | url_encode }}" data-hm-brand="{{ name | downcase | escape }}">
+              <span class="hm-brandx__img">
+                <img src="{{ 'brand-' | append: h | append: '.webp' | asset_url }}" alt="{{ name | escape }}" loading="lazy" decoding="async" width="140" height="56">
+              </span>
+              {%- if b.count -%}<span class="hm-brandx__n">{{ b.count }} {% if b.count == 1 %}продукт{% else %}продукта{% endif %}</span>{%- endif -%}
+            </a>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if featured contains '<li>' -%}
+      <div class="page-width hm-brandx__block" data-hm-brand-featured>
+        <div class="hm-brandx__head">
+          <p class="hm-eyebrow">{{ section.settings.featured_eyebrow | escape }}</p>
+          <h2 class="hm-brandx__h2">{{ section.settings.featured_title | escape }}</h2>
+        </div>
+        <ul class="hm-brandx__logos" role="list">{{ featured }}</ul>
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+
+  <div class="hm-brandx__azbar" data-hm-brand-az>
+    <div class="page-width">
+      <nav class="hm-brandx__az" aria-label="Марки по буква">
+        {%- for l in letter_list -%}
+          <a href="#hm-brand-{{ forloop.index }}" data-hm-brand-letter="{{ forloop.index }}">{{ l }}</a>
+        {%- endfor -%}
+      </nav>
+    </div>
+  </div>
+
+  <div class="page-width hm-brandx__block">
+    <div class="hm-brandx__head">
+      <p class="hm-eyebrow">От А до Я</p>
+      <h2 class="hm-brandx__h2">Всички марки</h2>
+    </div>
+    <div class="hm-brandx__groups">
+      {%- for l in letter_list -%}
+        {%- assign gi = forloop.index -%}
+        <section class="hm-brandx__group" id="hm-brand-{{ gi }}" data-hm-brand-group aria-labelledby="hm-brand-h-{{ gi }}">
+          <h3 class="hm-brandx__letter" id="hm-brand-h-{{ gi }}">{{ l }}</h3>
+          <ul class="hm-brandx__list" role="list">
+            {%- for b in brands -%}
+              {%- liquid
+                assign name = b.label | default: b
+                if name == skip
+                  continue
+                endif
+                assign first = name | slice: 0 | upcase
+                assign bl = '#'
+                if 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' contains first
+                  assign bl = first
+                elsif 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЮЯ' contains first
+                  assign bl = first
+                endif
+                if bl != l
+                  continue
+                endif
+              -%}
+              <li data-hm-brand="{{ name | downcase | escape }}">
+                <a href="{{ base_url }}?filter.p.vendor={{ name | url_encode }}">
+                  <span class="hm-brandx__name">{{ name | escape }}</span>
+                  {%- if b.count -%}<span class="hm-brandx__count">{{ b.count }}</span>{%- endif -%}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </section>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Хамелеон: all brands",
+  "tag": "div",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Марки" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Всички производители, които продаваме. Изберете марка и вижте всичките ѝ продукти." },
+    { "type": "checkbox", "id": "show_featured", "label": "Show logo cards", "default": true },
+    { "type": "text", "id": "featured_eyebrow", "label": "Logo cards eyebrow", "default": "С най-много продукти" },
+    { "type": "text", "id": "featured_title", "label": "Logo cards heading", "default": "Водещи марки" },
+    { "type": "range", "id": "featured_limit", "label": "Logo cards", "min": 4, "max": 24, "step": 2, "default": 12 },
+    { "type": "text", "id": "skip_vendor", "label": "Vendor to hide", "default": "Хамелеон" }
+  ],
+  "presets": [{ "name": "Хамелеон: all brands" }]
+}
+{% endschema %}

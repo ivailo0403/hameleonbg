@@ -51,6 +51,7 @@
       "settings": {
         "label": "Всички категории",
         "promo_label": "Промоции",
+        "brands_label": "Марки",
         "link_1_label": "Каталог на цветовете",
         "link_2_label": "Калкулатор за боя",
         "show_phone": true

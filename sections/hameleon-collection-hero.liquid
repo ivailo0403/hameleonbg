@@ -50,6 +50,33 @@
   assign title = collection.title | default: section.settings.fallback_title
   assign count = collection.all_products_count | default: 0
   assign vendors = collection.all_vendors
+  assign parent_label = section.settings.parent_label
+  assign parent_link = section.settings.parent_link
+  assign text_override = ''
+  assign brand_logo = ''
+  comment
+    Brand page: /collections/all filtered by exactly one brand (links from the »Марки« page).
+    The banner then shows the brand, its logo and its product count.
+  endcomment
+  if collection.handle == 'all'
+    for f in collection.filters
+      if f.param_name == 'filter.p.vendor' and f.active_values.size == 1
+        assign brand = f.active_values.first
+        assign title = brand.label
+        assign count = brand.count
+        assign vendors = ''
+        assign parent_label = 'Марки'
+        assign parent_link = section.settings.brands_url | default: '/pages/marki'
+        assign text_override = 'Всички продукти на ' | append: brand.label | append: ' в Хамелеон. Стеснете с филтрите или поръчайте направо.'
+        assign logos = ',agria,alkyton,bahco,basic-skillco,baukraft,belinka,berner,bosch,bulflex,celt,ceresit,dekorator,dewalt,diager,dolphin,dupli-color,elefant-tools,fino,fortis,forum,gadget,gardex,gedore,helios,ideal-standard,jip,klingspor,knipex,lakprom,licota,loctite,makalon,mefisto,metabo,metylan,moment,motip,neko,nilson,noveks,o-grill,olfa,pilana,pipelife,prep,presto,procraft,raider,rino,rotor,sakar,schuller,sfit,smirdex,sola,soma-fix,stahlwille,sun-fix,terazid,tesa,topgarden,topmaster,topstrong,total,vesto,vitex,vorel,wd-40,whirlpower,wurth,yato,zvezda,'
+        assign bh = brand.label | handleize
+        assign bk = ',' | append: bh | append: ','
+        if logos contains bk
+          assign brand_logo = 'brand-' | append: bh | append: '.webp'
+        endif
+      endif
+    endfor
+  endif
 -%}
 {%- style -%}
   .hm-chero-{{ section.id }} {
@@ -89,17 +116,21 @@
       <div class="hm-chero__copy">
         <nav class="hm-chero__crumbs" aria-label="Навигация">
           <a href="{{ routes.root_url }}">Начало</a>
-          {%- if section.settings.parent_label != blank and section.settings.parent_link != blank -%}
+          {%- if parent_label != blank and parent_link != blank -%}
             <span aria-hidden="true">/</span>
-            <a href="{{ section.settings.parent_link }}">{{ section.settings.parent_label | escape }}</a>
+            <a href="{{ parent_link }}">{{ parent_label | escape }}</a>
           {%- endif -%}
           <span aria-hidden="true">/</span>
           <span aria-current="page">{{ title | escape }}</span>
         </nav>
 
+        {%- if brand_logo != blank -%}
+          <span class="hm-chero__logo"><img src="{{ brand_logo | asset_url }}" alt="" width="140" height="56" loading="eager"></span>
+        {%- endif -%}
         <h1 class="hm-chero__title">{{ title | escape }}</h1>
-
-        {%- if section.settings.show_description and collection.description != blank -%}
+        {%- if text_override != blank -%}
+          <p class="hm-chero__text">{{ text_override | escape }}</p>
+        {%- elsif section.settings.show_description and collection.description != blank -%}
           <p class="hm-chero__text">{{ collection.description | strip_html | truncatewords: 32 }}</p>
         {%- elsif section.settings.fallback_text != blank -%}
           <p class="hm-chero__text">{{ section.settings.fallback_text | escape }}</p>
@@ -183,6 +214,12 @@
       "id": "fallback_text",
       "label": "Text when there is no description",
       "default": "Подбрани от хора, които ги ползват. Питайте ни на щанда или по телефона."
+    },
+    {
+      "type": "url",
+      "id": "brands_url",
+      "label": "All brands page",
+      "info": "Breadcrumb on brand pages. Empty = /pages/marki"
     },
     {
       "type": "text",

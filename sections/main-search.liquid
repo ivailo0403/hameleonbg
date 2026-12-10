@@ -16,6 +16,10 @@
 {%- comment -%} Хамелеон: the same product card as the collection pages. {%- endcomment -%}
 {{ 'hameleon-collection.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+{%- if section.settings.filter_type == 'vertical' -%}
+  {{ 'hameleon-filters.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'hameleon-filters.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
 
 <style>
   .template-search__header {
@@ -162,8 +166,26 @@
         and section.settings.filter_type == 'vertical'
         and search.filters != empty
       -%}
-        <facet-filters-form class="facets facets-vertical-sort page-width small-hide">
+        <facet-filters-form class="facets facets-vertical-sort page-width">
           <form class="facets-vertical-form" id="FacetSortForm">
+            {%- if section.settings.enable_filtering -%}
+              {%- liquid
+                assign hm_active = 0
+                for filter in search.filters
+                  assign hm_active = hm_active | plus: filter.active_values.size
+                  if filter.type == 'price_range'
+                    if filter.min_value.value != null or filter.max_value.value != null
+                      assign hm_active = hm_active | plus: 1
+                    endif
+                  endif
+                endfor
+              -%}
+              <button type="button" class="hm-fbtn" data-hm-fsheet-open aria-controls="main-search-filters">
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5h14M6 10h8M9 15h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Филтри
+                <b class="hm-fbtn__n{% if hm_active == 0 %} is-empty{% endif %}" data-hm-fbtn-count>{{ hm_active }}</b>
+              </button>
+            {%- endif -%}
             <div class="facet-filters sorting caption">
               <div class="facet-filters__field">
                 <h2 class="facet-filters__label caption-large text-body">
