@@ -19,6 +19,7 @@
   assign catalogue_url = section.settings.link_1_url | default: '/pages/katalog-tsvetove'
   assign promo_url = section.settings.promo_url | default: '/collections/promocii'
   assign promo_handle = promo_url | split: '/collections/' | last | split: '?' | first
+  assign brands_url = section.settings.brands_url | default: '/pages/marki'
   assign promo_count = 0
   if promo_url contains '/collections/'
     assign promo_count = collections[promo_handle].all_products_count | default: 0
@@ -55,6 +56,12 @@
           <span class="hm-catbar__dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="hm-catbar__long">{{ section.settings.link_1_label | escape }}</span>
           <span class="hm-catbar__short">{{ section.settings.link_1_short | default: section.settings.link_1_label | escape }}</span>
+        </a>
+      {%- endif -%}
+      {%- if section.settings.brands_label != blank -%}
+        <a class="hm-catbar__chip hm-catbar__chip--brand hm-catbar__chip--brands" href="{{ brands_url }}">
+          {%- render 'hameleon-icon', icon: 'grid' -%}
+          <span>{{ section.settings.brands_label | escape }}</span>
         </a>
       {%- endif -%}
       {%- if section.settings.link_2_label != blank -%}
@@ -149,6 +156,15 @@
               </a>
             </li>
           {%- endfor -%}
+          {%- if section.settings.brands_label != blank -%}
+            <li>
+              <a class="hm-catpanel__item hm-catpanel__item--brands" href="{{ brands_url }}">
+                <span class="hm-catpanel__icon">{%- render 'hameleon-icon', icon: 'grid' -%}</span>
+                <span class="hm-catpanel__name">Всички марки</span>
+                <span class="hm-catpanel__chev" aria-hidden="true">{%- render 'hameleon-icon', icon: 'chevron' -%}</span>
+              </a>
+            </li>
+          {%- endif -%}
         </ul>
 
         <div class="hm-catpanel__subs">
@@ -238,6 +254,19 @@
       "id": "promo_url",
       "label": "Promo button URL",
       "info": "Empty = /collections/promocii"
+    },
+    {
+      "type": "text",
+      "id": "brands_label",
+      "label": "Brands link",
+      "default": "Марки",
+      "info": "Opens the all-brands page. Empty = hidden"
+    },
+    {
+      "type": "url",
+      "id": "brands_url",
+      "label": "Brands page",
+      "info": "Empty = /pages/marki"
     },
     {
       "type": "text",

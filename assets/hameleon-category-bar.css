@@ -706,3 +706,8 @@
   .hm-catbar__pct { width: 2.2rem; height: 2.2rem; font-size: 1.1rem; }
   .hm-catbar__count { min-width: 1.8rem; height: 1.8rem; padding: 0 0.4rem; }
 }
+
+/* »Марки« chip: no room next to the two main buttons on phones; phones reach it from the category drawer, the brands strip and the footer. */
+@media screen and (max-width: 749px) {
+  .hm-catbar__chip--brands { display: none; }
+}

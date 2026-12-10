@@ -1490,3 +1490,47 @@
 @media screen and (min-width: 750px) {
   .shopify-policy__body { padding: 4rem 4.8rem; }
 }
+
+/* Search: brand shortcut under the search box */
+.hm-search-brands {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8rem 1.2rem;
+  margin-top: 1.6rem;
+}
+
+.hm-search-brands__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 4.4rem;
+  padding: 0 1.8rem;
+  border-radius: 99px;
+  background: #ffffff;
+  color: var(--hm-text-strong);
+  font-size: 1.4rem;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  transition: transform 0.25s var(--hm-ease);
+}
+
+.hm-search-brands__chip strong {
+  font-family: var(--hm-font-display);
+  font-weight: 800;
+}
+
+.hm-search-brands__chip:hover {
+  transform: translateY(-2px);
+}
+
+.hm-search-brands__all {
+  color: #ffffff;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-search-brands__chip { transition: none; }
+}

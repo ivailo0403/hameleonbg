@@ -50,6 +50,13 @@
             "label": "Всички категории",
             "link": "/collections"
           }
+        },
+        "link_7": {
+          "type": "link",
+          "settings": {
+            "label": "Марки",
+            "link": "/pages/marki"
+          }
         }
       },
       "block_order": [
@@ -58,7 +65,8 @@
         "link_3",
         "link_4",
         "link_5",
-        "link_6"
+        "link_6",
+        "link_7"
       ],
       "settings": {
         "store_page": "about-us",

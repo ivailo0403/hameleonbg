@@ -1,0 +1,358 @@
+/*
+  Хамелеон: »Марки« page (sections/hameleon-brand-index.liquid).
+  Banner reuses .hm-chero from hameleon-collection.css.
+*/
+.hm-brandx {
+  padding: 1.6rem 0 6.4rem;
+}
+
+/* ---------- Banner + brand search ---------- */
+.hm-brandx__hero {
+  align-items: end;
+}
+
+.hm-brandx__find {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.hm-brandx__label {
+  font-family: var(--hm-font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.hm-brandx__field {
+  position: relative;
+}
+
+.hm-brandx__field svg {
+  position: absolute;
+  left: 1.6rem;
+  top: 50%;
+  width: 2rem;
+  height: 2rem;
+  transform: translateY(-50%);
+  color: var(--hm-text-muted);
+  pointer-events: none;
+}
+
+.hm-brandx__field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 5.6rem;
+  padding: 0 1.6rem 0 4.8rem;
+  border: 0;
+  border-radius: 1.4rem;
+  background: #ffffff;
+  color: var(--hm-text-strong);
+  font: 600 1.6rem/1.2 var(--hm-font-body);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.hm-brandx__field input:focus-visible {
+  outline: 3px solid var(--hm-brand-green);
+  outline-offset: 2px;
+}
+
+.hm-brandx__none {
+  margin: 0;
+  font-size: 1.4rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.hm-brandx__none a {
+  color: #ffffff;
+}
+
+/* ---------- Blocks ---------- */
+.hm-brandx__block {
+  margin-top: 4rem;
+}
+
+.hm-brandx__head {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 2rem;
+}
+
+.hm-brandx__h2 {
+  margin: 0;
+  font-family: var(--hm-font-display);
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--hm-text-strong);
+}
+
+/* ---------- Logo cards ---------- */
+.hm-brandx__logos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hm-brandx__logo {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1.8rem 1.2rem 1.4rem;
+  border: 1px solid var(--hm-border);
+  border-radius: 1.6rem;
+  background: #ffffff;
+  box-shadow: var(--hm-shadow-sm);
+  color: var(--hm-text-muted);
+  text-decoration: none;
+  transition: transform 0.35s var(--hm-ease), box-shadow 0.35s var(--hm-ease), border-color 0.35s var(--hm-ease);
+}
+
+.hm-brandx__logo:hover {
+  transform: translateY(-3px);
+  border-color: var(--hm-brand-green);
+  box-shadow: var(--hm-shadow-md);
+}
+
+.hm-brandx__img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 5.6rem;
+}
+
+.hm-brandx__img img {
+  max-width: 78%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.hm-brandx__n {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+/* ---------- A–Я bar ---------- */
+.hm-brandx__azbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin-top: 4rem;
+  padding: 1rem 0;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--hm-border);
+}
+
+.hm-brandx__az {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, #000 92%, transparent);
+}
+
+.hm-brandx__az::-webkit-scrollbar {
+  display: none;
+}
+
+.hm-brandx__az a {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4rem;
+  height: 4rem;
+  border-radius: 1rem;
+  border: 1px solid var(--hm-border);
+  background: #ffffff;
+  font: 700 1.5rem/1 var(--hm-font-display);
+  color: var(--hm-text-strong);
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.hm-brandx__az a:hover,
+.hm-brandx__az a.is-on {
+  background: var(--hm-primary);
+  border-color: var(--hm-primary);
+  color: #ffffff;
+}
+
+.hm-brandx__az a.is-off {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* ---------- Letter groups ---------- */
+.hm-brandx__groups {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.hm-brandx__group {
+  display: grid;
+  gap: 1rem;
+  padding: 1.6rem;
+  border: 1px solid var(--hm-border);
+  border-radius: 1.6rem;
+  background: #ffffff;
+  scroll-margin-top: 8rem;
+}
+
+.hm-brandx__letter {
+  margin: 0;
+  font: 800 2.8rem/1 var(--hm-font-display);
+  background: var(--hm-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hm-brandx__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem 1.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hm-brandx__list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 4.4rem;
+  padding: 0 1rem;
+  border-radius: 1rem;
+  color: var(--hm-text-strong);
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.hm-brandx__list a:hover {
+  background: var(--hm-surface-sunken);
+}
+
+.hm-brandx__list a:hover .hm-brandx__name {
+  color: var(--hm-link);
+}
+
+.hm-brandx__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hm-brandx__count {
+  flex: 0 0 auto;
+  min-width: 2.8rem;
+  padding: 0.2rem 0.8rem;
+  border-radius: 99px;
+  background: var(--hm-surface-sunken);
+  color: var(--hm-text-muted);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phones: 6 logo cards (search still finds the rest) */
+@media screen and (max-width: 749px) {
+  .hm-brandx__logos li:nth-child(n + 7) {
+    display: none;
+  }
+}
+
+[data-hm-brand][hidden],
+.hm-brandx__group[hidden] {
+  display: none;
+}
+
+@media screen and (min-width: 750px) {
+  .hm-brandx {
+    padding-top: 2.4rem;
+  }
+
+  .hm-brandx__hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40rem);
+    gap: 4rem;
+  }
+
+  .hm-brandx__block {
+    margin-top: 5.6rem;
+  }
+
+  .hm-brandx__h2 {
+    font-size: 3.2rem;
+  }
+
+  .hm-brandx__logos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.6rem;
+  }
+
+  .hm-brandx__groups {
+    display: block;
+    columns: 2;
+    column-gap: 1.6rem;
+  }
+
+  .hm-brandx__groups > .hm-brandx__group {
+    break-inside: avoid;
+    margin-bottom: 1.6rem;
+  }
+
+  .hm-brandx__group {
+    grid-template-columns: 5.6rem minmax(0, 1fr);
+    align-items: start;
+    padding: 2rem;
+  }
+
+  .hm-brandx__letter {
+    font-size: 3.6rem;
+  }
+
+  .hm-brandx__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (min-width: 1100px) {
+  .hm-brandx__logos {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .hm-brandx__az {
+    flex-wrap: wrap;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-brandx__logo,
+  .hm-brandx__az a,
+  .hm-brandx__list a {
+    transition: none;
+  }
+
+  .hm-brandx__logo:hover {
+    transform: none;
+  }
+}
