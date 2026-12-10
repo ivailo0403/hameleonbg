@@ -711,3 +711,243 @@
 @media screen and (max-width: 749px) {
   .hm-catbar__chip--brands { display: none; }
 }
+
+/* ==========================================================================
+   2026-12-10 bar redesign (Ivaylo's reference): deep solid green bar, white
+   »Всички категории« with a green burger disc, solid red »Промоции« pill,
+   quiet text links with thin dividers, and a two-line phone card with Viber.
+   Phone (≤989 px): same white bar, solid green button, solid red pill and a
+   round call button.
+   ========================================================================== */
+.hm-catbar {
+  background:
+    radial-gradient(120% 180% at 100% 0%, rgba(0, 170, 193, 0.18), transparent 55%),
+    linear-gradient(180deg, #0e6a3b, #0b5a32);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.hm-catbar__inner { min-height: 6.4rem; }
+
+.hm-catbar__toggle {
+  height: 4.6rem;
+  padding: 0 1.6rem 0 0.6rem;
+  gap: 1.2rem;
+  border-radius: 1.2rem;
+  font-size: 1.5rem;
+}
+
+.hm-catbar__burgerdisc {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  background: var(--hm-primary, #12803a);
+  box-shadow: 0 3px 8px rgba(18, 128, 58, 0.35);
+}
+
+.hm-catbar__burgerdisc .hm-catbar__burger { width: 1.5rem; gap: 2.5px; }
+.hm-catbar__burgerdisc .hm-catbar__burger i { background: #fff; height: 2px; }
+.hm-catbar__burgerdisc .hm-catbar__burger i:nth-child(2) { width: 100%; }
+.hm-catbar.is-open .hm-catbar__burgerdisc .hm-catbar__burger i:nth-child(1) { transform: translateY(4.5px) rotate(45deg); }
+.hm-catbar.is-open .hm-catbar__burgerdisc .hm-catbar__burger i:nth-child(3) { transform: translateY(-4.5px) rotate(-45deg); }
+
+.hm-catbar__links { gap: 0; }
+
+/* Promo: solid red pill */
+.hm-catbar__chip--promo {
+  height: 4.2rem;
+  margin-right: 1.6rem;
+  padding: 0 1.6rem 0 0.6rem;
+  background: linear-gradient(180deg, #e5432e, #c8301c);
+  box-shadow: 0 6px 16px rgba(160, 30, 15, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 1.5rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.hm-catbar__chip--promo:hover {
+  background: linear-gradient(180deg, #e5432e, #c8301c);
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(160, 30, 15, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.hm-catbar__pct {
+  background: #fff;
+  color: #c8301c;
+  box-shadow: none;
+}
+
+.hm-catbar__count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+/* Text links with thin dividers */
+.hm-catbar__chip--ghost {
+  position: relative;
+  height: 4.2rem;
+  padding: 0 1.8rem;
+  border-radius: 1rem;
+  background: none;
+  box-shadow: none;
+  font-weight: 700;
+  font-size: 1.45rem;
+}
+
+.hm-catbar__chip--ghost svg { opacity: 0.9; }
+
+.hm-catbar__chip--ghost::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 2.2rem;
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-50%);
+}
+
+.hm-catbar__chip--promo + .hm-catbar__chip--ghost::before { display: none; }
+
+.hm-catbar__chip--ghost:hover { background: rgba(255, 255, 255, 0.1); transform: none; }
+
+/* Phone card */
+.hm-catbar__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  height: 4.8rem;
+  margin-left: 1.6rem;
+  padding: 0 0.6rem 0 0.6rem;
+  border-radius: 1.2rem;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.hm-catbar__phone:hover { background: rgba(255, 255, 255, 0.08); }
+
+.hm-catbar__phonecall {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  height: 3.8rem;
+  padding: 0 1rem 0 0.2rem;
+  border-radius: 0.9rem;
+  color: #fff;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.hm-catbar__phonecall:hover { background: rgba(255, 255, 255, 0.1); }
+
+.hm-catbar__phoneicon {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--hm-primary, #12803a);
+}
+
+.hm-catbar__phoneicon svg { width: 1.7rem; height: 1.7rem; }
+
+.hm-catbar__phonetext { display: grid; gap: 0.3rem; }
+.hm-catbar__phonetext strong { font: 800 1.55rem/1 var(--hm-font-display); letter-spacing: 0.02em; }
+.hm-catbar__phonetext small { font: 600 1.15rem/1 var(--hm-font-body); color: rgba(255, 255, 255, 0.78); }
+
+.hm-catbar__viber {
+  display: inline-flex;
+  align-items: center;
+  height: 2.8rem;
+  margin-left: 0.4rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: #7360f2;
+  color: #fff;
+  font: 800 1.2rem/1 var(--hm-font-body);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.hm-catbar__viber:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+.hm-catbar__callbtn { display: none; }
+
+/* Smaller desktops: drop the phone card's subline first, then the Viber pill */
+@media screen and (min-width: 990px) and (max-width: 1199px) {
+  .hm-catbar__chip--ghost { padding: 0 1.2rem; }
+  .hm-catbar__viber { display: none; }
+  .hm-catbar__phonetext small { display: none; }
+}
+
+/* Phone and tablet */
+@media screen and (max-width: 989px) {
+  .hm-catbar { background: #fff; box-shadow: none; }
+  .hm-catbar__inner { min-height: 5.6rem; }
+
+  .hm-catbar__toggle {
+    height: 4.2rem;
+    padding: 0 1.4rem 0 0.5rem;
+    gap: 0.9rem;
+    background: var(--hm-primary, #12803a);
+    box-shadow: 0 4px 12px rgba(18, 128, 58, 0.25);
+    font-size: 1.4rem;
+  }
+
+  .hm-catbar__burgerdisc { width: 3rem; height: 3rem; background: rgba(255, 255, 255, 0.2); box-shadow: none; }
+
+  .hm-catbar__links { gap: 0.8rem; }
+
+  .hm-catbar__chip--promo { height: 4.2rem; margin-right: 0; padding: 0 1.2rem 0 0.5rem; font-size: 1.4rem; }
+  .hm-catbar__chip--promo:hover { background: linear-gradient(180deg, #e5432e, #c8301c); }
+
+  .hm-catbar__chip--ghost::before { display: none; }
+  .hm-catbar__chip--brands {
+    color: var(--hm-text-strong, #1a1c1e);
+    background: var(--hm-surface-sunken, #f4f6f5);
+  }
+
+  .hm-catbar__phone { display: none; }
+
+  .hm-catbar__callbtn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 4.2rem;
+    height: 4.2rem;
+    border-radius: 50%;
+    background: var(--hm-in-stock-bg, #e7f5ec);
+    color: var(--hm-primary, #12803a);
+    box-shadow: inset 0 0 0 1px rgba(18, 128, 58, 0.25);
+  }
+
+  .hm-catbar__callbtn svg { width: 2rem; height: 2rem; }
+}
+
+@media screen and (max-width: 389px) {
+  .hm-catbar__toggle { padding: 0 1.1rem 0 0.4rem; gap: 0.7rem; font-size: 1.3rem; }
+  .hm-catbar__burgerdisc { width: 2.6rem; height: 2.6rem; }
+  .hm-catbar__chip--promo { padding: 0 1rem 0 0.4rem; font-size: 1.3rem; }
+  .hm-catbar__links { gap: 0.6rem; }
+  .hm-catbar__callbtn { width: 3.8rem; height: 3.8rem; }
+}
+
+@media screen and (max-width: 359px) {
+  .hm-catbar__callbtn { display: none; }
+}
+
+/* Phones: shorter button label so the call button fits next to »Промоции« */
+.hm-catbar__tshort { display: none; }
+@media screen and (max-width: 749px) {
+  .hm-catbar__tlong { display: none; }
+  .hm-catbar__tshort { display: inline; }
+  .hm-catbar__inner { justify-content: space-between; }
+}
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .hm-catbar__chip--ghost.hm-catbar__chip--brands { display: inline-flex; height: 4.2rem; }
+}
