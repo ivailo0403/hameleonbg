@@ -14,6 +14,10 @@
   assign cats = menu.links
   assign phone = settings.hm_store_phone | default: '089 500 10 44'
   assign phone_link = settings.hm_store_phone_link | default: 'tel:+359895001044'
+  assign viber_link = phone_link | replace: 'tel:+', 'viber://chat?number=%2B'
+  if section.settings.show_viber == false
+    assign viber_link = ''
+  endif
   assign address = settings.hm_store_address | default: 'бул. „България“ 21, Велико Търново'
   assign hours = settings.hm_hours_weekdays | default: '08:00 – 19:00'
   assign catalogue_url = section.settings.link_1_url | default: '/pages/katalog-tsvetove'
@@ -59,7 +63,7 @@
         </a>
       {%- endif -%}
       {%- if section.settings.brands_label != blank -%}
-        <a class="hm-catbar__chip hm-catbar__chip--brand hm-catbar__chip--brands" href="{{ brands_url }}">
+        <a class="hm-catbar__chip hm-catbar__chip--ghost hm-catbar__chip--brands" href="{{ brands_url }}">
           {%- render 'hameleon-icon', icon: 'grid' -%}
           <span>{{ section.settings.brands_label | escape }}</span>
         </a>
@@ -71,10 +75,18 @@
         </a>
       {%- endif -%}
       {%- if section.settings.show_phone -%}
-        <a class="hm-catbar__phone" href="{{ phone_link }}">
-          {%- render 'hameleon-icon', icon: 'phone' -%}
-          {{ phone | escape }}
-        </a>
+        <div class="hm-catbar__phone">
+          <a class="hm-catbar__phonecall" href="{{ phone_link }}">
+            <span class="hm-catbar__phoneicon" aria-hidden="true">{%- render 'hameleon-icon', icon: 'phone' -%}</span>
+            <span class="hm-catbar__phonetext">
+              <strong>{{ phone | escape }}</strong>
+              <small>Позвънете ни</small>
+            </span>
+          </a>
+          {%- if viber_link != blank -%}
+            <a class="hm-catbar__viber" href="{{ viber_link }}" aria-label="Пишете ни във Viber">Viber</a>
+          {%- endif -%}
+        </div>
       {%- endif -%}
     </div>
   </div>
@@ -295,6 +307,12 @@
       "type": "url",
       "id": "link_2_url",
       "label": "Second link URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_viber",
+      "label": "Show Viber link next to phone",
+      "default": true
     },
     {
       "type": "checkbox",

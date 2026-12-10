@@ -54,6 +54,7 @@
         "brands_label": "Марки",
         "link_1_label": "Каталог на цветовете",
         "link_2_label": "Калкулатор за боя",
+        "show_viber": true,
         "show_phone": true
       }
     }
