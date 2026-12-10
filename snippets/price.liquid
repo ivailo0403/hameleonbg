@@ -67,8 +67,8 @@
 -%}
 {%- if hm_pro -%}
   <div class="price price--pro{% if price_class %} {{ price_class }}{% endif %}{% if available == false %} price--sold-out{% endif %}">
+    <span class="hm-pro-chip">Майсторска цена −{{ hm_pro_pct }}%</span>
     <div class="hm-pro-price">
-      <span class="hm-pro-chip">Майсторска цена −{{ hm_pro_pct }}%</span>
       <span class="hm-pro-price__now">
         {%- if target == product and product.price_varies -%}<small>от</small> {% endif -%}
         {{- hm_pro_price | money -}}
