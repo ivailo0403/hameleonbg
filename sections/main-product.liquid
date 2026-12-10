@@ -737,6 +737,8 @@
                     {%- endif -%}
                 {%- when 'hm_card_close' -%}
                   </div>
+                {%- when 'hm_fit' -%}
+                  {%- render 'hameleon-fit', product: product, block: block -%}
               {%- endcase -%}
             {%- endfor -%}
             <a href="{{ product.url }}" class="link product__view-details animate-arrow">
@@ -869,6 +871,14 @@
       "name": "Хамелеон: карта край",
       "limit": 1,
       "settings": []
+    },
+    {
+      "type": "hm_fit",
+      "name": "Хамелеон: пасва с",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Rollers, rolls and handles: shows the matching handle or roll, tray and telescope by width (variant metafield custom.shirina_sm)." }
+      ]
     },
     {
       "type": "text",
