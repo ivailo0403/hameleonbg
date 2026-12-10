@@ -147,6 +147,41 @@
           </predictive-search>
         {%- endif -%}
       </div>
+      {%- comment -%} Хамелеон: the search words name a brand → a shortcut to that brand's page. {%- endcomment -%}
+      {%- if search.performed and search.terms.size > 2 -%}
+        {%- liquid
+          assign q = search.terms | downcase | remove: ' ' | remove: '-' | remove: '.'
+          assign hm_brand_hits = ''
+          for filter in search.filters
+            if filter.param_name == 'filter.p.vendor'
+              for value in filter.values
+                if value.label == 'Хамелеон'
+                  continue
+                endif
+                assign vq = value.label | downcase | remove: ' ' | remove: '-' | remove: '.'
+                assign vq_start = vq | slice: 0, q.size
+                assign q_start = q | slice: 0, vq.size
+                if vq_start == q or q_start == vq
+                  assign hm_brand_hits = hm_brand_hits | append: value.label | append: '|'
+                endif
+              endfor
+            endif
+          endfor
+          assign hm_brand_list = hm_brand_hits | split: '|'
+        -%}
+        {%- if hm_brand_list.size > 0 -%}
+          <div class="hm-search-brands">
+            {%- for b in hm_brand_list limit: 3 -%}
+              {%- if b != blank -%}
+                <a class="hm-search-brands__chip" href="{{ routes.all_products_collection_url }}?filter.p.vendor={{ b | url_encode }}">
+                  Всички продукти на <strong>{{ b | escape }}</strong> <span aria-hidden="true">→</span>
+                </a>
+              {%- endif -%}
+            {%- endfor -%}
+            <a class="hm-search-brands__all" href="/pages/marki">Всички марки</a>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
       </div>
       {%- if search.performed -%}
         {%- unless section.settings.enable_filtering or section.settings.enable_sorting -%}

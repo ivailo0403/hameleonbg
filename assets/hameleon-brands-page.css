@@ -222,7 +222,7 @@
 
 .hm-brandx__list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem 1.2rem;
   margin: 0;
   padding: 0;
@@ -272,6 +272,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Phones: 6 logo cards (search still finds the rest) */
+@media screen and (max-width: 749px) {
+  .hm-brandx__logos li:nth-child(n + 7) {
+    display: none;
+  }
+}
+
 [data-hm-brand][hidden],
 .hm-brandx__group[hidden] {
   display: none;
@@ -301,8 +308,14 @@
   }
 
   .hm-brandx__groups {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    display: block;
+    columns: 2;
+    column-gap: 1.6rem;
+  }
+
+  .hm-brandx__groups > .hm-brandx__group {
+    break-inside: avoid;
+    margin-bottom: 1.6rem;
   }
 
   .hm-brandx__group {
@@ -313,6 +326,10 @@
 
   .hm-brandx__letter {
     font-size: 3.6rem;
+  }
+
+  .hm-brandx__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

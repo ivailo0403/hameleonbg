@@ -48,11 +48,16 @@
       assign l = first
     endif
     assign key = '|' | append: l | append: '|'
-    unless letters contains key
-      assign letters = letters | append: key
+    assign have = '|' | append: letters | append: '|'
+    unless have contains key
+      if letters == ''
+        assign letters = l
+      else
+        assign letters = letters | append: '|' | append: l
+      endif
     endunless
   endfor
-  assign letter_list = letters | remove_first: '|' | split: '||'
+  assign letter_list = letters | split: '|'
 -%}
 
 <section class="hm-section hm-brandx" data-hm-brandx>
