@@ -74,6 +74,27 @@
     </p>
 
     <div class="hm-card__buy">
+      {%- liquid
+        assign hm_pro_pct = settings.hm_pro_percent | default: 0
+        assign hm_pro = false
+        if customer and hm_pro_pct > 0 and card_product.price_max > 0 and settings.hm_pro_tag != blank and customer.tags contains settings.hm_pro_tag
+          assign hm_pro = true
+          assign hm_pro_off = card_product.price | times: hm_pro_pct | divided_by: 100.0 | round
+          assign hm_pro_price = card_product.price | minus: hm_pro_off
+          assign hm_pro_was = card_product.price
+          if on_sale
+            assign hm_pro_was = card_product.compare_at_price
+          endif
+        endif
+      -%}
+      {%- if hm_pro -%}
+      <p class="hm-card__price hm-card__price--pro">
+        <span class="hm-pro-chip">Майстор −{{ hm_pro_pct }}%</span>
+        {%- if card_product.price_varies -%}<small>от</small> {% endif -%}
+        <strong>{{ hm_pro_price | money }}</strong>
+        <s>{{ hm_pro_was | money }}</s>
+      </p>
+      {%- else -%}
       <p class="hm-card__price">
         {%- if card_product.price_max == 0 -%}
           <strong>Цена при запитване</strong>
@@ -83,6 +104,7 @@
         {%- endif -%}
         {%- if on_sale -%}<s>{{ card_product.compare_at_price | money }}</s>{%- endif -%}
       </p>
+      {%- endif -%}
 
       {%- if card_product.available and card_product.variants_count == 1 -%}
         <product-form class="hm-card__form" data-section-id="{{ section_id }}">

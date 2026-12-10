@@ -1720,6 +1720,24 @@
         "label": "Only up to (kg)",
         "info": "0 = no weight limit. Keep in step with the free-shipping discount in admin.",
         "default": 0
+      },
+      {
+        "type": "header",
+        "content": "Майстори (профил с отстъпка)"
+      },
+      {
+        "type": "text",
+        "id": "hm_pro_tag",
+        "label": "Customer tag",
+        "default": "майстор",
+        "info": "Customers with this tag see contractor prices when logged in."
+      },
+      {
+        "type": "number",
+        "id": "hm_pro_percent",
+        "label": "Contractor discount (%)",
+        "default": 10,
+        "info": "Display only. Keep in step with the automatic discount »Майсторска отстъпка« in Discounts (segment »Майстори«). 0 turns the display off."
       }
     ]
   },
