@@ -1,75 +1,76 @@
 /*
-  Хамелеон: »Марки« page. Brand search (filters the logo cards and the A–Я list as you type)
-  and the letter bar (dims letters with no match, marks the letter in view).
+  Хамелеон: »Марки« page. Brand search (as you type), letter chips (show one letter)
+  and sorting (А–Я / most products). All on the one grid of brand cards.
 */
 (function () {
   var root = document.querySelector('[data-hm-brandx]');
   if (!root) return;
+  var grid = root.querySelector('[data-hm-brand-grid]');
   var input = root.querySelector('[data-hm-brand-find]');
   var none = root.querySelector('[data-hm-brand-none]');
-  var featured = root.querySelector('[data-hm-brand-featured]');
-  var groups = Array.prototype.slice.call(root.querySelectorAll('[data-hm-brand-group]'));
   var letters = Array.prototype.slice.call(root.querySelectorAll('[data-hm-brand-letter]'));
+  var sorts = Array.prototype.slice.call(root.querySelectorAll('[data-hm-brand-sort]'));
+  var items = Array.prototype.slice.call(grid.children);
+  var letter = '';
 
   function norm(s) {
     return (s || '').toLowerCase().replace(/[\s\-–.'’]+/g, '');
   }
 
   function apply() {
-    var q = norm(input.value);
-    var hits = 0;
-    groups.forEach(function (g, i) {
-      var any = false;
-      g.querySelectorAll('li[data-hm-brand]').forEach(function (li) {
-        var hit = !q || norm(li.dataset.hmBrand).indexOf(q) !== -1;
-        li.hidden = !hit;
-        if (hit) any = true;
-        if (hit && q) hits++;
-      });
-      g.hidden = !any;
-      if (letters[i]) letters[i].classList.toggle('is-off', !any);
+    var q = input ? norm(input.value) : '';
+    var shown = 0;
+    var withQuery = {};
+    items.forEach(function (li) {
+      var hitQ = !q || norm(li.dataset.hmBrand).indexOf(q) !== -1;
+      if (hitQ) withQuery[li.dataset.letter] = true;
+      var hit = hitQ && (!letter || li.dataset.letter === letter);
+      li.hidden = !hit;
+      if (hit) shown++;
     });
-    if (featured) {
-      var fAny = false;
-      featured.querySelectorAll('[data-hm-brand]').forEach(function (a) {
-        var hit = !q || norm(a.dataset.hmBrand).indexOf(q) !== -1;
-        a.parentElement.hidden = !hit;
-        if (hit) fAny = true;
-      });
-      featured.hidden = !fAny;
-    }
-    if (none) none.hidden = !q || hits > 0;
+    letters.forEach(function (b) {
+      var l = b.dataset.hmBrandLetter;
+      b.classList.toggle('is-on', l === letter);
+      if (l) b.classList.toggle('is-off', !withQuery[l]);
+    });
+    if (none) none.hidden = shown > 0;
   }
 
+  letters.forEach(function (b) {
+    b.addEventListener('click', function () {
+      letter = b.dataset.hmBrandLetter;
+      apply();
+    });
+  });
+
+  sorts.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var mode = b.dataset.hmBrandSort;
+      sorts.forEach(function (x) {
+        x.classList.toggle('is-on', x === b);
+      });
+      var sorted = items.slice();
+      if (mode === 'count') {
+        sorted.sort(function (a, c) {
+          return Number(c.dataset.n) - Number(a.dataset.n);
+        });
+      }
+      sorted.forEach(function (li) {
+        grid.appendChild(li);
+      });
+    });
+  });
+
   if (input) {
-    input.addEventListener('input', apply);
+    input.addEventListener('input', function () {
+      if (input.value.trim()) letter = '';
+      apply();
+    });
     input.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
       e.preventDefault();
-      var first = root.querySelector('.hm-brandx__group:not([hidden]) li:not([hidden]) a');
+      var first = grid.querySelector('li:not([hidden]) a');
       if (first && input.value.trim()) window.location.href = first.href;
-    });
-  }
-
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          var i = groups.indexOf(en.target);
-          letters.forEach(function (a, j) {
-            a.classList.toggle('is-on', j === i);
-          });
-          var on = letters[i];
-          if (on && on.parentElement.scrollWidth > on.parentElement.clientWidth) {
-            on.parentElement.scrollTo({ left: on.offsetLeft - 16, behavior: 'smooth' });
-          }
-        });
-      },
-      { rootMargin: '-20% 0px -70% 0px' }
-    );
-    groups.forEach(function (g) {
-      io.observe(g);
     });
   }
 })();

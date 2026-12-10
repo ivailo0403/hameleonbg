@@ -2,8 +2,9 @@
   Хамелеон: »Марки« page (template page.brands).
   Every brand in the store, from the Марка filter of /collections/all (only live products count).
   - Header in the collection-banner style with a brand search box.
-  - »Водещи марки«: logo cards for brands with a logo asset (brand-<handle>.webp), most products first.
-  - A–Я letter bar (sticky) and letter groups of brand links with product counts.
+  - One grid of brand cards: the logo asset brand-<handle>.webp (or of the first word, so every
+    »Raider …« line uses brand-raider), else the name set as a wordmark. Letter chips and А–Я /
+    »Най-много продукти« sorting filter and reorder the grid (hameleon-brands-page.js).
   Each brand opens /collections/all filtered by that brand; the collection banner then shows
   the brand name (sections/hameleon-collection-hero.liquid).
   Vendor »Хамелеон« (products without a known brand) is skipped.
@@ -26,10 +27,8 @@
 
 {%- if vfilter -%}
   {%- assign brands = vfilter.values | sort_natural: 'label' -%}
-  {%- assign by_count = vfilter.values | sort: 'count' | reverse -%}
 {%- else -%}
   {%- assign brands = shop.vendors | sort_natural -%}
-  {%- assign by_count = brands -%}
 {%- endif -%}
 {%- liquid
   assign letters = ''
@@ -96,87 +95,67 @@
     </div>
   </div>
 
-  {%- if section.settings.show_featured -%}
-    {%- capture featured -%}
-      {%- assign shown = 0 -%}
-      {%- for b in by_count -%}
-        {%- assign name = b.label | default: b -%}
-        {%- assign h = name | handleize -%}
-        {%- assign hk = ',' | append: h | append: ',' -%}
-        {%- if name == skip or shown >= section.settings.featured_limit -%}{%- continue -%}{%- endif -%}
-        {%- if logos contains hk -%}
-          {%- assign shown = shown | plus: 1 -%}
-          <li>
-            <a class="hm-brandx__logo" href="{{ base_url }}?filter.p.vendor={{ name | url_encode }}" data-hm-brand="{{ name | downcase | escape }}">
-              <span class="hm-brandx__img">
-                <img src="{{ 'brand-' | append: h | append: '.webp' | asset_url }}" alt="{{ name | escape }}" loading="lazy" decoding="async" width="140" height="56">
-              </span>
-              {%- if b.count -%}<span class="hm-brandx__n">{{ b.count }} {% if b.count == 1 %}продукт{% else %}продукта{% endif %}</span>{%- endif -%}
-            </a>
-          </li>
-        {%- endif -%}
-      {%- endfor -%}
-    {%- endcapture -%}
-    {%- if featured contains '<li>' -%}
-      <div class="page-width hm-brandx__block" data-hm-brand-featured>
-        <div class="hm-brandx__head">
-          <p class="hm-eyebrow">{{ section.settings.featured_eyebrow | escape }}</p>
-          <h2 class="hm-brandx__h2">{{ section.settings.featured_title | escape }}</h2>
-        </div>
-        <ul class="hm-brandx__logos" role="list">{{ featured }}</ul>
-      </div>
-    {%- endif -%}
-  {%- endif -%}
-
-  <div class="hm-brandx__azbar" data-hm-brand-az>
-    <div class="page-width">
+    <div class="page-width hm-brandx__block">
+    <div class="hm-brandx__bar">
       <nav class="hm-brandx__az" aria-label="Марки по буква">
+        <button type="button" class="is-on" data-hm-brand-letter="">Всички</button>
         {%- for l in letter_list -%}
-          <a href="#hm-brand-{{ forloop.index }}" data-hm-brand-letter="{{ forloop.index }}">{{ l }}</a>
+          <button type="button" data-hm-brand-letter="{{ l }}">{{ l }}</button>
         {%- endfor -%}
       </nav>
+      <div class="hm-brandx__sort" role="group" aria-label="Подреди">
+        <button type="button" class="is-on" data-hm-brand-sort="az">А–Я</button>
+        <button type="button" data-hm-brand-sort="count">Най-много продукти</button>
+      </div>
     </div>
-  </div>
 
-  <div class="page-width hm-brandx__block">
-    <div class="hm-brandx__head">
-      <p class="hm-eyebrow">От А до Я</p>
-      <h2 class="hm-brandx__h2">Всички марки</h2>
-    </div>
-    <div class="hm-brandx__groups">
-      {%- for l in letter_list -%}
-        {%- assign gi = forloop.index -%}
-        <section class="hm-brandx__group" id="hm-brand-{{ gi }}" data-hm-brand-group aria-labelledby="hm-brand-h-{{ gi }}">
-          <h3 class="hm-brandx__letter" id="hm-brand-h-{{ gi }}">{{ l }}</h3>
-          <ul class="hm-brandx__list" role="list">
-            {%- for b in brands -%}
-              {%- liquid
-                assign name = b.label | default: b
-                if name == skip
-                  continue
-                endif
-                assign first = name | slice: 0 | upcase
-                assign bl = '#'
-                if 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' contains first
-                  assign bl = first
-                elsif 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЮЯ' contains first
-                  assign bl = first
-                endif
-                if bl != l
-                  continue
-                endif
-              -%}
-              <li data-hm-brand="{{ name | downcase | escape }}">
-                <a href="{{ base_url }}?filter.p.vendor={{ name | url_encode }}">
-                  <span class="hm-brandx__name">{{ name | escape }}</span>
-                  {%- if b.count -%}<span class="hm-brandx__count">{{ b.count }}</span>{%- endif -%}
-                </a>
-              </li>
-            {%- endfor -%}
-          </ul>
-        </section>
+    <ul class="hm-brandx__grid" role="list" data-hm-brand-grid>
+      {%- for b in brands -%}
+        {%- liquid
+          assign name = b.label | default: b
+          if name == skip
+            continue
+          endif
+          assign first = name | slice: 0 | upcase
+          assign bl = '#'
+          if 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' contains first
+            assign bl = first
+          elsif 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЮЯ' contains first
+            assign bl = first
+          endif
+          assign h = name | handleize
+          assign hk = ',' | append: h | append: ','
+          assign logo = ''
+          if logos contains hk
+            assign logo = h
+          else
+            assign h1 = h | split: '-' | first
+            assign hk1 = ',' | append: h1 | append: ','
+            if logos contains hk1
+              assign logo = h1
+            endif
+          endif
+          assign len = name | size
+        -%}
+        <li data-hm-brand="{{ name | downcase | escape }}" data-letter="{{ bl }}" data-n="{{ b.count | default: 0 }}">
+          <a class="hm-brandx__card{% if logo == blank %} hm-brandx__card--word{% endif %}" href="{{ base_url }}?filter.p.vendor={{ name | url_encode }}">
+            <span class="hm-brandx__img">
+              {%- if logo != blank -%}
+                <img src="{{ 'brand-' | append: logo | append: '.webp' | asset_url }}" alt="{{ name | escape }}" loading="lazy" decoding="async" width="140" height="56">
+              {%- else -%}
+                <span class="hm-brandx__word{% if len > 14 %} is-long{% endif %}{% if len > 22 %} is-xlong{% endif %}">{{ name | escape }}</span>
+              {%- endif -%}
+            </span>
+            <span class="hm-brandx__meta">
+              {%- if logo != blank and h != logo -%}
+                <span class="hm-brandx__sub">{{ name | escape }}</span>
+              {%- endif -%}
+              {%- if b.count -%}<span class="hm-brandx__n">{{ b.count }} {% if b.count == 1 %}продукт{% else %}продукта{% endif %}</span>{%- endif -%}
+            </span>
+          </a>
+        </li>
       {%- endfor -%}
-    </div>
+    </ul>
   </div>
 </section>
 
@@ -188,10 +167,6 @@
   "settings": [
     { "type": "text", "id": "title", "label": "Title", "default": "Марки" },
     { "type": "text", "id": "text", "label": "Text", "default": "Всички производители, които продаваме. Изберете марка и вижте всичките ѝ продукти." },
-    { "type": "checkbox", "id": "show_featured", "label": "Show logo cards", "default": true },
-    { "type": "text", "id": "featured_eyebrow", "label": "Logo cards eyebrow", "default": "С най-много продукти" },
-    { "type": "text", "id": "featured_title", "label": "Logo cards heading", "default": "Водещи марки" },
-    { "type": "range", "id": "featured_limit", "label": "Logo cards", "min": 4, "max": 24, "step": 2, "default": 12 },
     { "type": "text", "id": "skip_vendor", "label": "Vendor to hide", "default": "Хамелеон" }
   ],
   "presets": [{ "name": "Хамелеон: all brands" }]
