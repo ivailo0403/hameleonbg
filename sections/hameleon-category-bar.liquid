@@ -41,9 +41,8 @@
       aria-controls="HmCatPanel-{{ section.id }}"
       data-hm-cat-toggle
     >
-      <span class="hm-catbar__burgerdisc" aria-hidden="true"><span class="hm-catbar__burger"><i></i><i></i><i></i></span></span>
-      <span class="hm-catbar__tlong">{{ section.settings.label | escape }}</span>
-      <span class="hm-catbar__tshort" aria-hidden="true">{{ section.settings.label_short | default: 'Категории' | escape }}</span>
+      <span class="hm-catbar__burger" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>{{ section.settings.label | escape }}</span>
       <span class="hm-catbar__caret" aria-hidden="true">{%- render 'hameleon-icon', icon: 'chevron' -%}</span>
     </button>
 
@@ -88,9 +87,6 @@
             <a class="hm-catbar__viber" href="{{ viber_link }}" aria-label="Пишете ни във Viber">Viber</a>
           {%- endif -%}
         </div>
-        <a class="hm-catbar__callbtn" href="{{ phone_link }}" aria-label="Обадете се: {{ phone | escape }}">
-          {%- render 'hameleon-icon', icon: 'phone' -%}
-        </a>
       {%- endif -%}
     </div>
   </div>
@@ -257,12 +253,6 @@
       "id": "label",
       "label": "Button label",
       "default": "Всички категории"
-    },
-    {
-      "type": "text",
-      "id": "label_short",
-      "label": "Button label on phones",
-      "default": "Категории"
     },
     {
       "type": "text",
