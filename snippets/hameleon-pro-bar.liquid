@@ -10,7 +10,7 @@
 {%- liquid
   assign hm_pro_pct = settings.hm_pro_percent | default: 0
   assign hm_pro = false
-  if hm_pro_pct > 0
+  if customer and hm_pro_pct > 0 and settings.hm_pro_tag != blank and customer.tags contains settings.hm_pro_tag
     assign hm_pro = true
   endif
 -%}

@@ -55,7 +55,7 @@
 {%- liquid
   assign hm_pro_pct = settings.hm_pro_percent | default: 0
   assign hm_pro = false
-  if placeholder == null and target != null and price > 0 and hm_pro_pct > 0
+  if customer and placeholder == null and target != null and price > 0 and hm_pro_pct > 0 and settings.hm_pro_tag != blank and customer.tags contains settings.hm_pro_tag
     assign hm_pro = true
     assign hm_pro_off = price | times: hm_pro_pct | divided_by: 100.0 | round
     assign hm_pro_price = price | minus: hm_pro_off
