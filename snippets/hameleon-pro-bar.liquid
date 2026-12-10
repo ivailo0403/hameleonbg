@@ -30,12 +30,14 @@
     .price--pro>.hm-pro-chip{margin-bottom:.6rem}
     .price.price--pro{display:block}
     @media (max-width:749px){.hm-pro-bar__long{display:none}}
+    @media (min-width:750px){.hm-pro-bar__short{display:none}}
     .hm-pro-price__note{margin:.6rem 0 0;font-size:1.3rem;color:var(--hm-text-muted,#5b6166);line-height:1.4}
     .hm-pc__price--pro strong{color:#0b6c7a}
   </style>
   <div class="hm-pro-bar" role="note">
     <span class="hm-pro-bar__badge">Майстор −{{ hm_pro_pct }}%</span>
-    <span><span class="hm-pro-bar__long">Влезли сте с майсторски профил. Виждате цените </span>с <strong>{{ hm_pro_pct }}% отстъпка</strong> за всичко</span>
+    <span class="hm-pro-bar__long">Влезли сте с майсторски профил. Всички цени са с <strong>{{ hm_pro_pct }}% отстъпка</strong>.</span>
+    <span class="hm-pro-bar__short">Цените са с вашата отстъпка</span>
   </div>
   <script>document.documentElement.dataset.hmPro = '{{ hm_pro_pct }}';</script>
 {%- endif -%}
