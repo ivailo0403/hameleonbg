@@ -618,7 +618,11 @@ if (!customElements.get('hameleon-paint-calc')) {
           const v = this.variantFor(basePrimerVariants, p.size);
           if (v) cents += v.price * p.count;
         }
-        el.innerHTML = `<span>Ориентировъчна цена</span><strong>${(cents / 100).toLocaleString('bg-BG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</strong>`;
+        /* Contractor (»майстор«) accounts: show the price after their discount, as the cart will charge. */
+        const proPct = Number(document.documentElement.dataset.hmPro) || 0;
+        if (proPct > 0) cents -= Math.round((cents * proPct) / 100);
+        el.classList.toggle('hm-pc__price--pro', proPct > 0);
+        el.innerHTML = `<span>${proPct > 0 ? `Ориентировъчна цена за майстор (−${proPct}%)` : 'Ориентировъчна цена'}</span><strong>${(cents / 100).toLocaleString('bg-BG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</strong>`;
         el.hidden = !cents;
       }
 

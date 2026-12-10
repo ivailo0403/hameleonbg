@@ -49,7 +49,39 @@
   endif
 -%}
 
-{%- unless target == null and placeholder == null -%}
+{%- comment -%}
+  Хамелеон: contractor (»майстор«) customers see their price, see snippets/hameleon-pro-bar.liquid.
+{%- endcomment -%}
+{%- liquid
+  assign hm_pro_pct = settings.hm_pro_percent | default: 0
+  assign hm_pro = false
+  if customer and placeholder == null and target != null and price > 0 and hm_pro_pct > 0 and settings.hm_pro_tag != blank and customer.tags contains settings.hm_pro_tag
+    assign hm_pro = true
+    assign hm_pro_off = price | times: hm_pro_pct | divided_by: 100.0 | round
+    assign hm_pro_price = price | minus: hm_pro_off
+    assign hm_pro_was = price
+    if compare_at_price > price
+      assign hm_pro_was = compare_at_price
+    endif
+  endif
+-%}
+{%- if hm_pro -%}
+  <div class="price price--pro{% if price_class %} {{ price_class }}{% endif %}{% if available == false %} price--sold-out{% endif %}">
+    <span class="hm-pro-chip">Майсторска цена −{{ hm_pro_pct }}%</span>
+    <div class="hm-pro-price">
+      <span class="hm-pro-price__now">
+        {%- if target == product and product.price_varies -%}<small>от</small> {% endif -%}
+        {{- hm_pro_price | money -}}
+      </span>
+      <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+      <s>{{ hm_pro_was | money }}</s>
+    </div>
+    {%- if price_class contains 'price--large' -%}
+      <p class="hm-pro-price__note">Отстъпката се прилага автоматично в количката и при плащане.</p>
+    {%- endif -%}
+  </div>
+{%- elsif target == null and placeholder == null -%}
+{%- else -%}
   <div
     class="
       price
@@ -132,4 +164,4 @@
       </span>
     {%- endif -%}
   </div>
-{% endunless %}
+{%- endif -%}
