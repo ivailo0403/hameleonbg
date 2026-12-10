@@ -144,7 +144,7 @@
     data-pack-sqm="{{ primer_sqm | escape }}"
     data-sizes="{{ primer_sizes | escape }}"
     {%- if primer != blank %}
-      data-variants="[{%- for v in primer.variants -%}{&quot;id&quot;:{{ v.id }},&quot;title&quot;:{{ v.title | json | escape }},&quot;available&quot;:{{ v.available }},&quot;price&quot;:{{ v.price }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]"
+      data-variants="[{%- for v in primer.variants -%}{&quot;id&quot;:{{ v.id }},&quot;title&quot;:{{ v.title | json | escape }},&quot;available&quot;:{{ v.available }},&quot;price&quot;:{{ v.price }},&quot;promo&quot;:{% if v.compare_at_price > 0 %}true{% else %}false{% endif %}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]"
     {%- endif %}
   ></span>
   {%- unless is_primer or is_base_primer %}
@@ -156,7 +156,7 @@
       data-pack-sqm="{{ base_primer_sqm | escape }}"
       data-sizes="{{ base_primer_sizes | escape }}"
       {%- if base_primer != blank %}
-        data-variants="[{%- for v in base_primer.variants -%}{&quot;id&quot;:{{ v.id }},&quot;title&quot;:{{ v.title | json | escape }},&quot;available&quot;:{{ v.available }},&quot;price&quot;:{{ v.price }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]"
+        data-variants="[{%- for v in base_primer.variants -%}{&quot;id&quot;:{{ v.id }},&quot;title&quot;:{{ v.title | json | escape }},&quot;available&quot;:{{ v.available }},&quot;price&quot;:{{ v.price }},&quot;promo&quot;:{% if v.compare_at_price > 0 %}true{% else %}false{% endif %}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]"
       {%- endif %}
     ></span>
   {%- endunless %}
@@ -177,7 +177,7 @@
         data-sizes="{{ p_sizes | escape }}"
         data-white-sizes="{{ p_white_sizes | escape }}"
         data-tintable="{{ p_tintable }}"
-        data-variants="[{%- for v in product.variants -%}{&quot;id&quot;:{{ v.id }},&quot;title&quot;:{{ v.title | json | escape }},&quot;available&quot;:{{ v.available }},&quot;price&quot;:{{ v.price }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]"
+        data-variants="[{%- for v in product.variants -%}{&quot;id&quot;:{{ v.id }},&quot;title&quot;:{{ v.title | json | escape }},&quot;available&quot;:{{ v.available }},&quot;price&quot;:{{ v.price }},&quot;promo&quot;:{% if v.compare_at_price > 0 %}true{% else %}false{% endif %}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]"
       >
       <div class="hm-pc__this">
         <span class="hm-pc__this-media">
@@ -247,7 +247,7 @@
               data-tintable="{{ tintable }}"
               data-url="{{ url }}"
               {%- if p != blank %}
-                data-variants="[{%- for v in p.variants -%}{&quot;id&quot;:{{ v.id }},&quot;title&quot;:{{ v.title | json | escape }},&quot;available&quot;:{{ v.available }},&quot;price&quot;:{{ v.price }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]"
+                data-variants="[{%- for v in p.variants -%}{&quot;id&quot;:{{ v.id }},&quot;title&quot;:{{ v.title | json | escape }},&quot;available&quot;:{{ v.available }},&quot;price&quot;:{{ v.price }},&quot;promo&quot;:{% if v.compare_at_price > 0 %}true{% else %}false{% endif %}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]"
               {%- endif %}
             >
             <span class="hm-pc__card">

@@ -77,14 +77,15 @@
       {%- liquid
         assign hm_pro_pct = settings.hm_pro_percent | default: 0
         assign hm_pro = false
-        if customer and hm_pro_pct > 0 and card_product.price_max > 0 and settings.hm_pro_tag != blank and customer.tags contains settings.hm_pro_tag
+        assign hm_promo = false
+        if card_product.compare_at_price_max > 0
+          assign hm_promo = true
+        endif
+        if customer and hm_pro_pct > 0 and card_product.price_max > 0 and hm_promo == false and settings.hm_pro_tag != blank and customer.tags contains settings.hm_pro_tag
           assign hm_pro = true
           assign hm_pro_off = card_product.price | times: hm_pro_pct | divided_by: 100.0 | round
           assign hm_pro_price = card_product.price | minus: hm_pro_off
           assign hm_pro_was = card_product.price
-          if on_sale
-            assign hm_pro_was = card_product.compare_at_price
-          endif
         endif
       -%}
       {%- if hm_pro -%}

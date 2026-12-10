@@ -2,7 +2,8 @@
   Хамелеон: contractor (»майстор«) accounts.
   A customer tagged with settings.hm_pro_tag sees every price with settings.hm_pro_percent off
   (product cards, product page, paint calculator). The cart and checkout charge the same price
-  through the automatic discount »Майсторска отстъпка« in Shopify admin (customer segment »Майстори«).
+  through the automatic discount »Майсторска отстъпка« in Shopify admin (customer segment »Майстори«),
+  limited to collection »Майстори: продукти без промоция« (no compare-at price): promo products keep the promo price only.
   Keep the percent here in step with that discount.
   Rendered once in layout/theme.liquid: a thin strip above the header plus the styles for
   .hm-pro-* (only for contractors, so nobody else downloads them).
@@ -36,7 +37,7 @@
   </style>
   <div class="hm-pro-bar" role="note">
     <span class="hm-pro-bar__badge">Майстор −{{ hm_pro_pct }}%</span>
-    <span class="hm-pro-bar__long">Влезли сте с майсторски профил. Всички цени са с <strong>{{ hm_pro_pct }}% отстъпка</strong>.</span>
+    <span class="hm-pro-bar__long">Влезли сте с майсторски профил. Цените са с <strong>{{ hm_pro_pct }}% отстъпка</strong> (без промоциите).</span>
     <span class="hm-pro-bar__short">Цените са с вашата отстъпка</span>
   </div>
   <script>document.documentElement.dataset.hmPro = '{{ hm_pro_pct }}';</script>
