@@ -598,31 +598,36 @@ if (!customElements.get('hameleon-paint-calc')) {
       renderPrice(product, combo) {
         const el = this.querySelector('[data-r-price]');
         const variants = this.variantsOf(product);
+        /* Contractor (»майстор«) accounts: their % off, but not on promo variants (they pay the promo price). */
+        const proPct = Number(document.documentElement.dataset.hmPro) || 0;
         let cents = 0;
+        let proOff = 0;
+        const addLine = (v, count) => {
+          cents += v.price * count;
+          if (proPct > 0 && !v.promo) proOff += Math.round((v.price * count * proPct) / 100);
+        };
         for (const p of combo) {
           const v = this.variantFor(variants, p.size);
           if (!v) {
             el.hidden = true;
             return;
           }
-          cents += v.price * p.count;
+          addLine(v, p.count);
         }
         const primer = this.querySelector('[data-primer]');
         const primerVariants = primer ? this.variantsOf(primer) : [];
         for (const p of this.primerCombo || []) {
           const v = this.variantFor(primerVariants, p.size);
-          if (v) cents += v.price * p.count;
+          if (v) addLine(v, p.count);
         }
         const basePrimerVariants = this.variantsOf(this.querySelector('[data-base-primer]'));
         for (const p of this.baseCombo || []) {
           const v = this.variantFor(basePrimerVariants, p.size);
-          if (v) cents += v.price * p.count;
+          if (v) addLine(v, p.count);
         }
-        /* Contractor (»майстор«) accounts: show the price after their discount, as the cart will charge. */
-        const proPct = Number(document.documentElement.dataset.hmPro) || 0;
-        if (proPct > 0) cents -= Math.round((cents * proPct) / 100);
-        el.classList.toggle('hm-pc__price--pro', proPct > 0);
-        el.innerHTML = `<span>${proPct > 0 ? `Ориентировъчна цена за майстор (−${proPct}%)` : 'Ориентировъчна цена'}</span><strong>${(cents / 100).toLocaleString('bg-BG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</strong>`;
+        cents -= proOff;
+        el.classList.toggle('hm-pc__price--pro', proOff > 0);
+        el.innerHTML = `<span>${proOff > 0 ? `Ориентировъчна цена за майстор` : 'Ориентировъчна цена'}</span><strong>${(cents / 100).toLocaleString('bg-BG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</strong>`;
         el.hidden = !cents;
       }
 

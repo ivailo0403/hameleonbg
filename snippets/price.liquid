@@ -51,18 +51,20 @@
 
 {%- comment -%}
   Хамелеон: contractor (»майстор«) customers see their price, see snippets/hameleon-pro-bar.liquid.
+  Not on promo products (compare-at set): contractors pay the promo price there, no extra 10%.
 {%- endcomment -%}
 {%- liquid
   assign hm_pro_pct = settings.hm_pro_percent | default: 0
   assign hm_pro = false
-  if customer and placeholder == null and target != null and price > 0 and hm_pro_pct > 0 and settings.hm_pro_tag != blank and customer.tags contains settings.hm_pro_tag
+  assign hm_promo = false
+  if compare_at_price > 0
+    assign hm_promo = true
+  endif
+  if customer and placeholder == null and target != null and price > 0 and hm_promo == false and hm_pro_pct > 0 and settings.hm_pro_tag != blank and customer.tags contains settings.hm_pro_tag
     assign hm_pro = true
     assign hm_pro_off = price | times: hm_pro_pct | divided_by: 100.0 | round
     assign hm_pro_price = price | minus: hm_pro_off
     assign hm_pro_was = price
-    if compare_at_price > price
-      assign hm_pro_was = compare_at_price
-    endif
   endif
 -%}
 {%- if hm_pro -%}
