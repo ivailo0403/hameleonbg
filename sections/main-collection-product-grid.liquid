@@ -159,13 +159,27 @@
         >
           {%- if section.settings.hm_cards and section.settings.filter_type == 'vertical' -%}
             {%- liquid
+              # Chips above the grid: sub-categories on a parent page; on a sub-category page (one sub-category) the fine types (Вид).
               assign hm_sub = null
+              assign hm_vid = null
               for filter in collection.filters
                 if filter.param_name contains 'podkategoriya'
                   assign hm_sub = filter
-                  break
+                elsif filter.param_name contains 'custom.vid'
+                  assign hm_vid = filter
                 endif
               endfor
+              assign hm_sub_shown = 0
+              if hm_sub
+                for value in hm_sub.values
+                  if value.count > 0 or value.active
+                    assign hm_sub_shown = hm_sub_shown | plus: 1
+                  endif
+                endfor
+              endif
+              if hm_sub_shown < 2 and hm_vid
+                assign hm_sub = hm_vid
+              endif
             -%}
             {%- if hm_sub and hm_sub.values.size > 1 -%}
               <nav class="hm-subchips" aria-label="{{ hm_sub.label | escape }}">

@@ -190,11 +190,21 @@
                           </facet-remove>
                         </div>
                       {%- endif -%}
-                      {%- if filter_type == 'vertical' and filter.param_name == 'filter.p.vendor' and filter.values.size > 8 -%}
+                      {%- liquid
+                        assign hm_fsearch = ''
+                        if filter_type == 'vertical' and filter.values.size > 8
+                          if filter.param_name == 'filter.p.vendor'
+                            assign hm_fsearch = 'Търсене на марка'
+                          elsif filter.param_name contains 'custom.vid'
+                            assign hm_fsearch = 'Търсене на вид'
+                          endif
+                        endif
+                      -%}
+                      {%- if hm_fsearch != blank -%}
                         <label class="hm-fsearch">
-                          <span class="visually-hidden">Търсене на марка</span>
+                          <span class="visually-hidden">{{ hm_fsearch }}</span>
                           <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                          <input type="search" placeholder="Търсене на марка" autocomplete="off" data-hm-fsearch>
+                          <input type="search" placeholder="{{ hm_fsearch }}" autocomplete="off" data-hm-fsearch>
                         </label>
                       {%- endif -%}
                       <fieldset class="facets-wrap parent-wrap {% if filter_type == 'vertical' %} facets-wrap-vertical{% endif %}">
