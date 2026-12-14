@@ -161,14 +161,31 @@
             | image_tag: widths: '400, 600, 800, 1200', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy'
           }}
         {%- elsif section.settings.real_map and settings.hm_store_address != blank -%}
-          {%- comment -%} A real Google map of the store address (no API key needed), loaded when it scrolls into view. {%- endcomment -%}
+          {%- comment -%}
+            A real Google map of the store address (no API key needed). Google Maps is heavy (about 1 MB of
+            script), and Chrome's own lazy loading starts it while the page is still loading, so the map
+            loads only when the card is 600px from the screen.
+          {%- endcomment -%}
+          {%- capture map_src -%}https://maps.google.com/maps?q={{ settings.hm_store_map_point | default: settings.hm_store_address | url_encode }}&z=17&hl=bg&output=embed{%- endcapture -%}
           <iframe
             class="hm-map hm-map--real"
-            src="https://maps.google.com/maps?q={{ settings.hm_store_map_point | default: settings.hm_store_address | url_encode }}&z=17&hl=bg&output=embed"
+            data-hm-map-src="{{ map_src }}"
             title="Карта: {{ settings.hm_store_address | escape }}"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
           ></iframe>
+          <noscript><iframe class="hm-map hm-map--real" src="{{ map_src }}" title="Карта: {{ settings.hm_store_address | escape }}" loading="lazy"></iframe></noscript>
+          <script>
+            (function () {
+              var frames = document.querySelectorAll('iframe[data-hm-map-src]');
+              var load = function (f) { if (!f.src) f.src = f.getAttribute('data-hm-map-src'); };
+              if (!('IntersectionObserver' in window)) return frames.forEach(load);
+              var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) { if (e.isIntersecting) { load(e.target); io.unobserve(e.target); } });
+              }, { rootMargin: '600px 0px' });
+              frames.forEach(function (f) { io.observe(f); });
+            })();
+          </script>
         {%- else -%}
           <div class="hm-map" aria-hidden="true">
             <span class="hm-map__road hm-map__road--a"></span>

@@ -150,8 +150,21 @@ if (!customElements.get('hameleon-paint-calc')) {
         const fromPage = window.Hameleon.currentColor || window.Hameleon.findColor(params.get('color'), params.get('tab'));
         if (fromPage) this.color = fromPage;
         this.update();
-        this.revealProduct();
+        this.revealWhenNear();
         this.watchBar();
+      }
+
+      /* At load the calculator is far below the fold: measure the row (a forced layout) only once it
+         comes near the screen, not while the page is still loading. */
+      revealWhenNear() {
+        const row = this.querySelector('.hm-pc__products');
+        if (!row || !('IntersectionObserver' in window)) return this.revealProduct();
+        const io = new IntersectionObserver((entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          io.disconnect();
+          this.revealProduct();
+        }, { rootMargin: '400px 0px' });
+        io.observe(row);
       }
 
       /* Phones: the paints are a swipe row; scroll it (not the page) so the chosen one is in view. */

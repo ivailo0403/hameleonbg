@@ -604,16 +604,42 @@
       font-size: 1.3rem;
     }
   }
+  /* The room is on screen at load (phone and desktop): its reveal runs in CSS from the first paint,
+     same scale-and-fade as the scroll reveal, instead of waiting for hameleon-motion.js. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hm-motion .hm-hc__visual[data-reveal] {
+      animation: hm-hc-visual-in 0.8s var(--hm-ease) 0.18s both;
+    }
+  }
+
+  @keyframes hm-hc-visual-in {
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: none; }
+  }
 {%- endstyle -%}
 
 {%- liquid
   assign colors = section.settings.wall_colors | newline_to_br | split: '<br />'
   assign catalogue_url = settings.hm_catalogue_page | default: '/pages/katalog-tsvetove'
+  comment
+    The wall starts in the first rail colour straight from the server, so the room does not flash
+    the default beige and then repaint when the script runs.
+  endcomment
+  assign first_name = 'Blue Bliss'
+  assign first_hex = ''
+  for c in colors
+    assign parts = c | strip | split: '|'
+    if parts.size == 2
+      assign first_name = parts[0] | strip
+      assign first_hex = parts[1] | strip
+      break
+    endif
+  endfor
 -%}
 <script src="{{ 'hameleon-colors.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'hameleon-hero.js' | asset_url }}" defer="defer"></script>
 
-<hameleon-hero class="hm-hc" data-catalogue-url="{{ catalogue_url }}" data-from-link>
+<hameleon-hero class="hm-hc" data-catalogue-url="{{ catalogue_url }}" data-from-link{% if first_hex != blank %} style="--wall: {{ first_hex }};"{% endif %}>
   <div class="page-width">
     <div class="hm-hc__grid">
       <div class="hm-hero__copy hm-hc__copy">
@@ -634,7 +660,7 @@
           {%- render 'hameleon-room', id: 'hm-hero-room' -%}
           <a class="hm-hc__tag" href="{{ catalogue_url }}" data-hm-wall-order>
             <span class="hm-hc__chip" aria-hidden="true"></span>
-            <span class="hm-hc__name" aria-live="polite"><span data-hm-wall-name>Blue Bliss</span><span class="hm-hc__code" data-hm-wall-code></span></span>
+            <span class="hm-hc__name" aria-live="polite"><span data-hm-wall-name>{{ first_name | escape }}</span><span class="hm-hc__code" data-hm-wall-code></span></span>
             <span class="hm-hc__tag-arrow" aria-hidden="true">→</span>
           </a>
         </div>
