@@ -1,4 +1,7 @@
-/* Хамелеон: category bar + mega panel (sections/hameleon-category-bar.liquid) */
+/* Хамелеон: category bar + mega panel (sections/hameleon-category-bar.liquid).
+   2026-12-14: one clean file instead of five layers of overrides; the look is unchanged.
+   Bar: »Всички категории« button, red »Промоции« pill, then text links (desktop).
+   Panel: desktop mega panel (categories left, sub-categories right); phone/tablet drill-down drawer. */
 
 /* z-index 2: under the header (Dawn gives it 3) so the search overlay, the mobile drawer and the
    sticky header on scroll-up all cover this bar; it still sits above the page sections. */
@@ -10,6 +13,12 @@
   font-family: var(--hm-font-body);
 }
 
+/* Open: lift the whole bar (and its panel/drawer) above the header and every page section */
+.hm-catbar.is-open { z-index: 1000; }
+
+/* Until the visitor first reaches for the bar, the browser skips laying out the ~500-element panel. */
+.hm-catbar.is-cold .hm-catpanel { content-visibility: hidden; }
+
 .hm-catbar__inner {
   display: flex;
   align-items: center;
@@ -17,10 +26,7 @@
   min-height: 5.6rem;
 }
 
-/* Open: lift the whole bar (and its panel/drawer) above the header and every page section */
-.hm-catbar.is-open { z-index: 1000; }
-
-/* Toggle button */
+/* ---------- »Всички категории« button ---------- */
 .hm-catbar__toggle {
   display: inline-flex;
   align-items: center;
@@ -64,7 +70,6 @@
 }
 
 .hm-catbar__burger i:nth-child(2) { width: 75%; }
-
 .hm-catbar.is-open .hm-catbar__burger i:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
 .hm-catbar.is-open .hm-catbar__burger i:nth-child(2) { opacity: 0; }
 .hm-catbar.is-open .hm-catbar__burger i:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
@@ -78,17 +83,16 @@
 
 .hm-catbar.is-open .hm-catbar__caret svg { transform: rotate(-90deg); }
 
-/* Right-hand links */
+/* ---------- Right-hand links ---------- */
 .hm-catbar__links {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0;
   margin-left: auto;
   min-width: 0;
 }
 
-.hm-catbar__chip,
-.hm-catbar__phone {
+.hm-catbar__chip {
   display: inline-flex;
   align-items: center;
   gap: 0.8rem;
@@ -102,9 +106,9 @@
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.hm-catbar__chip svg,
-.hm-catbar__phone svg { width: 1.8rem; height: 1.8rem; }
+.hm-catbar__chip svg { width: 1.8rem; height: 1.8rem; }
 
+/* Highlighted link (only when the promo label is empty): translucent chip with three colour dots */
 .hm-catbar__chip--brand {
   background: rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
@@ -112,12 +116,7 @@
 
 .hm-catbar__chip--brand:hover { background: rgba(255, 255, 255, 0.26); transform: translateY(-1px); }
 
-.hm-catbar__chip--ghost:hover,
-.hm-catbar__phone:hover { background: rgba(255, 255, 255, 0.12); }
-
-.hm-catbar__dots {
-  display: inline-flex;
-}
+.hm-catbar__dots { display: inline-flex; }
 
 .hm-catbar__dots i {
   width: 1.2rem;
@@ -131,7 +130,86 @@
 .hm-catbar__dots i:nth-child(2) { background: #f4b63f; }
 .hm-catbar__dots i:nth-child(3) { background: #00aac1; }
 
-/* Panel */
+.hm-catbar__short { display: none; }
+
+/* »Промоции«: solid red pill with a white % badge and the product count */
+.hm-catbar__chip--promo {
+  gap: 0.8rem;
+  margin-right: 1.4rem;
+  padding: 0 1.6rem 0 0.6rem;
+  border-radius: var(--hm-radius-pill, 999px);
+  background: linear-gradient(180deg, #e5432e, #c8301c);
+  box-shadow: 0 6px 16px rgba(120, 20, 10, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-family: var(--hm-font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.hm-catbar__chip--promo:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(120, 20, 10, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.hm-catbar__chip--promo:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.hm-catbar__pct {
+  display: inline-grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #c8301c;
+  font: 900 1.3rem/1 var(--hm-font-display);
+  transform: rotate(-12deg);
+}
+
+.hm-catbar__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font: 800 1.2rem/1 var(--hm-font-body);
+}
+
+/* Text links (Марки, Калкулатор, phone, Viber): icon + label, thin divider before each */
+.hm-catbar__chip--ghost {
+  position: relative;
+  padding: 0 1.8rem;
+  font-size: 1.45rem;
+}
+
+.hm-catbar__chip--ghost::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 2.2rem;
+  background: rgba(255, 255, 255, 0.32);
+  transform: translateY(-50%);
+}
+
+.hm-catbar__chip--promo + .hm-catbar__chip--ghost::before { display: none; }
+.hm-catbar__chip--ghost:hover { background: rgba(255, 255, 255, 0.12); }
+.hm-catbar__chip--viber svg { color: #d9d2ff; }
+
+/* Smaller desktops: tighter links, Viber shows its icon only */
+@media screen and (min-width: 990px) and (max-width: 1199px) {
+  .hm-catbar__chip--ghost { padding: 0 1.2rem; }
+  .hm-catbar__chip--viber { padding: 0 1rem; }
+  .hm-catbar__chip--viber span { display: none; }
+}
+
+/* ---------- Panel (desktop) ---------- */
 .hm-catpanel {
   position: absolute;
   left: 0;
@@ -184,7 +262,7 @@
 
 .hm-catpanel__mhead { display: none; }
 
-/* Left list */
+/* Left: main categories */
 .hm-catpanel__list {
   margin: 0;
   padding: 1rem;
@@ -206,8 +284,6 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.hm-catpanel__item + .hm-catpanel__item { margin-top: 2px; }
-
 .hm-catpanel__icon {
   flex: none;
   display: grid;
@@ -226,6 +302,9 @@
 .hm-catpanel__icon img { width: 100%; height: 100%; object-fit: cover; }
 
 .hm-catpanel__name { flex: 1; min-width: 0; }
+
+/* Chevrons centred on the label (an inline svg sat on the text baseline) */
+.hm-catpanel__chev { display: flex; flex: none; }
 
 .hm-catpanel__chev svg {
   width: 1.6rem;
@@ -253,11 +332,12 @@
 
 .hm-catpanel__item.is-active .hm-catpanel__chev svg { opacity: 1; transform: translateX(2px); }
 
-/* Right side */
+/* Right: sub-categories of the active category, then two tiles */
 .hm-catpanel__subs {
   position: relative;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .hm-catpanel__group {
@@ -267,6 +347,10 @@
 
 .hm-catpanel__group.is-active {
   display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: hm-catpanel-in 0.22s ease both;
 }
 
@@ -382,12 +466,8 @@
 
 .hm-catpanel__empty:hover { background: var(--hm-in-stock-bg, #e7f5ec); }
 
-/* Promo tiles under the sub-categories */
-.hm-catpanel__subs { display: flex; flex-direction: column; overflow: hidden; }
-.hm-catpanel__group.is-active { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.hm-catpanel__promo { flex: none; }
-
 .hm-catpanel__promo {
+  flex: none;
   display: grid;
   grid-template-columns: 1.3fr 1fr;
   gap: 1.2rem;
@@ -451,24 +531,55 @@
 
 .hm-catpanel__pin svg { width: 2rem; height: 2rem; }
 
-.hm-catbar__short { display: none; }
+/* Desktop: all categories fit without the list scrolling and cutting off the last one */
+@media screen and (min-width: 990px) {
+  .hm-catpanel__card { height: min(68rem, calc(100vh - 18rem)); }
+  .hm-catpanel__list { padding: 0.8rem; }
+  .hm-catpanel__item { padding-top: 0.3rem; padding-bottom: 0.3rem; font-size: 1.4rem; }
+  .hm-catpanel__icon { width: 3.2rem; height: 3.2rem; }
+  .hm-catpanel__icon svg { width: 2rem; height: 2rem; }
+}
 
-/* Phone and tablet: slim bar + full-height drill-down drawer */
+/* ==========================================================================
+   Phone and tablet (≤989 px): same green band as desktop with the white
+   »Всички категории« button and the red »Промоции« pill; the panel is a
+   full-height drill-down drawer.
+   ========================================================================== */
 @media screen and (max-width: 989px) {
-  .hm-catbar__inner { min-height: 5.2rem; gap: 0.8rem; }
+  .hm-catbar__inner { min-height: 6.2rem; gap: 0.8rem; }
 
   .hm-catbar__toggle {
-    height: 3.8rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 4.4rem;
     padding: 0 1.2rem;
-    font-size: 1.4rem;
+    border-radius: 1.2rem;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
   }
 
+  .hm-catbar__burger i { background: linear-gradient(90deg, #19a54a, #00aac1); }
+
   .hm-catbar__caret,
-  .hm-catbar__chip--ghost,
-  .hm-catbar__phone { display: none; }
+  .hm-catbar__chip--ghost { display: none; }
+
+  .hm-catbar__links { flex: none; gap: 0.8rem; margin-left: 0; }
 
   .hm-catbar__chip { height: 3.8rem; padding: 0 1.2rem; font-size: 1.3rem; }
+  .hm-catbar__long { display: none; }
+  .hm-catbar__short { display: inline; }
 
+  .hm-catbar__chip--promo {
+    gap: 0.6rem;
+    height: 4.4rem;
+    margin-right: 0;
+    padding: 0 1.4rem 0 0.7rem;
+    font-size: 1.45rem;
+  }
+
+  .hm-catbar__pct { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
+  .hm-catbar__count { min-width: 2rem; height: 2rem; font-size: 1.1rem; }
+
+  /* Drawer */
   .hm-catpanel {
     position: fixed;
     inset: 0;
@@ -544,8 +655,8 @@
   }
 
   .hm-catpanel__list { background: #fff; padding: 0.8rem; }
+  .hm-catpanel__list li + li { border-top: 1px solid var(--hm-surface-sunken, #f4f6f5); }
   .hm-catpanel__subs { display: none; overflow-y: auto; }
-  .hm-catpanel__group.is-active { overflow: visible; }
   .hm-catbar.is-drilled .hm-catpanel__list { display: none; }
   .hm-catbar.is-drilled .hm-catpanel__subs { display: block; }
 
@@ -557,25 +668,22 @@
     box-shadow: none;
   }
 
+  .hm-catpanel__icon { width: 4rem; height: 4rem; }
+
+  .hm-catpanel__item .hm-catpanel__icon,
   .hm-catpanel__item.is-active .hm-catpanel__icon {
     background: var(--hm-surface-sunken, #f4f6f5);
     color: var(--hm-primary, #12803a);
     box-shadow: none;
   }
 
-  .hm-catpanel__icon { width: 4rem; height: 4rem; }
   .hm-catpanel__item.is-active .hm-catpanel__chev svg { opacity: 0.45; transform: none; }
-  .hm-catpanel__promo { display: none; }
-  .hm-catbar__long { display: none; }
-  .hm-catbar__short { display: inline; }
-
-  .hm-catpanel__item .hm-catpanel__icon { background: var(--hm-surface-sunken, #f4f6f5); box-shadow: none; }
-  .hm-catpanel__item + .hm-catpanel__item { margin-top: 0; }
-  .hm-catpanel__list li + li { border-top: 1px solid var(--hm-surface-sunken, #f4f6f5); }
 
   .hm-catpanel__group { padding: 2rem 1.6rem 3.2rem; }
-  .hm-catpanel__eyebrow { display: none; }
-  .hm-catpanel__gtitle { display: none; }
+  .hm-catpanel__group.is-active { overflow: visible; }
+  .hm-catpanel__eyebrow,
+  .hm-catpanel__gtitle,
+  .hm-catpanel__promo { display: none; }
 
   .hm-catpanel__ghead {
     padding-bottom: 0;
@@ -598,15 +706,30 @@
   .hm-catpanel__sub { padding: 1.5rem 1rem 1.5rem 2.6rem; font-size: 1.5rem; }
 }
 
-/* Small phones (under 390 px): tighter buttons so "Всички категории" and "Цветове" fit side by side. */
+/* Tablets (750–989 px): »Марки« fits as a translucent chip next to the two main buttons */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .hm-catbar__chip--ghost.hm-catbar__chip--brands {
+    display: inline-flex;
+    height: 4.4rem;
+    padding: 0 1.8rem;
+    font-size: 1.45rem;
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+  }
+}
+
+/* Small phones (under 390 px): tighter buttons so »Всички категории« and »Промоции« fit side by side */
 @media screen and (max-width: 389px) {
-  .hm-catbar__inner { gap: 0.6rem; }
-  .hm-catbar__toggle { padding: 0 1rem; font-size: 1.3rem; }
+  .hm-catbar__toggle { padding: 0 1rem; font-size: 1.35rem; }
   .hm-catbar__chip { padding: 0 1rem; font-size: 1.25rem; }
+  .hm-catbar__chip--promo { gap: 0.5rem; padding: 0 1.1rem 0 0.5rem; font-size: 1.35rem; }
+  .hm-catbar__pct { width: 2.2rem; height: 2.2rem; font-size: 1.1rem; }
+  .hm-catbar__count { min-width: 1.8rem; height: 1.8rem; padding: 0 0.4rem; }
 }
 
 @media screen and (max-width: 359px) {
-  .hm-catbar__dots { display: none; }
+  .hm-catbar__dots,
+  .hm-catbar__pct { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -615,314 +738,4 @@
   .hm-catbar__burger i,
   .hm-catbar__caret svg { transition: none; }
   .hm-catpanel__group.is-active { animation: none; }
-}
-
-/* 2026-12-09 polish: chevrons centred on the label (inline svg sat on the text baseline). */
-.hm-catpanel__chev { display: flex; flex: none; }
-
-/* Desktop: all 15 categories fit without the list scrolling and cutting off the last one. */
-@media screen and (min-width: 990px) {
-  .hm-catpanel__card { height: min(68rem, calc(100vh - 18rem)); }
-  .hm-catpanel__list { padding: 0.8rem; }
-  .hm-catpanel__item { padding-top: 0.3rem; padding-bottom: 0.3rem; font-size: 1.4rem; }
-  .hm-catpanel__icon { width: 3.2rem; height: 3.2rem; }
-  .hm-catpanel__icon svg { width: 2rem; height: 2rem; }
-}
-
-/* 2026-12-09: »Промоции« replaces the »Цветове« chip.
-   Desktop: same translucent chip as before, with a red % badge (red = discount, as on product cards).
-   Phone: the bar turns white (approved mock 1): gradient »Всички категории« button, red »Промоции« text link. */
-.hm-catbar__chip--promo {
-  gap: 0.8rem;
-  padding: 0 1.2rem 0 0.6rem;
-  border-radius: var(--hm-radius-pill, 999px);
-  background: #fdecea;
-  box-shadow: inset 0 0 0 1px #f5c2ba;
-  color: #b42318;
-  font-family: var(--hm-font-display);
-  font-weight: 800;
-}
-
-.hm-catbar__chip--promo:hover { background: #fff; transform: translateY(-1px); }
-.hm-catbar__chip--promo:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-
-.hm-catbar__pct {
-  display: inline-grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 50%;
-  background: #d8432c;
-  color: #fff;
-  font: 900 1.3rem/1 var(--hm-font-display);
-  transform: rotate(-12deg);
-  box-shadow: 0 2px 6px rgba(120, 20, 10, 0.3);
-}
-
-.hm-catbar__count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 2.2rem;
-  height: 2.2rem;
-  padding: 0 0.6rem;
-  border-radius: 999px;
-  background: #c2321f;
-  color: #fff;
-  font: 800 1.2rem/1 var(--hm-font-body);
-}
-
-@media screen and (max-width: 989px) {
-  .hm-catbar {
-    background: #fff;
-    color: var(--hm-text-strong, #1a1c1e);
-    border-top: 1px solid var(--hm-border, #dde2e0);
-    border-bottom: 1px solid var(--hm-border, #dde2e0);
-  }
-
-  .hm-catbar__toggle {
-    background: var(--hm-gradient, linear-gradient(225deg, #00aac1, #19a54a));
-    color: #fff;
-    box-shadow: none;
-  }
-
-  .hm-catbar__toggle:focus-visible { outline-color: #0b6c7a; }
-  .hm-catbar__burger i { background: #fff; }
-
-  .hm-catbar__chip--brand { color: var(--hm-text-strong, #1a1c1e); background: var(--hm-surface-sunken, #f4f6f5); box-shadow: none; }
-
-  .hm-catbar__chip--promo { gap: 0.6rem; padding: 0 1rem 0 0.5rem; font-size: 1.4rem; }
-  .hm-catbar__chip--promo:hover { background: #fdecea; transform: none; }
-  .hm-catbar__chip--promo:focus-visible { outline-color: #c2321f; }
-  .hm-catbar__count { min-width: 2rem; height: 2rem; font-size: 1.1rem; }
-  .hm-catbar__pct { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
-}
-
-@media screen and (max-width: 359px) {
-  .hm-catbar__pct { display: none; }
-}
-
-@media screen and (max-width: 389px) {
-  .hm-catbar__chip--promo { gap: 0.5rem; padding: 0 0.8rem 0 0.4rem; font-size: 1.3rem; }
-  .hm-catbar__pct { width: 2.2rem; height: 2.2rem; font-size: 1.1rem; }
-  .hm-catbar__count { min-width: 1.8rem; height: 1.8rem; padding: 0 0.4rem; }
-}
-
-/* »Марки« chip: no room next to the two main buttons on phones; phones reach it from the category drawer, the brands strip and the footer. */
-@media screen and (max-width: 749px) {
-  .hm-catbar__chip--brands { display: none; }
-}
-
-/* ==========================================================================
-   2026-12-10 bar buttons (Ivaylo's reference): solid red »Промоции« pill,
-   »Марки« / »Калкулатор за боя« as text links with thin dividers, and a
-   two-line phone card with a Viber pill. Bar colours and the category button
-   stay as they were. Phone (≤989 px): only the promo pill changes.
-   ========================================================================== */
-.hm-catbar__links { gap: 0; }
-
-/* Promo: solid red pill */
-.hm-catbar__chip--promo {
-  margin-right: 1.4rem;
-  padding: 0 1.6rem 0 0.6rem;
-  background: linear-gradient(180deg, #e5432e, #c8301c);
-  box-shadow: 0 6px 16px rgba(120, 20, 10, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  color: #fff;
-  font-size: 1.5rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-}
-
-.hm-catbar__chip--promo:hover {
-  background: linear-gradient(180deg, #e5432e, #c8301c);
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-  box-shadow: 0 10px 22px rgba(120, 20, 10, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-.hm-catbar__pct { background: #fff; color: #c8301c; box-shadow: none; }
-
-.hm-catbar__count {
-  background: rgba(255, 255, 255, 0.22);
-  color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-}
-
-/* Text links with thin dividers */
-.hm-catbar__chip--ghost {
-  position: relative;
-  padding: 0 1.8rem;
-  background: none;
-  box-shadow: none;
-  font-size: 1.45rem;
-}
-
-.hm-catbar__chip--ghost::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 1px;
-  height: 2.2rem;
-  background: rgba(255, 255, 255, 0.32);
-  transform: translateY(-50%);
-}
-
-.hm-catbar__chip--promo + .hm-catbar__chip--ghost::before { display: none; }
-.hm-catbar__chip--ghost:hover { background: rgba(255, 255, 255, 0.12); transform: none; }
-
-/* Phone card */
-.hm-catbar__phone {
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-  height: 4.8rem;
-  margin-left: 1.4rem;
-  padding: 0 0.6rem;
-  border-radius: 1.2rem;
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
-}
-
-.hm-catbar__phone:hover { background: rgba(255, 255, 255, 0.1); }
-
-.hm-catbar__phonecall {
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-  height: 3.8rem;
-  padding: 0 1rem 0 0.2rem;
-  border-radius: 0.9rem;
-  color: #fff;
-  text-decoration: none;
-  transition: background-color 0.2s ease;
-}
-
-.hm-catbar__phonecall:hover { background: rgba(255, 255, 255, 0.12); }
-
-.hm-catbar__phoneicon {
-  display: grid;
-  place-items: center;
-  width: 3.4rem;
-  height: 3.4rem;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--hm-primary, #12803a);
-}
-
-.hm-catbar__phoneicon svg { width: 1.7rem; height: 1.7rem; }
-.hm-catbar__phonetext { display: grid; gap: 0.3rem; }
-.hm-catbar__phonetext strong { font: 800 1.55rem/1 var(--hm-font-display); letter-spacing: 0.02em; }
-.hm-catbar__phonetext small { font: 600 1.15rem/1 var(--hm-font-body); color: rgba(255, 255, 255, 0.82); }
-
-.hm-catbar__viber {
-  display: inline-flex;
-  align-items: center;
-  height: 2.8rem;
-  margin-left: 0.4rem;
-  padding: 0 1.1rem;
-  border-radius: 999px;
-  background: #7360f2;
-  color: #fff;
-  font: 800 1.2rem/1 var(--hm-font-body);
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  transition: filter 0.2s ease, transform 0.2s ease;
-}
-
-.hm-catbar__viber:hover { filter: brightness(1.1); transform: translateY(-1px); }
-
-/* Smaller desktops: drop the Viber pill and the subline so nothing wraps */
-@media screen and (min-width: 990px) and (max-width: 1199px) {
-  .hm-catbar__chip--ghost { padding: 0 1.2rem; }
-  .hm-catbar__viber,
-  .hm-catbar__phonetext small { display: none; }
-}
-
-/* Phone and tablet: white bar as before; only the promo pill is new */
-@media screen and (max-width: 989px) {
-  .hm-catbar__links { gap: 0.8rem; }
-  .hm-catbar__chip--promo { margin-right: 0; padding: 0 1.2rem 0 0.5rem; font-size: 1.4rem; }
-  .hm-catbar__chip--promo:hover { background: linear-gradient(180deg, #e5432e, #c8301c); }
-  .hm-catbar__chip--ghost::before { display: none; }
-  .hm-catbar__phone { display: none; }
-}
-
-@media screen and (max-width: 389px) {
-  .hm-catbar__chip--promo { padding: 0 1rem 0 0.4rem; font-size: 1.3rem; }
-}
-
-@media screen and (min-width: 750px) and (max-width: 989px) {
-  .hm-catbar__chip--ghost.hm-catbar__chip--brands {
-    display: inline-flex;
-    color: var(--hm-text-strong, #1a1c1e);
-    background: var(--hm-surface-sunken, #f4f6f5);
-  }
-}
-
-/* 2026-12-14: phone and Viber are text links like »Калкулатор за боя«
-   (icon + label + thin divider). The phone card and Viber pill are gone.
-   Phones (≤989 px) still hide them, as with the other text links. */
-.hm-catbar__chip--viber svg { color: #d9d2ff; }
-@media screen and (min-width: 990px) and (max-width: 1199px) {
-  .hm-catbar__chip--viber span { display: none; }
-  .hm-catbar__chip--viber { padding: 0 1rem; }
-}
-
-/* 2026-12-14 phone + tablet (≤989 px): the bar uses the desktop look. Deep green
-   gradient band, white »Всички категории« button with a gradient burger, red
-   »Промоции« pill. Approved mock: /mnt/project-files/mobile-menu-bar (option 1). */
-@media screen and (max-width: 989px) {
-  .hm-catbar {
-    background: var(--hm-gradient-deep, linear-gradient(225deg, #007a8a, #0f6e33));
-    color: #fff;
-    border-top: 0;
-    border-bottom: 0;
-  }
-
-  .hm-catbar__inner { min-height: 6.2rem; gap: 0.8rem; }
-
-  .hm-catbar__toggle {
-    flex: 1 1 auto;
-    min-width: 0;
-    height: 4.4rem;
-    padding: 0 1.2rem;
-    border-radius: 1.2rem;
-    background: #fff;
-    color: var(--hm-text-strong, #1a1c1e);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
-    font-size: 1.45rem;
-  }
-
-  .hm-catbar__toggle:focus-visible { outline-color: #fff; }
-  .hm-catbar__burger i { background: linear-gradient(90deg, #19a54a, #00aac1); }
-
-  .hm-catbar__links { flex: none; margin-left: 0; }
-
-  .hm-catbar__chip--promo {
-    height: 4.4rem;
-    padding: 0 1.4rem 0 0.7rem;
-    font-size: 1.45rem;
-  }
-
-  .hm-catbar__chip--promo:hover { background: linear-gradient(180deg, #e5432e, #c8301c); }
-  .hm-catbar__chip--promo:focus-visible { outline-color: #fff; }
-
-  .hm-catbar__chip--brand {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.16);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-  }
-}
-
-@media screen and (max-width: 389px) {
-  .hm-catbar__toggle { padding: 0 1rem; font-size: 1.35rem; }
-  .hm-catbar__chip--promo { padding: 0 1.1rem 0 0.5rem; font-size: 1.35rem; }
-}
-
-@media screen and (min-width: 750px) and (max-width: 989px) {
-  .hm-catbar__chip--ghost.hm-catbar__chip--brands {
-    height: 4.4rem;
-    color: #fff;
-    background: rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
-  }
 }
