@@ -280,6 +280,8 @@
           aria-labelledby="HmShowTab-{{ block.id }}"
           {% unless first %}hidden{% endunless %}
         >
+          {%- comment -%} Other tabs stay in a <template> until first opened: ~250 fewer elements each at load. {%- endcomment -%}
+          {%- unless first %}<template data-hm-later>{% endunless -%}
           <ul class="hm-show__track">
             {%- for product in products limit: limit -%}
               <li style="--i: {{ forloop.index0 }}">
@@ -292,6 +294,7 @@
               Виж всички: {{ block.settings.label | default: c.title | escape }} <span aria-hidden="true">→</span>
             </a>
           </div>
+          {%- unless first %}</template>{% endunless %}
         </div>
         {%- assign first = false -%}
       {%- endfor -%}
@@ -308,6 +311,9 @@
           this.tabs = [...this.querySelectorAll('[role="tab"]')];
           this.tabs.forEach((tab, i) => {
             tab.addEventListener('click', () => this.show(tab));
+            ['pointerenter', 'focus', 'touchstart'].forEach((type) =>
+              tab.addEventListener(type, () => this.fill(tab), { once: true, passive: true })
+            );
             tab.addEventListener('keydown', (event) => {
               const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
               if (!step) return;
@@ -319,7 +325,15 @@
           });
         }
 
+        /* Put a tab's products into the page the first time someone reaches for that tab. */
+        fill(tab) {
+          const panel = document.getElementById(tab.getAttribute('aria-controls'));
+          const later = panel && panel.querySelector(':scope > template[data-hm-later]');
+          if (later) later.replaceWith(later.content);
+        }
+
         show(tab) {
+          this.fill(tab);
           this.tabs.forEach((t) => {
             const on = t === tab;
             t.setAttribute('aria-selected', String(on));

@@ -77,7 +77,7 @@ if (!customElements.get('hameleon-hero')) {
             const found = this.lookup(input.value);
             if (note) note.textContent = '';
             if (!found) return;
-            clearInterval(this.timer);
+            this.stop();
             this.style.setProperty('--wall', found.hex);
             this.nameEl.textContent = found.ral ? found.name || found.code : found.catalogue === 'Motivo' ? found.code : found.name || `№ ${found.code}`;
             this.codeEl.textContent = found.ral ? (found.name ? found.code : '') : found.catalogue === 'Motivo' ? found.name : found.name ? `№ ${found.code}` : '';
@@ -122,9 +122,26 @@ if (!customElements.get('hameleon-hero')) {
             this.onScreen = entries[entries.length - 1].isIntersecting;
           }).observe(this);
         }
-        this.timer = setInterval(() => {
-          if (this.onScreen && !document.hidden) show();
-        }, 2800);
+        /* The colours start changing on the visitor's first touch, scroll, key or mouse move, or 8 s
+           after the page has loaded, whichever comes first. While the page is still loading, every wall
+           repaint competes with it (and PageSpeed counts each colour change as the page still loading). */
+        const run = () => {
+          if (this.timer || this.stopped) return;
+          events.forEach((type) => window.removeEventListener(type, run, true));
+          this.timer = setInterval(() => {
+            if (this.onScreen && !document.hidden) show();
+          }, 2800);
+        };
+        const events = ['pointermove', 'pointerdown', 'touchstart', 'scroll', 'keydown', 'wheel'];
+        events.forEach((type) => window.addEventListener(type, run, { capture: true, passive: true }));
+        const later = () => setTimeout(run, 8000);
+        if (document.readyState === 'complete') later();
+        else window.addEventListener('load', later, { once: true });
+      }
+
+      stop() {
+        this.stopped = true;
+        clearInterval(this.timer);
       }
 
       findByHex(hex) {
@@ -138,7 +155,7 @@ if (!customElements.get('hameleon-hero')) {
       }
 
       pick(swatch) {
-        clearInterval(this.timer);
+        this.stop();
         this.paint(swatch, true);
         if (!this.hasAttribute('data-to-calc')) return;
         const found = this.findByHex(swatch.dataset.hmRail);
