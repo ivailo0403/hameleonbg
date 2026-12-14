@@ -857,3 +857,12 @@
     background: var(--hm-surface-sunken, #f4f6f5);
   }
 }
+
+/* 2026-12-14: phone and Viber are text links like »Калкулатор за боя«
+   (icon + label + thin divider). The phone card and Viber pill are gone.
+   Phones (≤989 px) still hide them, as with the other text links. */
+.hm-catbar__chip--viber svg { color: #d9d2ff; }
+@media screen and (min-width: 990px) and (max-width: 1199px) {
+  .hm-catbar__chip--viber span { display: none; }
+  .hm-catbar__chip--viber { padding: 0 1rem; }
+}

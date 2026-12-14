@@ -13,8 +13,14 @@
   endif
   assign cats = menu.links
   assign phone = settings.hm_store_phone | default: '089 500 10 44'
-  assign phone_link = settings.hm_store_phone_link | default: 'tel:+359895001044'
-  assign viber_link = phone_link | replace: 'tel:+', 'viber://chat?number=%2B'
+  comment
+    Theme settings store the number without "tel:" (e.g. +359895001044), so build both links here.
+    Viber uses its own setting when filled in, otherwise the store phone.
+  endcomment
+  assign phone_number = settings.hm_store_phone_link | default: '+359895001044' | remove: 'tel:' | remove: ' '
+  assign phone_link = 'tel:' | append: phone_number
+  assign viber_number = settings.hm_viber_phone | default: phone_number | remove: ' '
+  assign viber_link = 'viber://chat?number=' | append: viber_number | replace: '+', '%2B'
   if section.settings.show_viber == false
     assign viber_link = ''
   endif
@@ -75,18 +81,16 @@
         </a>
       {%- endif -%}
       {%- if section.settings.show_phone -%}
-        <div class="hm-catbar__phone">
-          <a class="hm-catbar__phonecall" href="{{ phone_link }}">
-            <span class="hm-catbar__phoneicon" aria-hidden="true">{%- render 'hameleon-icon', icon: 'phone' -%}</span>
-            <span class="hm-catbar__phonetext">
-              <strong>{{ phone | escape }}</strong>
-              <small>Позвънете ни</small>
-            </span>
+        <a class="hm-catbar__chip hm-catbar__chip--ghost hm-catbar__chip--call" href="{{ phone_link }}" aria-label="Обадете се: {{ phone | escape }}">
+          {%- render 'hameleon-icon', icon: 'phone' -%}
+          <span>{{ phone | escape }}</span>
+        </a>
+        {%- if viber_link != blank -%}
+          <a class="hm-catbar__chip hm-catbar__chip--ghost hm-catbar__chip--viber" href="{{ viber_link }}" aria-label="Пишете ни във Viber">
+            {%- render 'hameleon-icon', icon: 'viber' -%}
+            <span>Viber</span>
           </a>
-          {%- if viber_link != blank -%}
-            <a class="hm-catbar__viber" href="{{ viber_link }}" aria-label="Пишете ни във Viber">Viber</a>
-          {%- endif -%}
-        </div>
+        {%- endif -%}
       {%- endif -%}
     </div>
   </div>
