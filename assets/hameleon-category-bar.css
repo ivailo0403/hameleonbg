@@ -557,6 +557,7 @@
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
   }
 
+  .hm-catbar__burger { flex: none; }
   .hm-catbar__burger i { background: linear-gradient(90deg, #19a54a, #00aac1); }
 
   .hm-catbar__caret,
@@ -704,6 +705,12 @@
   .hm-catpanel__sublist { columns: 1; }
   .hm-catpanel__sublist > li + li { border-top: 1px solid var(--hm-surface-sunken, #f4f6f5); }
   .hm-catpanel__sub { padding: 1.5rem 1rem 1.5rem 2.6rem; font-size: 1.5rem; }
+}
+
+/* Phones (≤749 px): no product count on »Промоции«. With it, »Всички категории« lost its icon and
+   its text spilled out (approved phone design: the two buttons only, as in PR #73). */
+@media screen and (max-width: 749px) {
+  .hm-catbar__count { display: none; }
 }
 
 /* Tablets (750–989 px): »Марки« fits as a translucent chip next to the two main buttons */
