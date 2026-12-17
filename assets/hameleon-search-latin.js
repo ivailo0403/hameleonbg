@@ -31,7 +31,7 @@ function hmPrepVocab(d, extra) {
 
 function hmLatWord(w, V) {
   var MULTI = [
-    ['sht', ['щ', 'шт']], ['sch', ['щ']], ['dzh', ['дж']], ['dj', ['дж']], ['zh', ['ж']], ['ch', ['ч']],
+    ['sht', ['щ', 'шт']], ['6t', ['щ']], ['sch', ['щ']], ['dzh', ['дж']], ['dj', ['дж']], ['zh', ['ж']], ['ch', ['ч']],
     ['sh', ['ш']], ['ts', ['ц', 'тс']], ['tz', ['ц']], ['kh', ['х']], ['yu', ['ю']], ['ju', ['ю']],
     ['iu', ['ю', 'иу']], ['ya', ['я']], ['ja', ['я']], ['ia', ['ия', 'я']], ['yo', ['йо']], ['jo', ['йо']]
   ];
@@ -98,7 +98,8 @@ function hmLatWord(w, V) {
 // one query word → Cyrillic, or the word unchanged
 function hmLatToCyr(word, V) {
   var w = word.toLowerCase();
-  if (!/[a-z]/.test(w) || !/^[a-z46`']+$/.test(w)) return word;          // Cyrillic, or codes like m8, 2x4
+  // Cyrillic, or codes like m8, 2x4 (a Cyrillic letter typed inside a Latin word, »tiksо«, is fine)
+  if (!/[a-z]/.test(w) || !/^[a-z46`'а-яѝ]+$/.test(w)) return word;
   if (w.length < 2 || !/[aeiouy]/.test(w)) return word;                     // sds, hss, x
   var r = hmLatWord(w, V), L = V.lat[w] || 0, hasDigit = /[46]/.test(w);
   if (L) return r.full && V.cyrN[r.full] > L ? r.full : word;             // beton → бетон, bosch stays
