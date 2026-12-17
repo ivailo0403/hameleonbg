@@ -2,15 +2,17 @@
   Хамелеон: »Марки« page (template page.brands).
   Every brand in the store, from the Марка filter of /collections/all (only live products count).
   - Header in the collection-banner style with a brand search box.
-  - One grid of brand cards: the logo asset brand-<handle>.webp (or of the first word, so every
-    »Raider …« line uses brand-raider), else the name set as a wordmark. Letter chips and А–Я /
+  - One grid of brand cards: the logo asset brand-<handle>.webp (or of a shorter form of the name, so every
+    »Raider …« line uses brand-raider and »WD-40 Specialist« uses brand-wd-40), else the name set as a wordmark. Letter chips and А–Я /
     »Най-много продукти« sorting filter and reorder the grid (hameleon-brands-page.js).
-  Each brand opens /collections/all filtered by that brand; the collection banner then shows
-  the brand name (sections/hameleon-collection-hero.liquid).
+  Each brand opens its Shopify vendor page /collections/vendors?q=<brand> (url_for_vendor). Not
+  /collections/all?filter.p.vendor=…: Shopify ignores filters on collections with more than 5,000 products,
+  so that link showed the whole catalogue. The collection banner shows the brand name and logo there
+  (sections/hameleon-collection-hero.liquid).
   Vendor »Хамелеон« (products without a known brand) is skipped.
 {%- endcomment -%}
 {%- liquid
-  assign logos = ',3m,activatec,ada-instruments,agria,al-ko,alba-krapf,albatros,alfra,alkyton,althoff-kabeltechnik,altrad,amf,ansell,aotai,apolo-mea,asw,atg,august-friedberg,baak,baer,bahco,barth,basic-skillco,baukraft,bds,belinka,berner,blome,bmi,bolle,bosch,brateck,brennenstuhl,bulflex,burg-wachter,celt,ceresit,cfh,compo,cyberbond,cynel,dasqua,decakila,dekorator,deufa,dewalt,diager,diewe,dolphin,dronco,dunlop,dupli-color,e-coll,edesso,ejendals,ekastu,elefant-tools,elektroda-zagreb,ergom,ernst,eschenbach,etanco,expandet,facom,fala,fino,fisch,fischer,fitt,fixdex,flo,floraworld,fortis,forum,freund-victoria,gadget,gardex,gedore,gesipa,gloria,grattec,grisport,gtv,gude,gutzeit,gvs,haemmerlin,hafu,hans-pfefferkorn,haromac,hazet,heco,hedi,hedue,helios,heller,helly-hansen,hidrotek,hogert,honeywell-kcl,hozelock,hultafors,ideal-standard,jip,jokari,jsp,karat,karbosan,katimex,kew,kirschen,klingspor,kneetek,knipex,kronen-hansa,kukko,kynko,lakprom,leifeld,leoch,licota,loctite,lordin,lowe,lund,lyra,macroza,magma,makalon,mapa,marinetech,markal,martor,max4car,mefisto,meindl,mesto,metabo,metylan,mkt,moment,mosaikstein,motip,muba,nedo,neko,nes,nilson,nitras,nolle-profi-brush,norma-group,noveks,o-grill,olfa,opn-chemie,opta,pebaro,peddinghaus,petec,pferd,physioderm,pica,picard,pilana,pipelife,polak,polet,polix,posamo,prep,presto,procraft,providus,puk,puma,raider,rennsteig,rev-ritter,ricota,riegler,rino,robbyrob,rotor,s-b,sadu,sakar,sanitop-wingenroth,scangrip,scapa,schuller,sfit,showa,skidol,sks,smirdex,sola,soma-fix,soudal,stabila,stabilus,stahlwille,starmatrix,stomil-sanok,sun-fix,suprabeam,swissinno,terazid,tesa,topgarden,topmaster,topstrong,total,u-power,uk,univet,urko,velcro,vesto,vitex,volkel,vorel,vormann,wadfow,wd-40,weidmuller,wera,whirlpower,wiha,wilke,wilpu,wkret,wolf-garten,wurth,yato,zvezda,'
+  assign logos = ',3m,activatec,ada-instruments,agria,al-ko,alba-krapf,albatros,alfra,alkyton,althoff-kabeltechnik,altrad,amf,ansell,aotai,apolo-mea,asw,atg,august-friedberg,baak,baer,bahco,barth,basic,basic-skillco,baukraft,bds,belinka,berling,berner,blome,bmi,bolle,bosch,brateck,brennenstuhl,bulflex,burg-wachter,celt,ceresit,cfh,color-expert,colormark,compo,cyberbond,cynel,dasqua,decakila,dekorator,deufa,dewalt,diager,diewe,dolphin,dronco,dunlop,dupli-color,e-coll,edesso,egebant,ejendals,ekastu,elefant-tools,elektroda-zagreb,ergom,ernst,eschenbach,etanco,expandet,facom,fala,fino,fisch,fischer,fitt,fixdex,flo,floraworld,fortis,forum,freund-victoria,gadget,gardex,gedore,gesipa,gloria,grattec,grisport,gtv,gude,gutzeit,gvs,haemmerlin,hafu,hans-pfefferkorn,haromac,hazet,heco,hedi,hedue,helios,heller,helly-hansen,hidrotek,hogert,honeywell-kcl,hozelock,hultafors,ideal-standard,irion,jip,jokari,jsp,kana,karat,karbosan,katimex,kew,kirschen,klingspor,kneetek,knipex,kronen-hansa,kukko,kupper,kynko,lakprom,leifeld,leoch,licota,loctite,lordin,lowe,lund,lyra,macroza,magma,makalon,mapa,marinetech,markal,martor,masq,max4car,maxi-color,mefisto,meindl,mesto,metabo,metylan,mkt,moment,mosaikstein,motip,muba,nedo,neko,nes,nilson,nitras,nolle-profi-brush,norma-group,noveks,o-grill,olfa,opn-chemie,opta,otter,pebaro,peddinghaus,petec,pferd,physioderm,pica,picard,pilana,pipelife,polak,polet,polix,posamo,prep,presto,procraft,providus,puk,puma,raider,rennsteig,rev-ritter,ricota,riegler,rino,robbyrob,rota,rotor,s-b,sadu,sakar,sanitop-wingenroth,scangrip,scapa,schuller,sfit,showa,skidol,sks,smirdex,sola,soma-fix,soudal,stabila,stabilus,stahlwille,starmatrix,stomil-sanok,sun-fix,suprabeam,swissinno,terazid,teroson,tesa,topgarden,topmaster,topstrong,total,u-power,uk,univet,urko,varta,velcro,vesto,vibac,vitex,volkel,vorel,vormann,wadfow,wd-40,weidmuller,wera,whirlpower,wiha,wilke,wilpu,wkret,wolf-garten,wurth,yato,zvezda,'
   assign all = collections['all']
   assign vfilter = nil
   for f in all.filters
@@ -18,7 +20,6 @@
       assign vfilter = f
     endif
   endfor
-  assign base_url = routes.all_products_collection_url | default: '/collections/all'
   assign skip = section.settings.skip_vendor | default: 'Хамелеон'
 -%}
 {{ 'hameleon-collection.css' | asset_url | stylesheet_tag }}
@@ -123,22 +124,32 @@
           elsif 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЮЯ' contains first
             assign bl = first
           endif
-          assign h = name | handleize
-          assign hk = ',' | append: h | append: ','
+          assign h = name | remove: '™' | remove: '®' | handleize
+          comment
+            Logo lookup, first hit wins: the whole handle (color-expert), the handle without dashes (top-garden →
+            topgarden), the first two words (wd-40-specialist → wd-40, top-master-pro → topmaster), the first word
+            (raider-pro → raider).
+          endcomment
+          assign hparts = h | split: '-'
+          assign h2 = hparts[0] | append: '-' | append: hparts[1]
+          assign h2j = hparts[0] | append: hparts[1]
+          assign hj = h | remove: '-'
+          assign tries = h | append: ',' | append: hj | append: ',' | append: h2 | append: ',' | append: h2j | append: ',' | append: hparts[0] | split: ','
           assign logo = ''
-          if logos contains hk
-            assign logo = h
-          else
-            assign h1 = h | split: '-' | first
-            assign hk1 = ',' | append: h1 | append: ','
-            if logos contains hk1
-              assign logo = h1
+          for t in tries
+            if t == blank
+              continue
             endif
-          endif
+            assign tk = ',' | append: t | append: ','
+            if logos contains tk
+              assign logo = t
+              break
+            endif
+          endfor
           assign len = name | size
         -%}
         <li data-hm-brand="{{ name | downcase | escape }}" data-letter="{{ bl }}" data-n="{{ b.count | default: 0 }}">
-          <a class="hm-brandx__card{% if logo == blank %} hm-brandx__card--word{% endif %}" href="{{ base_url }}?filter.p.vendor={{ name | url_encode }}">
+          <a class="hm-brandx__card{% if logo == blank %} hm-brandx__card--word{% endif %}" href="{{ name | url_for_vendor }}">
             <span class="hm-brandx__img">
               {%- if logo != blank -%}
                 <img src="{{ 'brand-' | append: logo | append: '.webp' | asset_url }}" alt="{{ name | escape }}" loading="lazy" decoding="async" width="140" height="56">

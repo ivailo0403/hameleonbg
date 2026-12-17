@@ -286,7 +286,7 @@
             {%- endfor -%}
             {%- for b in hm_brand_list limit: 3 -%}
               {%- if b != blank -%}
-                <a class="hm-search-brands__chip" href="{{ routes.all_products_collection_url }}?filter.p.vendor={{ b | url_encode }}">
+                <a class="hm-search-brands__chip" href="{{ b | url_for_vendor }}">
                   <span class="hm-search-brands__label">Всички продукти на <strong>{{ b | escape }}</strong></span> <span aria-hidden="true">→</span>
                 </a>
               {%- endif -%}
