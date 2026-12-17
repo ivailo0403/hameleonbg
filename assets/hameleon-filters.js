@@ -119,8 +119,8 @@
     targets.forEach(function (el) {
       if (el) mo.observe(el, { childList: true, subtree: true, attributes: true, characterData: true });
     });
-    // Leaving the phone layout with the sheet open: unlock the page.
-    window.matchMedia('(min-width: 750px)').addEventListener('change', function (mq) {
+    // Leaving the phone/tablet layout with the sheet open: unlock the page.
+    window.matchMedia('(min-width: 990px)').addEventListener('change', function (mq) {
       if (mq.matches) document.documentElement.classList.remove(OPEN);
     });
     sync();

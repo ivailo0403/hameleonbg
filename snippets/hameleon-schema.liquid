@@ -35,6 +35,9 @@
     {%- if settings.logo %}
       "logo": {{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }},
       "image": {{ settings.logo | image_url: width: 1200 | prepend: 'https:' | json }},
+    {%- else %}
+      "logo": {{ 'hameleon-logo.svg' | asset_url | prepend: 'https:' | json }},
+      "image": {{ 'hameleon-share.jpg' | asset_url | prepend: 'https:' | json }},
     {%- endif %}
     {%- if settings.hm_store_phone_link != blank %}
       "telephone": {{ settings.hm_store_phone_link | json }},

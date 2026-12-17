@@ -342,7 +342,12 @@
         {%- if section.settings.eyebrow != blank -%}
           <p class="hm-eyebrow" data-reveal>{{ section.settings.eyebrow | escape }}</p>
         {%- endif -%}
-        <h2 class="hm-h2" data-reveal style="--d: 1">{{ section.settings.heading | escape }}</h2>
+        {%- comment -%} On /collections this is the page title, so it is the h1 there. {%- endcomment -%}
+        {%- if template.name == 'list-collections' -%}
+          <h1 class="hm-h2" data-reveal style="--d: 1">{{ section.settings.heading | escape }}</h1>
+        {%- else -%}
+          <h2 class="hm-h2" data-reveal style="--d: 1">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
       </div>
       {%- if section.settings.all_label != blank -%}
         <a class="hm-allcats__all" href="{{ section.settings.all_link | default: routes.collections_url }}" data-reveal style="--d: 2">

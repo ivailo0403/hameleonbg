@@ -453,6 +453,16 @@ a.hm-card:hover,
   transition: none;
 }
 
+/* The first block of every other page (category banner, promo and page heads, colour catalogue head)
+   is on screen at load too and holds the page's biggest text. Waiting for hameleon-motion.js made a
+   phone paint it about 2 s late (PageSpeed LCP 8.5 s on a category page), so it is shown at once.
+   The home hero is left out: it has its own rules above. */
+.hm-motion #MainContent > .shopify-section:first-child:not(:has(.hm-hero__copy)) [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
 @keyframes hm-reveal-in {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }
