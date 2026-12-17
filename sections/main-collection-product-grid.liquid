@@ -159,7 +159,10 @@
         >
           {%- if section.settings.hm_cards and section.settings.filter_type == 'vertical' -%}
             {%- liquid
-              # Chips above the grid: sub-categories on a parent page; on a sub-category page (one sub-category) the fine types (Вид).
+              # Chips above the grid: sub-categories on a parent page; on a sub-category page the fine types (Вид).
+              # A sub-category page shows one sub-category. It may also hold a few products of a neighbouring
+              # sub-category: then its own title is one of the values, and Вид is used when it splits the page finer.
+              # A page with its own tile menu (linklists[collection.handle]) is a parent page and keeps sub-categories.
               assign hm_sub = null
               assign hm_vid = null
               for filter in collection.filters
@@ -170,15 +173,30 @@
                 endif
               endfor
               assign hm_sub_shown = 0
+              assign hm_is_sub = false
+              assign hm_tiles = linklists[collection.handle].links.size | default: 0
               if hm_sub
                 for value in hm_sub.values
                   if value.count > 0 or value.active
                     assign hm_sub_shown = hm_sub_shown | plus: 1
                   endif
+                  if hm_tiles == 0 and value.label == collection.title
+                    assign hm_is_sub = true
+                  endif
                 endfor
               endif
-              if hm_sub_shown < 2 and hm_vid
-                assign hm_sub = hm_vid
+              if hm_vid
+                assign hm_vid_shown = 0
+                for value in hm_vid.values
+                  if value.count > 0 or value.active
+                    assign hm_vid_shown = hm_vid_shown | plus: 1
+                  endif
+                endfor
+                if hm_sub_shown < 2
+                  assign hm_sub = hm_vid
+                elsif hm_is_sub and hm_vid_shown > hm_sub_shown
+                  assign hm_sub = hm_vid
+                endif
               endif
             -%}
             {%- if hm_sub and hm_sub.values.size > 1 -%}

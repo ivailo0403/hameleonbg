@@ -123,6 +123,23 @@
             <script src="{{ 'show-more.js' | asset_url }}" defer="defer"></script>
             {% comment %} Filters for both horizontal and vertical filter {% endcomment %}
             {%- for filter in results.filters -%}
+              {%- comment -%}
+                Хамелеон: a Подкатегория group with a single value offers no choice (on a sub-category page it only
+                repeats the page's own name), so it is left out. It stays whenever one of its values is in use.
+              {%- endcomment -%}
+              {%- liquid
+                if filter.param_name contains 'podkategoriya' and filter.active_values.size == 0
+                  assign hm_group_shown = 0
+                  for value in filter.values
+                    if value.count > 0
+                      assign hm_group_shown = hm_group_shown | plus: 1
+                    endif
+                  endfor
+                  if hm_group_shown < 2
+                    continue
+                  endif
+                endif
+              -%}
               {% liquid
                 assign total_active_values = total_active_values | plus: filter.active_values.size
                 assign presentation = filter.presentation | default: default_presentation
@@ -565,6 +582,20 @@
             >
               {%- if enable_filtering -%}
                 {%- for filter in results.filters -%}
+                  {%- liquid
+                    # Хамелеон: same rule as the desktop list, no single-value Подкатегория group.
+                    if filter.param_name contains 'podkategoriya' and filter.active_values.size == 0
+                      assign hm_group_shown = 0
+                      for value in filter.values
+                        if value.count > 0
+                          assign hm_group_shown = hm_group_shown | plus: 1
+                        endif
+                      endfor
+                      if hm_group_shown < 2
+                        continue
+                      endif
+                    endif
+                  -%}
                   {% liquid
                     assign presentation = filter.presentation | default: default_presentation
                     if presentation == 'image'
