@@ -684,10 +684,6 @@
     margin-bottom: 0.8rem;
   }
 
-  .hm-grid .facets-vertical-form {
-    grid-template-columns: repeat(2, minmax(0, 26rem));
-  }
-
   .hm-subchips {
     margin-left: 0;
     margin-right: 0;

@@ -241,7 +241,8 @@
                           selected="selected"
                         {% endif %}
                       >
-                        {{ option.name | escape }}
+                        {%- comment -%} Shopify's »Степен на съответствие« did not fit the phone button. {%- endcomment -%}
+                        {{ option.name | replace: 'Степен на съответствие', 'Най-подходящи' | escape }}
                       </option>
                     {%- endfor -%}
                   </select>

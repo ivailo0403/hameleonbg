@@ -1401,9 +1401,9 @@
   }
 }
 
-/* Cart, tablet: the summary runs the full width under the lines (Dawn left a 35rem card floating right). */
+/* Cart, tablet: the summary runs the full width under the lines instead of a narrow card floating right. */
 @media screen and (min-width: 750px) and (max-width: 989px) {
-  .cart__footer-wrapper .cart__footer > * {
+  .hm-cart .cart__footer > .cart__blocks {
     width: 100%;
   }
 }
