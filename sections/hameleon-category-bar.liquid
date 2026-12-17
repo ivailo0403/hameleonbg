@@ -196,11 +196,18 @@
               {%- if link.links.size > 0 -%}
                 <ul class="hm-catpanel__sublist" role="list">
                   {%- for sub in link.links -%}
+                    {%- comment -%} Хамелеон: a category with no products yet is left out of the menu until it has some. {%- endcomment -%}
+                    {%- if sub.type == 'collection_link' and sub.object.all_products_count == 0 -%}
+                      {%- continue -%}
+                    {%- endif -%}
                     <li>
                       <a class="hm-catpanel__sub{% if sub.active %} is-current{% endif %}" href="{{ sub.url }}">{{ sub.title | escape }}</a>
                       {%- if sub.links.size > 0 -%}
                         <ul class="hm-catpanel__third" role="list">
                           {%- for third in sub.links -%}
+                            {%- if third.type == 'collection_link' and third.object.all_products_count == 0 -%}
+                              {%- continue -%}
+                            {%- endif -%}
                             <li><a href="{{ third.url }}">{{ third.title | escape }}</a></li>
                           {%- endfor -%}
                         </ul>

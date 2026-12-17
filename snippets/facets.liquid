@@ -136,13 +136,25 @@
                 endif
               %}
 
+              {%- comment -%}
+                Хамелеон: the technical filters (voltage, power, diameter, thread ...) start folded, so the list is not a wall
+                of 12 open groups. Подкатегория, Вид, Марка, Наличност and Цена stay open, and so does any group in use.
+              {%- endcomment -%}
+              {%- liquid
+                assign hm_group_open = true
+                if filter.param_name contains 'filter.p.m.custom.' and filter.active_values.size == 0
+                  unless filter.param_name contains 'podkategoriya' or filter.param_name contains 'custom.vid'
+                    assign hm_group_open = false
+                  endunless
+                endif
+              -%}
               {% case filter.type %}
                 {% when 'boolean', 'list' %}
                   <details
                     id="Details-{{ filter.param_name | escape }}-{{ section.id }}"
                     class="{% if filter_type == 'horizontal' %}disclosure-has-popup facets__disclosure{% else %} facets__disclosure-vertical{% endif %} js-filter"
                     data-index="{{ forloop.index }}"
-                    {% if filter_type == 'vertical' %}
+                    {% if filter_type == 'vertical' and hm_group_open %}
                       open
                     {% endif %}
                   >
