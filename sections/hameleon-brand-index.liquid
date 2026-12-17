@@ -5,8 +5,10 @@
   - One grid of brand cards: the logo asset brand-<handle>.webp (or of a shorter form of the name, so every
     »Raider …« line uses brand-raider and »WD-40 Specialist« uses brand-wd-40), else the name set as a wordmark. Letter chips and А–Я /
     »Най-много продукти« sorting filter and reorder the grid (hameleon-brands-page.js).
-  Each brand opens /collections/all filtered by that brand; the collection banner then shows
-  the brand name (sections/hameleon-collection-hero.liquid).
+  Each brand opens its Shopify vendor page /collections/vendors?q=<brand> (url_for_vendor). Not
+  /collections/all?filter.p.vendor=…: Shopify ignores filters on collections with more than 5,000 products,
+  so that link showed the whole catalogue. The collection banner shows the brand name and logo there
+  (sections/hameleon-collection-hero.liquid).
   Vendor »Хамелеон« (products without a known brand) is skipped.
 {%- endcomment -%}
 {%- liquid
@@ -18,7 +20,6 @@
       assign vfilter = f
     endif
   endfor
-  assign base_url = routes.all_products_collection_url | default: '/collections/all'
   assign skip = section.settings.skip_vendor | default: 'Хамелеон'
 -%}
 {{ 'hameleon-collection.css' | asset_url | stylesheet_tag }}
@@ -148,7 +149,7 @@
           assign len = name | size
         -%}
         <li data-hm-brand="{{ name | downcase | escape }}" data-letter="{{ bl }}" data-n="{{ b.count | default: 0 }}">
-          <a class="hm-brandx__card{% if logo == blank %} hm-brandx__card--word{% endif %}" href="{{ base_url }}?filter.p.vendor={{ name | url_encode }}">
+          <a class="hm-brandx__card{% if logo == blank %} hm-brandx__card--word{% endif %}" href="{{ name | url_for_vendor }}">
             <span class="hm-brandx__img">
               {%- if logo != blank -%}
                 <img src="{{ 'brand-' | append: logo | append: '.webp' | asset_url }}" alt="{{ name | escape }}" loading="lazy" decoding="async" width="140" height="56">

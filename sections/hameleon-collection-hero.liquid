@@ -55,38 +55,45 @@
   assign text_override = ''
   assign brand_logo = ''
   comment
-    Brand page: /collections/all filtered by exactly one brand (links from the »Марки« page).
-    The banner then shows the brand, its logo and its product count.
+    Brand page: the Shopify vendor page /collections/vendors?q=<brand> (links from the »Марки« page and the
+    search brand chips), or /collections/all filtered by exactly one brand (older links).
+    The banner then shows the brand, its logo, its product count and the crumb »Марки«.
   endcomment
-  if collection.handle == 'all'
+  assign brand_label = ''
+  if collection.handle == 'vendors'
+    assign brand_label = collection.title
+    assign count = collection.all_products_count | default: collection.products_count
+  elsif collection.handle == 'all'
     for f in collection.filters
       if f.param_name == 'filter.p.vendor' and f.active_values.size == 1
-        assign brand = f.active_values.first
-        assign title = brand.label
-        assign count = brand.count
-        assign vendors = ''
-        assign parent_label = 'Марки'
-        assign parent_link = section.settings.brands_url | default: '/pages/marki'
-        assign text_override = 'Всички продукти на ' | append: brand.label | append: ' в Хамелеон. Стеснете с филтрите или поръчайте направо.'
-        assign logos = ',3m,activatec,ada-instruments,agria,al-ko,alba-krapf,albatros,alfra,alkyton,althoff-kabeltechnik,altrad,amf,ansell,aotai,apolo-mea,asw,atg,august-friedberg,baak,baer,bahco,barth,basic,basic-skillco,baukraft,bds,belinka,berling,berner,blome,bmi,bolle,bosch,brateck,brennenstuhl,bulflex,burg-wachter,celt,ceresit,cfh,color-expert,colormark,compo,cyberbond,cynel,dasqua,decakila,dekorator,deufa,dewalt,diager,diewe,dolphin,dronco,dunlop,dupli-color,e-coll,edesso,egebant,ejendals,ekastu,elefant-tools,elektroda-zagreb,ergom,ernst,eschenbach,etanco,expandet,facom,fala,fino,fisch,fischer,fitt,fixdex,flo,floraworld,fortis,forum,freund-victoria,gadget,gardex,gedore,gesipa,gloria,grattec,grisport,gtv,gude,gutzeit,gvs,haemmerlin,hafu,hans-pfefferkorn,haromac,hazet,heco,hedi,hedue,helios,heller,helly-hansen,hidrotek,hogert,honeywell-kcl,hozelock,hultafors,ideal-standard,irion,jip,jokari,jsp,kana,karat,karbosan,katimex,kew,kirschen,klingspor,kneetek,knipex,kronen-hansa,kukko,kupper,kynko,lakprom,leifeld,leoch,licota,loctite,lordin,lowe,lund,lyra,macroza,magma,makalon,mapa,marinetech,markal,martor,masq,max4car,maxi-color,mefisto,meindl,mesto,metabo,metylan,mkt,moment,mosaikstein,motip,muba,nedo,neko,nes,nilson,nitras,nolle-profi-brush,norma-group,noveks,o-grill,olfa,opn-chemie,opta,otter,pebaro,peddinghaus,petec,pferd,physioderm,pica,picard,pilana,pipelife,polak,polet,polix,posamo,prep,presto,procraft,providus,puk,puma,raider,rennsteig,rev-ritter,ricota,riegler,rino,robbyrob,rota,rotor,s-b,sadu,sakar,sanitop-wingenroth,scangrip,scapa,schuller,sfit,showa,skidol,sks,smirdex,sola,soma-fix,soudal,stabila,stabilus,stahlwille,starmatrix,stomil-sanok,sun-fix,suprabeam,swissinno,terazid,teroson,tesa,topgarden,topmaster,topstrong,total,u-power,uk,univet,urko,varta,velcro,vesto,vibac,vitex,volkel,vorel,vormann,wadfow,wd-40,weidmuller,wera,whirlpower,wiha,wilke,wilpu,wkret,wolf-garten,wurth,yato,zvezda,'
-        # Same lookup as the »Марки« page (sections/hameleon-brand-index.liquid): whole handle, no dashes,
-        # first two words, first word.
-        assign bh = brand.label | remove: '™' | remove: '®' | handleize
-        assign bparts = bh | split: '-'
-        assign b2 = bparts[0] | append: '-' | append: bparts[1]
-        assign b2j = bparts[0] | append: bparts[1]
-        assign bj = bh | remove: '-'
-        assign btries = bh | append: ',' | append: bj | append: ',' | append: b2 | append: ',' | append: b2j | append: ',' | append: bparts[0] | split: ','
-        for t in btries
-          if t == blank
-            continue
-          endif
-          assign bk = ',' | append: t | append: ','
-          if logos contains bk
-            assign brand_logo = 'brand-' | append: t | append: '.webp'
-            break
-          endif
-        endfor
+        assign brand_label = f.active_values.first.label
+        assign count = f.active_values.first.count
+      endif
+    endfor
+  endif
+  if brand_label != blank
+    assign title = brand_label
+    assign vendors = ''
+    assign parent_label = 'Марки'
+    assign parent_link = section.settings.brands_url | default: '/pages/marki'
+    assign text_override = 'Всички продукти на ' | append: brand_label | append: ' в Хамелеон. Стеснете с филтрите или поръчайте направо.'
+    assign logos = ',3m,activatec,ada-instruments,agria,al-ko,alba-krapf,albatros,alfra,alkyton,althoff-kabeltechnik,altrad,amf,ansell,aotai,apolo-mea,asw,atg,august-friedberg,baak,baer,bahco,barth,basic,basic-skillco,baukraft,bds,belinka,berling,berner,blome,bmi,bolle,bosch,brateck,brennenstuhl,bulflex,burg-wachter,celt,ceresit,cfh,color-expert,colormark,compo,cyberbond,cynel,dasqua,decakila,dekorator,deufa,dewalt,diager,diewe,dolphin,dronco,dunlop,dupli-color,e-coll,edesso,egebant,ejendals,ekastu,elefant-tools,elektroda-zagreb,ergom,ernst,eschenbach,etanco,expandet,facom,fala,fino,fisch,fischer,fitt,fixdex,flo,floraworld,fortis,forum,freund-victoria,gadget,gardex,gedore,gesipa,gloria,grattec,grisport,gtv,gude,gutzeit,gvs,haemmerlin,hafu,hans-pfefferkorn,haromac,hazet,heco,hedi,hedue,helios,heller,helly-hansen,hidrotek,hogert,honeywell-kcl,hozelock,hultafors,ideal-standard,irion,jip,jokari,jsp,kana,karat,karbosan,katimex,kew,kirschen,klingspor,kneetek,knipex,kronen-hansa,kukko,kupper,kynko,lakprom,leifeld,leoch,licota,loctite,lordin,lowe,lund,lyra,macroza,magma,makalon,mapa,marinetech,markal,martor,masq,max4car,maxi-color,mefisto,meindl,mesto,metabo,metylan,mkt,moment,mosaikstein,motip,muba,nedo,neko,nes,nilson,nitras,nolle-profi-brush,norma-group,noveks,o-grill,olfa,opn-chemie,opta,otter,pebaro,peddinghaus,petec,pferd,physioderm,pica,picard,pilana,pipelife,polak,polet,polix,posamo,prep,presto,procraft,providus,puk,puma,raider,rennsteig,rev-ritter,ricota,riegler,rino,robbyrob,rota,rotor,s-b,sadu,sakar,sanitop-wingenroth,scangrip,scapa,schuller,sfit,showa,skidol,sks,smirdex,sola,soma-fix,soudal,stabila,stabilus,stahlwille,starmatrix,stomil-sanok,sun-fix,suprabeam,swissinno,terazid,teroson,tesa,topgarden,topmaster,topstrong,total,u-power,uk,univet,urko,varta,velcro,vesto,vibac,vitex,volkel,vorel,vormann,wadfow,wd-40,weidmuller,wera,whirlpower,wiha,wilke,wilpu,wkret,wolf-garten,wurth,yato,zvezda,'
+    # Same lookup as the »Марки« page (sections/hameleon-brand-index.liquid): whole handle, no dashes,
+    # first two words, first word.
+    assign bh = brand_label | remove: '™' | remove: '®' | handleize
+    assign bparts = bh | split: '-'
+    assign b2 = bparts[0] | append: '-' | append: bparts[1]
+    assign b2j = bparts[0] | append: bparts[1]
+    assign bj = bh | remove: '-'
+    assign btries = bh | append: ',' | append: bj | append: ',' | append: b2 | append: ',' | append: b2j | append: ',' | append: bparts[0] | split: ','
+    for t in btries
+      if t == blank
+        continue
+      endif
+      assign bk = ',' | append: t | append: ','
+      if logos contains bk
+        assign brand_logo = 'brand-' | append: t | append: '.webp'
+        break
       endif
     endfor
   endif
