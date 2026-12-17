@@ -1,75 +1,638 @@
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "hero": {
+      "type": "hameleon-hero-code",
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "tile-1": {
+          "type": "tile",
           "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
+            "icon": "power",
+            "label": "Електро­инструменти",
+            "link": "/collections/elektroinstrumenti"
           }
         },
-        "button": {
-          "type": "buttons",
+        "tile-2": {
+          "type": "tile",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "icon": "hand",
+            "label": "Ръчни",
+            "link": "/collections/ruchni-instrumenti"
+          }
+        },
+        "tile-3": {
+          "type": "tile",
+          "settings": {
+            "icon": "garden",
+            "label": "Градина",
+            "link": "/collections/gradina"
+          }
+        },
+        "tile-4": {
+          "type": "tile",
+          "settings": {
+            "icon": "tap",
+            "label": "Баня и ВиК",
+            "link": "/collections/banya-vik"
+          }
+        },
+        "tile-5": {
+          "type": "tile",
+          "settings": {
+            "icon": "lock",
+            "label": "Железария",
+            "link": "/collections/zhelezariya"
+          }
+        },
+        "tile-6": {
+          "type": "tile",
+          "settings": {
+            "icon": "compressor",
+            "label": "Пневматика",
+            "link": "/collections/pnevmatika"
           }
         }
       },
       "block_order": [
-        "heading",
-        "button"
+        "tile-1",
+        "tile-2",
+        "tile-3",
+        "tile-4",
+        "tile-5",
+        "tile-6"
       ],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "eyebrow": "Железария и бои · Велико Търново",
+        "heading": "Вашият цвят,",
+        "heading_highlight": "тониран за 30 минути.",
+        "text": "Над 2000 цвята Vitex и Motivo. Имате код? Напишете го.",
+        "wall_colors": "Blue Bliss|#0095AB\nAquadazzle|#217553\nZambia|#FE9A28\nPurple Hollyhock|#D771AF\nHappy Face|#FED426\nCherished One|#F89495\nJob's Tears|#00627E\nGlass Bottle|#96BC5E",
+        "search_label": "Код или име на цвят",
+        "search_placeholder": "Код или име, напр. 0851",
+        "search_button": "Търси",
+        "all_label": "или разгледайте всички цветове",
+        "trust_1": "Тониране за 30 мин",
+        "trust_2": "Магазин бул. България 21",
+        "trust_3": "Безплатна доставка над 100 €",
+        "tiles_title": "Инструменти и железария",
+        "tiles_text": "На склад във Велико Търново",
+        "tiles_link": "/collections/instrumenti"
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "how_it_works": {
+      "type": "hameleon-steps",
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "eyebrow": "Как работи",
+        "heading": "Три стъпки до новия цвят",
+        "step_1_title": "Изберете цвят",
+        "step_1_text": "От каталога онлайн или по код, който вече имате.",
+        "step_2_title": "Изчислете количеството",
+        "step_2_text": "Квадратура, ръце и разходна норма. Без излишни кофи.",
+        "step_3_title": "Поръчайте онлайн",
+        "step_3_text": "Добавете боята в количката с кода на цвета. В магазина е готова до 30 минути в работно време, с куриер пристига за 1–3 работни дни."
       }
+    },
+    "calculator": {
+      "type": "hameleon-calculator",
+      "settings": {
+        "eyebrow": "Калкулатор",
+        "heading": "Колко боя ми трябва?",
+        "text": "Изберете боята, въведете квадратурата и вижте точно колко литра и кои опаковки Ви трябват.",
+        "default_coats": "2",
+        "warning": "<p><strong>Важно!</strong> По технология преди всяка боя трябва да има <strong>грунд</strong> и да се минат <strong>две ръце</strong>.</p>",
+        "footnote": "Разходната норма зависи от основата. Проверяваме сметката и на щанда.",
+        "padding_top": 48,
+        "padding_bottom": 48
+      },
+      "blocks": {
+        "product-1": {
+          "type": "product",
+          "settings": {
+            "category": "interior",
+            "name": "Vitex Vi",
+            "class": "Нисък клас",
+            "pack_litres": "3",
+            "pack_sqm": "19",
+            "sizes": "3, 9, 15",
+            "note": "Само бяло",
+            "tintable": false,
+            "product": "vitex-vi-interiorna-boya"
+          }
+        },
+        "product-2": {
+          "type": "product",
+          "settings": {
+            "category": "interior",
+            "name": "Vitex Vipol",
+            "class": "Средно-нисък клас",
+            "pack_litres": "1",
+            "pack_sqm": "9",
+            "sizes": "3, 9, 15",
+            "note": "Само бяло",
+            "tintable": false,
+            "product": "vitex-vipol-interiorna-boya"
+          }
+        },
+        "product-3": {
+          "type": "product",
+          "settings": {
+            "category": "interior",
+            "name": "Vitex Vito",
+            "class": "Среден клас",
+            "pack_litres": "1",
+            "pack_sqm": "11",
+            "sizes": "1, 3, 9, 15",
+            "white_sizes": "15",
+            "product": "vitex-vito-interiorna-boya"
+          }
+        },
+        "product-4": {
+          "type": "product",
+          "settings": {
+            "category": "interior",
+            "name": "Vitex Aspire",
+            "class": "Средно-висок клас",
+            "pack_litres": "1",
+            "pack_sqm": "12",
+            "sizes": "1, 3, 10",
+            "product": "vitex-aspire-interiorna-boya"
+          }
+        },
+        "product-5": {
+          "type": "product",
+          "settings": {
+            "category": "interior",
+            "name": "Vitex Classic",
+            "class": "Висок клас",
+            "pack_litres": "1",
+            "pack_sqm": "15",
+            "sizes": "1, 3, 10",
+            "product": "vitex-classic-interiorna-boya"
+          }
+        },
+        "product-6": {
+          "type": "product",
+          "settings": {
+            "category": "interior",
+            "name": "Vitex Kitchen & Bath",
+            "class": "Антибактериална",
+            "pack_litres": "1",
+            "pack_sqm": "14",
+            "sizes": "1, 3",
+            "note": "Кухня и баня",
+            "product": "vitex-kitchen-bath-interiorna-boya"
+          }
+        },
+        "product-7": {
+          "type": "product",
+          "settings": {
+            "category": "exterior",
+            "name": "Vitex Vito Acrylic",
+            "class": "Среден клас",
+            "pack_litres": "1",
+            "pack_sqm": "11",
+            "sizes": "1, 3, 9",
+            "product": "vitex-vito-acrylic-fasadna-boya"
+          }
+        },
+        "product-8": {
+          "type": "product",
+          "settings": {
+            "category": "exterior",
+            "name": "Vitex Acrylan",
+            "class": "Висок клас",
+            "pack_litres": "1",
+            "pack_sqm": "15",
+            "sizes": "1, 3, 10",
+            "product": "vitex-acrylan-fasadna-boya"
+          }
+        },
+        "product-9": {
+          "type": "product",
+          "settings": {
+            "category": "plaster",
+            "name": "Vitex Motivo Silver",
+            "class": "База",
+            "pack_litres": "0.905",
+            "pack_sqm": "9.05",
+            "sizes": "0.905, 2.715",
+            "product": "vitex-motivo-silver-dekorativna-mazilka"
+          }
+        },
+        "product-10": {
+          "type": "product",
+          "settings": {
+            "category": "plaster",
+            "name": "Vitex Motivo Gold",
+            "class": "База",
+            "pack_litres": "0.905",
+            "pack_sqm": "9.05",
+            "sizes": "0.905, 2.715",
+            "product": "vitex-motivo-gold-dekorativna-mazilka"
+          }
+        },
+        "product-11": {
+          "type": "product",
+          "settings": {
+            "category": "plaster",
+            "name": "Vitex Motivo Titanium",
+            "class": "База",
+            "pack_litres": "0.905",
+            "pack_sqm": "9.05",
+            "sizes": "0.905, 2.715",
+            "product": "vitex-motivo-titanium-dekorativna-mazilka"
+          }
+        }
+      },
+      "block_order": [
+        "product-1",
+        "product-2",
+        "product-3",
+        "product-4",
+        "product-5",
+        "product-6",
+        "product-7",
+        "product-8",
+        "product-9",
+        "product-10",
+        "product-11"
+      ]
+    },
+    "numbers": {
+      "type": "hameleon-stats",
+      "settings": {},
+      "blocks": {
+        "stat-1": {
+          "type": "stat",
+          "settings": {
+            "number": 2016,
+            "unit": "цвята",
+            "label": "в двата каталога Vitex, тонирани на място"
+          }
+        },
+        "stat-2": {
+          "type": "stat",
+          "settings": {
+            "number": 30,
+            "unit": "мин",
+            "label": "докато боята е тонирана и готова в магазина"
+          }
+        },
+        "stat-3": {
+          "type": "stat",
+          "settings": {
+            "number": 7,
+            "unit": "дни",
+            "label": "пазим готовата поръчка за Вас"
+          }
+        },
+        "stat-4": {
+          "type": "stat",
+          "settings": {
+            "number": 24,
+            "unit": "/ 7",
+            "label": "поръчвате онлайн, когато Ви е удобно"
+          }
+        }
+      },
+      "block_order": [
+        "stat-1",
+        "stat-2",
+        "stat-3",
+        "stat-4"
+      ]
+    },
+    "plasters": {
+      "type": "hameleon-plasters",
+      "settings": {
+        "eyebrow": "Декоративни мазилки",
+        "heading": "Стена, която спира погледа",
+        "text": "Motivo дава метален блясък и дълбочина, които боята не може. 124 цвята в три бази (Silver, Gold и Titanium), всеки от истинска мостра. Вижте ги и на живо в магазина.",
+        "point_1": "Мостри на живо на щанда",
+        "point_2": "Тониране във всеки цвят",
+        "point_3": "Съвет как се полага",
+        "button_label": "Вижте 124-те цвята Motivo"
+      },
+      "blocks": {
+        "finish-1": {
+          "type": "finish",
+          "settings": {
+            "name": "Motivo Gold G-001",
+            "texture": "gold",
+            "code": "G-001"
+          }
+        },
+        "finish-2": {
+          "type": "finish",
+          "settings": {
+            "name": "Motivo Silver S-012",
+            "texture": "silver",
+            "code": "S-012"
+          }
+        },
+        "finish-3": {
+          "type": "finish",
+          "settings": {
+            "name": "Motivo Titanium T-007",
+            "texture": "titanium",
+            "code": "T-007"
+          }
+        },
+        "finish-4": {
+          "type": "finish",
+          "settings": {
+            "name": "Motivo Silver S-050",
+            "texture": "motivo",
+            "code": "S-050"
+          }
+        }
+      },
+      "block_order": [
+        "finish-1",
+        "finish-2",
+        "finish-3",
+        "finish-4"
+      ]
+    },
+    "store": {
+      "type": "hameleon-store-card",
+      "settings": {
+        "eyebrow": "Магазинът",
+        "page_link_label": "Как да ни намерите",
+        "color_scheme": "scheme-1",
+        "padding_top": 56,
+        "padding_bottom": 64
+      }
+    },
+    "cta": {
+      "type": "hameleon-cta",
+      "settings": {
+        "heading": "Поръчайте сега. Боята е готова след 30 минути.",
+        "text": "Боята, тонирана по Вашия код, е готова за взимане до 30 минути. С куриер всичко пристига за 1–3 работни дни.",
+        "button_label_1": "Изберете цвят",
+        "button_label_2": "Обадете се: 089 500 10 44"
+      }
+    },
+    "promo_slider": {
+      "type": "hameleon-slider",
+      "settings": {
+        "label": "Промоции",
+        "interval": 6,
+        "padding_top": 16,
+        "padding_bottom": 16
+      },
+      "blocks": {
+        "slide-fan": {
+          "type": "offer",
+          "settings": {
+            "eyebrow": "Каталог с мостри",
+            "title": "Мострите са безплатни с боята",
+            "text": "Вземете каталога с мостри за 20 €. Връщаме ги от първата Ви боя.",
+            "button_label": "Поръчайте каталога",
+            "link": "/products/katalog-mostri-vitex",
+            "badge": "−20 €",
+            "badge_note": "от боята",
+            "style": "green",
+            "art": "fan"
+          }
+        },
+        "slide-dewalt": {
+          "type": "image",
+          "settings": {
+            "asset": "hm-brand-dewalt.jpg",
+            "position": "left",
+            "alt": "DeWALT електроинструменти",
+            "link": "/collections/elektroinstrumenti"
+          }
+        },
+        "slide-tint": {
+          "type": "offer",
+          "settings": {
+            "eyebrow": "Тониране на място",
+            "title": "Поръчайте онлайн. Боята е готова до 30 минути.",
+            "text": "Изберете цвят от над 2000 нюанса Vitex. Ние я тонираме и я държим 7 дни в магазина.",
+            "button_label": "Изберете цвят",
+            "link": "/pages/katalog-tsvetove",
+            "badge": "30 мин",
+            "badge_note": "и е готова",
+            "style": "dark",
+            "art": "tins"
+          }
+        },
+        "slide-total": {
+          "type": "image",
+          "settings": {
+            "asset": "hm-brand-total.jpg",
+            "position": "center",
+            "alt": "TOTAL инструменти",
+            "link": "/collections/elektroinstrumenti"
+          }
+        }
+      },
+      "block_order": [
+        "slide-fan",
+        "slide-dewalt",
+        "slide-tint",
+        "slide-total"
+      ]
+    },
+    "all_categories": {
+      "type": "hameleon-all-categories",
+      "settings": {
+        "eyebrow": "Каталог",
+        "heading": "Всичко за ремонта, в 12 категории",
+        "all_label": "Целият каталог",
+        "subs_to_show": 3,
+        "go_label": "Разгледайте",
+        "padding_top": 48,
+        "padding_bottom": 32
+      },
+      "blocks": {
+        "cat-1": {
+          "type": "category",
+          "settings": {
+            "title": "Бои и тониране",
+            "icon": "paint",
+            "image": "shopify://shop_images/photo-1562259949-e8e7689d7828.jpg",
+            "link": "/pages/katalog-tsvetove",
+            "subs": "Интериорни бои, Фасадни бои, Грундове"
+          }
+        },
+        "cat-2": {
+          "type": "category",
+          "settings": {
+            "title": "Декоративни мазилки",
+            "icon": "plaster",
+            "image": "shopify://shop_images/photo-1768839725085-829e6ac7ac26.jpg",
+            "link": "/pages/katalog-tsvetove?tab=motivo",
+            "subs": "Motivo Silver, Motivo Gold, Motivo Titanium"
+          }
+        },
+        "cat-3": {
+          "type": "category",
+          "settings": {
+            "title": "Електро­инструменти",
+            "icon": "power",
+            "image": "shopify://shop_images/photo-1572981779307-38b8cabb2407.jpg",
+            "collection": "elektroinstrumenti"
+          }
+        },
+        "cat-4": {
+          "type": "category",
+          "settings": {
+            "title": "Ръчни инструменти",
+            "icon": "hand",
+            "image": "shopify://shop_images/photo-1503789146722-cf137a3c0fea.jpg",
+            "collection": "ruchni-instrumenti"
+          }
+        },
+        "cat-5": {
+          "type": "category",
+          "settings": {
+            "title": "Градина",
+            "icon": "garden",
+            "image": "shopify://shop_images/photo-1526381805515-3fec2d69e7cc.jpg",
+            "collection": "gradina"
+          }
+        },
+        "cat-6": {
+          "type": "category",
+          "settings": {
+            "title": "Пневматика и компресори",
+            "icon": "kit",
+            "image": "shopify://shop_images/photo-1787939060968-2a385b670fa1.jpg",
+            "collection": "pnevmatika"
+          }
+        },
+        "cat-7": {
+          "type": "category",
+          "settings": {
+            "title": "Генератори",
+            "icon": "battery",
+            "image": "shopify://shop_images/photo-1700318092011-6e4666e94ab5.jpg",
+            "collection": "generatori",
+            "text": "Генератори за дома, обекта и вилата."
+          }
+        },
+        "cat-8": {
+          "type": "category",
+          "settings": {
+            "title": "Консумативи и предпазни",
+            "icon": "grinder",
+            "image": "shopify://shop_images/photo-1598302936625-6075fbd98dd7.jpg",
+            "collection": "konsumativi"
+          }
+        },
+        "cat-9": {
+          "type": "category",
+          "settings": {
+            "title": "Автосервиз",
+            "icon": "truck",
+            "image": "shopify://shop_images/photo-1619642751034-765dfdf7c58e.jpg",
+            "collection": "avtoservis"
+          }
+        },
+        "cat-10": {
+          "type": "category",
+          "settings": {
+            "title": "Железария и електро",
+            "icon": "fasteners",
+            "image": "shopify://shop_images/photo-1564226591723-659ff3852b2a.jpg",
+            "collection": "zhelezariya"
+          }
+        },
+        "cat-11": {
+          "type": "category",
+          "settings": {
+            "title": "Баня и ВиК",
+            "icon": "house",
+            "image": "shopify://shop_images/photo-1585704032915-c3400ca199e7.jpg",
+            "collection": "banya-vik",
+            "text": "Смесители, тръби, фитинги и всичко за банята и водопровода."
+          }
+        },
+        "cat-12": {
+          "type": "category",
+          "settings": {
+            "title": "Бояджийски инструменти",
+            "icon": "swatch",
+            "image": "shopify://shop_images/photo-1513364776144-60967b0f800f.jpg",
+            "collection": "boyadzhiyski-instrumenti"
+          }
+        }
+      },
+      "block_order": [
+        "cat-1",
+        "cat-2",
+        "cat-3",
+        "cat-4",
+        "cat-5",
+        "cat-6",
+        "cat-7",
+        "cat-8",
+        "cat-9",
+        "cat-10",
+        "cat-11",
+        "cat-12"
+      ]
+    },
+    "showcase": {
+      "type": "hameleon-showcase",
+      "blocks": {
+        "tab_1": {
+          "type": "tab",
+          "settings": {
+            "source": "collection",
+            "label": "Електро­инструменти",
+            "icon": "power",
+            "collection": "elektroinstrumenti"
+          }
+        },
+        "tab_2": {
+          "type": "tab",
+          "settings": {
+            "source": "collection",
+            "label": "Ръчни",
+            "icon": "hand",
+            "collection": "ruchni-instrumenti"
+          }
+        },
+        "tab_3": {
+          "type": "tab",
+          "settings": {
+            "source": "collection",
+            "label": "Градина",
+            "icon": "garden",
+            "collection": "gradina"
+          }
+        },
+        "tab_4": {
+          "type": "tab",
+          "settings": {
+            "source": "newest",
+            "label": "Нови",
+            "icon": "plus"
+          }
+        }
+      },
+      "block_order": [
+        "tab_1",
+        "tab_2",
+        "tab_3",
+        "tab_4"
+      ],
+      "settings": {}
     }
   },
   "order": [
-    "image_banner",
-    "featured_collection"
+    "hero",
+    "promo_slider",
+    "all_categories",
+    "showcase",
+    "how_it_works",
+    "calculator",
+    "plasters",
+    "numbers",
+    "store",
+    "cta"
   ]
 }

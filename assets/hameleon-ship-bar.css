@@ -1,0 +1,280 @@
+/* "X € до безплатна доставка" bar (snippets/hameleon-ship-bar.liquid). Motion is transform/opacity only. */
+
+.hm-ship {
+  --hm-ship-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  display: block;
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 2rem;
+  padding: 1.4rem 1.6rem 1.2rem;
+  border: 0.1rem solid var(--hm-border);
+  border-radius: var(--hm-radius-lg);
+  background: linear-gradient(180deg, #f2faf6, #ffffff 75%);
+  box-shadow: 0 0.6rem 1.8rem rgba(26, 28, 30, 0.06);
+  color: var(--hm-text);
+  font-family: var(--hm-font-body);
+  text-align: left;
+}
+
+.hm-ship--popup {
+  margin: 0.4rem 0 1.4rem;
+  padding: 1.2rem 1.4rem 1rem;
+  box-shadow: none;
+}
+
+.hm-ship--drawer {
+  margin: 0 0 1.2rem;
+}
+
+.hm-ship__head {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.hm-ship__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.8rem;
+  height: 3.8rem;
+  border-radius: 50%;
+  background: var(--hm-gradient-deep);
+  color: #fff;
+}
+
+.hm-ship__msg {
+  margin: 0;
+  color: var(--hm-text-strong);
+  font-family: var(--hm-font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.hm-ship__msg strong {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hm-ship__grad {
+  background: var(--hm-gradient-deep);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 800;
+}
+
+/* Track: rail clips the paint stripe; the lane carries the roller so it can stick out of the rail. */
+.hm-ship__track {
+  position: relative;
+  height: 1.2rem;
+  margin: 1.6rem 1.1rem 0 0;
+}
+
+.hm-ship__rail {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--hm-radius-pill);
+  background: var(--hm-surface-sunken);
+  box-shadow: inset 0 0.1rem 0.3rem rgba(26, 28, 30, 0.12);
+}
+
+.hm-ship__fill,
+.hm-ship__lane {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc((var(--p, 0) - 100) * 1%));
+  transition: transform 1.1s var(--hm-ship-ease);
+  will-change: transform;
+}
+
+.hm-ship__fill {
+  overflow: hidden;
+  border-radius: var(--hm-radius-pill);
+  background: linear-gradient(90deg, #19a54a, #00aac1);
+}
+
+.hm-ship__sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.55) 45%, transparent 70%);
+  transform: translateX(-100%);
+}
+
+.hm-ship__lane {
+  pointer-events: none;
+}
+
+.hm-ship__knob {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--hm-primary);
+  box-shadow: 0 0.2rem 0.8rem rgba(26, 28, 30, 0.22), 0 0 0 0.2rem rgba(25, 165, 74, 0.25);
+  transform: translate(50%, -50%);
+}
+
+.hm-ship__check {
+  display: none;
+}
+
+.hm-ship__scale {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.8rem 0 0;
+  color: var(--hm-text-muted);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hm-ship__goal {
+  color: var(--hm-text-strong);
+}
+
+.hm-ship__note {
+  margin: 0.8rem 0 0;
+  color: var(--hm-text-muted);
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+/* Free: full stripe, white check on green, a glow. */
+.hm-ship[data-state='free'] {
+  border-color: rgba(25, 165, 74, 0.45);
+}
+
+.hm-ship[data-state='free'] .hm-ship__knob {
+  background: var(--hm-primary);
+  color: #fff;
+}
+
+.hm-ship[data-state='free'] .hm-ship__roller { display: none; }
+.hm-ship[data-state='free'] .hm-ship__check { display: block; }
+.hm-ship[data-state='free'] .hm-ship__goal { color: var(--hm-primary); }
+
+/* Over the weight limit: hatched grey stripe, no roller. */
+.hm-ship[data-state='heavy'] {
+  border-color: #e7c79c;
+  background: linear-gradient(180deg, #fdf6ec, #ffffff 75%);
+}
+
+.hm-ship[data-state='heavy'] .hm-ship__icon {
+  background: #8a4b00;
+}
+
+.hm-ship[data-state='heavy'] .hm-ship__fill {
+  background: repeating-linear-gradient(135deg, #d9c3a3 0 0.6rem, #ecdcc4 0.6rem 1.2rem);
+}
+
+.hm-ship[data-state='heavy'] .hm-ship__knob,
+.hm-ship[data-state='heavy'] .hm-ship__scale {
+  display: none;
+}
+
+/* Paint drops that fly out of the roller when the goal is reached. */
+.hm-ship__burst {
+  position: absolute;
+  inset: 50% auto auto 50%;
+}
+
+.hm-ship__burst i {
+  position: absolute;
+  top: -0.45rem;
+  left: -0.45rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: #19a54a;
+  opacity: 0;
+}
+
+.hm-ship__burst i:nth-child(4n + 2) { background: #00aac1; }
+.hm-ship__burst i:nth-child(4n + 3) { background: #f2b705; }
+.hm-ship__burst i:nth-child(4n + 4) { background: #e0457b; }
+
+/* Before the script runs the stripe stays empty, so it can grow from where it was. */
+hm-ship-bar:not(:defined) .hm-ship__fill,
+hm-ship-bar:not(:defined) .hm-ship__lane {
+  transform: translateX(-100%);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hm-ship__sheen {
+    animation: hm-ship-sheen 2.8s 1.2s ease-in-out infinite;
+  }
+
+  .hm-ship[data-state='heavy'] .hm-ship__sheen {
+    animation: none;
+  }
+
+  .hm-ship[data-state='progress'] .hm-ship__roller,
+  .hm-ship[data-state='close'] .hm-ship__roller {
+    animation: hm-ship-roll 1.4s ease-in-out infinite;
+  }
+
+  .hm-ship[data-state='close'] .hm-ship__knob {
+    animation: hm-pulse 1.8s ease-out infinite;
+  }
+
+  .hm-ship.is-celebrate .hm-ship__burst i {
+    animation: hm-ship-drop 0.9s var(--hm-ship-ease) forwards;
+    animation-delay: 0.9s;
+  }
+
+  .hm-ship.is-celebrate .hm-ship__knob {
+    animation: hm-ship-pop 0.5s 0.9s var(--hm-ship-ease) both;
+  }
+
+  .hm-ship.is-celebrate .hm-ship__icon {
+    animation: hm-ship-pop 0.5s 0.9s var(--hm-ship-ease) both;
+  }
+}
+
+@keyframes hm-ship-sheen {
+  0% { transform: translateX(-100%); }
+  45%, 100% { transform: translateX(100%); }
+}
+
+@keyframes hm-ship-roll {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg) translateY(-1px); }
+}
+
+@keyframes hm-ship-pop {
+  0% { scale: 0.6; }
+  60% { scale: 1.2; }
+  100% { scale: 1; }
+}
+
+@keyframes hm-ship-drop {
+  0% { opacity: 1; transform: rotate(calc(var(--i) * 30deg)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: rotate(calc(var(--i) * 30deg)) translateY(-4.4rem) scale(0.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-ship__fill,
+  .hm-ship__lane {
+    transition: none;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .hm-ship--page {
+    padding: 1.8rem 2.2rem 1.4rem;
+  }
+
+  .hm-ship--page .hm-ship__msg {
+    font-size: 1.7rem;
+  }
+}

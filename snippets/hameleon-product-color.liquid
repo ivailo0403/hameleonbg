@@ -1,0 +1,128 @@
+{%- comment -%}
+  Хамелеон: the colour box above "Add to cart" on a paint product page.
+  The chosen colour goes into the product form as line-item properties (Цвят, Каталог, _hex),
+  so the order shows the code. For tintable paint, "Add to cart" asks for a colour first.
+  The colour comes from the studio on the same page (a "hameleon:color" event), from ?color= or
+  from the code typed here. Paints tagged "без тониране" get no box.
+  Accepts:
+  - product: {Object} the product
+  - product_form_id: {String} the id of the product form
+  - block: {Object} the main-product block
+{%- endcomment -%}
+{%- liquid
+  assign title_down = product.title | downcase
+  assign type_down = product.type | downcase
+  assign catalogue = block.settings.catalogue
+  if catalogue == 'auto' or catalogue == blank
+    assign catalogue = 'vitex'
+    if title_down contains 'мазилк' or type_down contains 'мазилк'
+      assign catalogue = 'motivo'
+    endif
+  endif
+  assign catalogue_url = settings.hm_catalogue_page | default: '/pages/katalog-tsvetove'
+
+  comment
+    Motivo bases each have their own colours: Silver S-…, Gold G-…, Titanium T-….
+  endcomment
+  assign base = ''
+  assign base_prefix = ''
+  if catalogue == 'motivo'
+    if title_down contains 'silver' or title_down contains 'сребр'
+      assign base = 'silver'
+      assign base_prefix = 'S'
+    elsif title_down contains 'gold' or title_down contains 'злат'
+      assign base = 'gold'
+      assign base_prefix = 'G'
+    elsif title_down contains 'titan' or title_down contains 'титан'
+      assign base = 'titanium'
+      assign base_prefix = 'T'
+    endif
+  endif
+
+  comment
+    Sizes this product is sold in only white (e.g. Vito 15 л): their variant ids go to the box,
+    which then sends the line as white instead of asking for a colour.
+  endcomment
+  assign white_sizes = ''
+  assign white_lines = block.settings.white_only | newline_to_br | split: '<br />'
+  for line in white_lines
+    assign parts = line | split: ':'
+    assign line_handle = parts[0] | strip
+    if line_handle == product.handle and parts[1] != blank
+      assign white_sizes = parts[1] | strip
+    endif
+  endfor
+  assign white_ids = ''
+  if white_sizes != blank
+    assign sizes = white_sizes | split: ','
+    for v in product.variants
+      assign v_litres = v.title | downcase | remove: 'л' | remove: 'l' | replace: ',', '.' | strip
+      for size in sizes
+        assign size_clean = size | strip
+        if v_litres == size_clean
+          assign white_ids = white_ids | append: v.id | append: ','
+        endif
+      endfor
+    endfor
+  endif
+-%}
+{%- unless product.tags contains 'без тониране' -%}
+  <script src="{{ 'hameleon-colors.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'hameleon-product-color.js' | asset_url }}" defer="defer"></script>
+  <hameleon-product-color
+    class="hm-pcol"
+    data-form="{{ product_form_id }}"
+    data-catalogue="{{ catalogue }}"
+    data-catalogue-url="{{ catalogue_url }}"
+    {% if base != blank %}data-base="{{ base }}"{% endif %}
+    data-motivo-base="{{ 'hm-mz-ss-001.jpg' | asset_url }}"
+    {% if block.settings.required %}data-required{% endif %}
+    {% if white_ids != blank %}data-white-variants="{{ white_ids }}" data-variant="{{ product.selected_or_first_available_variant.id }}"{% endif %}
+    {{ block.shopify_attributes }}
+  >
+    <input type="hidden" name="properties[Цвят]" value="" form="{{ product_form_id }}" data-prop="color" disabled>
+    <input type="hidden" name="properties[Каталог]" value="" form="{{ product_form_id }}" data-prop="catalogue" disabled>
+    <input type="hidden" name="properties[_hex]" value="" form="{{ product_form_id }}" data-prop="hex" disabled>
+
+    <div class="hm-pcol__card" data-card>
+      <span class="hm-pcol__chip" data-chip aria-hidden="true"></span>
+      <span class="hm-pcol__text">
+        <span class="hm-pcol__label">Цвят за тониране{% if catalogue == 'motivo' %} · Motivo{% else %} · Vitex{% endif %}</span>
+        <strong class="hm-pcol__name" data-name>Не е избран</strong>
+      </span>
+      <a class="hm-pcol__open" href="{{ catalogue_url }}{% if catalogue == 'motivo' %}?tab=motivo{% if base != blank %}&base={{ base }}{% endif %}{% endif %}" data-open>
+        {%- render 'hameleon-icon', icon: 'swatch' -%}<span data-open-label>Изберете</span>
+      </a>
+    </div>
+
+    <form class="hm-pcol__code" data-code-form novalidate>
+      <label class="visually-hidden" for="HmPcolCode-{{ block.id }}">Код на цвета</label>
+      <input
+        id="HmPcolCode-{{ block.id }}"
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        maxlength="20"
+        placeholder="{% if catalogue == 'motivo' %}Код, напр. {{ base_prefix | default: 'S' }}-012{% else %}Код от всеки каталог{% endif %}"
+        data-code-input
+      >
+      <button type="submit" class="hm-pcol__apply">Приложи</button>
+    </form>
+    <p class="hm-pcol__msg" data-msg role="status" hidden></p>
+    <button type="button" class="hm-pcol__other" data-as-custom hidden></button>
+    {%- unless catalogue == 'motivo' -%}
+      <button type="button" class="hm-pcol__white" data-white-pick>
+        <span class="hm-pcol__white-dot" aria-hidden="true"></span>
+        <span>Без тониране? <strong>Купете я бяла</strong></span>
+      </button>
+    {%- endunless -%}
+    <a class="hm-pcol__deck" href="#katalog-mostri">{%- render 'hameleon-icon', icon: 'swatch' -%}<span>Не сте сигурни за цвета? <strong>Каталог с мостри</strong>, а парите се връщат с боята.</span></a>
+
+    {%- comment -%} Shown after a colour is picked further down the page: takes the visitor back to "Add to cart". {%- endcomment -%}
+    <button type="button" class="hm-pcol-float" data-float hidden>
+      <span class="hm-pcol-float__chip" data-float-chip aria-hidden="true"></span>
+      <span class="hm-pcol-float__text"><small>Избран цвят</small><strong data-float-name></strong></span>
+      <span class="hm-pcol-float__go">Към поръчката <span aria-hidden="true">↑</span></span>
+    </button>
+  </hameleon-product-color>
+{%- endunless -%}

@@ -1,6 +1,7 @@
 <!doctype html>
 <html class="js" lang="{{ request.locale.iso_code }}">
   <head>
+    <meta name="facebook-domain-verification" content="mwohg6401b2dtsn3rfg71v0827hxcs">
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,18 +16,7 @@
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
 
-    <title>
-      {{ page_title }}
-      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
-      {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
-    </title>
-
-    {% if page_description %}
-      <meta name="description" content="{{ page_description | escape }}">
-    {% endif %}
-
-    {% render 'meta-tags' %}
+    {% render 'hameleon-seo' %}
 
     <script type="module">
       import * as StandardEvents from 'https://cdn.shopify.com/storefront/standard-events.js';
@@ -279,6 +269,8 @@
     {% endstyle %}
 
     {{ 'base.css' | asset_url | stylesheet_tag }}
+    {% render 'hameleon-head' %}
+    {% render 'hameleon-search-words' %}
     <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
 
     {%- if settings.cart_type == 'drawer' -%}
@@ -329,6 +321,8 @@
     {%- if settings.cart_type == 'drawer' -%}
       {%- render 'cart-drawer' -%}
     {%- endif -%}
+
+    {%- render 'hameleon-pro-bar' -%}
 
     {% sections 'header-group' %}
 
@@ -401,5 +395,37 @@
     {%- if settings.cart_type == 'drawer' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
+    {%- render 'hameleon-signup' -%}
+    {%- if request.path contains '/policies/privacy-policy' -%}
+      <script>
+        document.querySelectorAll('.shopify-policy__title h1, h1').forEach(function (h) {
+          h.textContent = h.textContent.replace('повелителност', 'поверителност');
+        });
+      </script>
+    {%- endif -%}
+    <script>
+      /* Хамелеон: supplier-warehouse stock tooltip (snippets/hameleon-supplier-stock.liquid). Tap opens/closes, tap elsewhere or Esc closes. */
+      (function () {
+        function closeAll(except) {
+          document.querySelectorAll('[data-hm-ext].is-open').forEach(function (el) {
+            if (el === except) return;
+            el.classList.remove('is-open');
+            el.querySelector('button').setAttribute('aria-expanded', 'false');
+          });
+        }
+        document.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-hm-ext] > button');
+          var box = btn && btn.parentElement;
+          closeAll(box);
+          if (!box) return;
+          e.preventDefault();
+          var open = box.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeAll(null);
+        });
+      })();
+    </script>
   </body>
 </html>

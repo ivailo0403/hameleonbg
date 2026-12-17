@@ -1,0 +1,315 @@
+/*
+ * Хамелеон: paint product page. Assign it to paint products (product → Theme template → paint).
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "hm_meta": {
+          "type": "hm_tool_meta",
+          "settings": {
+            "show_sku": false
+          }
+        },
+        "title": {
+          "type": "title"
+        },
+        "hm_chips": {
+          "type": "hm_tool_chips",
+          "settings": {
+            "paint": true
+          }
+        },
+        "hm_open": {
+          "type": "hm_card_open",
+          "settings": {
+            "show_stock": true,
+            "stock_text": "Тонираме до 30 минути"
+          }
+        },
+        "price": {
+          "type": "price"
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "picker_type": "button",
+            "swatch_shape": "circle"
+          }
+        },
+        "hameleon_color": {
+          "type": "hameleon_color",
+          "settings": {
+            "catalogue": "auto",
+            "required": true,
+            "white_only": "vitex-vito-interiorna-boya: 15"
+          }
+        },
+        "quantity_selector": {
+          "type": "quantity_selector"
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": false,
+            "show_gift_card_recipient": true
+          }
+        },
+        "hm_close": {
+          "type": "hm_card_close",
+          "settings": {}
+        },
+        "hm_ways": {
+          "type": "hm_tool_ways",
+          "settings": {
+            "show_viber": true,
+            "viber_label": "Въпрос за цвета? Пишете ни във Viber",
+            "sticky_bar": true,
+            "way_1_title": "Вземете от магазина",
+            "way_1_text": "Безплатно, бул. „България“ 21. Тонираме по Вашия код до 30 минути в работно време.",
+            "way_2_title": "Куриер до адрес или офис",
+            "way_2_text": "Еконт или Спиди, 1–3 работни дни. Безплатно над [min] €.",
+            "way_3_title": "Плащане",
+            "way_3_text": "Тонираната боя се плаща при поръчката – с карта или с банков превод. В магазина – в брой или с карта."
+          }
+        },
+        "description": {
+          "type": "description"
+        },
+        "share": {
+          "type": "share",
+          "settings": {
+            "share_label": "Споделете"
+          }
+        }
+      },
+      "block_order": [
+        "hm_meta",
+        "title",
+        "hm_chips",
+        "hm_open",
+        "price",
+        "variant_picker",
+        "hameleon_color",
+        "quantity_selector",
+        "buy_buttons",
+        "hm_close",
+        "hm_ways",
+        "description",
+        "share"
+      ],
+      "settings": {
+        "enable_sticky_info": true,
+        "color_scheme": "scheme-1",
+        "media_position": "left",
+        "gallery_layout": "stacked",
+        "media_size": "medium",
+        "constrain_to_viewport": true,
+        "media_fit": "contain",
+        "image_zoom": "lightbox",
+        "mobile_thumbnails": "hide",
+        "hide_variants": true,
+        "enable_video_looping": false,
+        "padding_top": 36,
+        "padding_bottom": 12,
+        "hm_tool_layout": true
+      }
+    },
+    "hameleon_paint": {
+      "type": "hameleon-paint-product",
+      "blocks": {
+        "product-1": {
+          "type": "product",
+          "settings": {
+            "category": "interior",
+            "name": "Vitex Vi",
+            "class": "Нисък клас",
+            "note": "Само бяло",
+            "tintable": false,
+            "pack_litres": "3",
+            "pack_sqm": "19",
+            "sizes": "3, 9, 15",
+            "product": "vitex-vi-interiorna-boya"
+          }
+        },
+        "product-2": {
+          "type": "product",
+          "settings": {
+            "category": "interior",
+            "name": "Vitex Vipol",
+            "class": "Средно-нисък клас",
+            "note": "Само бяло",
+            "tintable": false,
+            "pack_litres": "1",
+            "pack_sqm": "9",
+            "sizes": "3, 9, 15",
+            "product": "vitex-vipol-interiorna-boya"
+          }
+        },
+        "product-3": {
+          "type": "product",
+          "settings": {
+            "category": "interior",
+            "name": "Vitex Vito",
+            "class": "Среден клас",
+            "pack_litres": "1",
+            "pack_sqm": "11",
+            "sizes": "1, 3, 9, 15",
+            "white_sizes": "15",
+            "product": "vitex-vito-interiorna-boya"
+          }
+        },
+        "product-4": {
+          "type": "product",
+          "settings": {
+            "category": "interior",
+            "name": "Vitex Aspire",
+            "class": "Средно-висок клас",
+            "pack_litres": "1",
+            "pack_sqm": "12",
+            "sizes": "1, 3, 10",
+            "product": "vitex-aspire-interiorna-boya"
+          }
+        },
+        "product-5": {
+          "type": "product",
+          "settings": {
+            "category": "interior",
+            "name": "Vitex Classic",
+            "class": "Висок клас",
+            "pack_litres": "1",
+            "pack_sqm": "15",
+            "sizes": "1, 3, 10",
+            "product": "vitex-classic-interiorna-boya"
+          }
+        },
+        "product-6": {
+          "type": "product",
+          "settings": {
+            "category": "interior",
+            "name": "Vitex Kitchen & Bath",
+            "class": "Антибактериална",
+            "note": "Кухня и баня",
+            "pack_litres": "1",
+            "pack_sqm": "14",
+            "sizes": "1, 3",
+            "product": "vitex-kitchen-bath-interiorna-boya"
+          }
+        },
+        "product-7": {
+          "type": "product",
+          "settings": {
+            "category": "exterior",
+            "name": "Vitex Vito Acrylic",
+            "class": "Среден клас",
+            "pack_litres": "1",
+            "pack_sqm": "11",
+            "sizes": "1,3,9",
+            "product": "vitex-vito-acrylic-fasadna-boya"
+          }
+        },
+        "product-8": {
+          "type": "product",
+          "settings": {
+            "category": "exterior",
+            "name": "Vitex Acrylan",
+            "class": "Висок клас",
+            "pack_litres": "1",
+            "pack_sqm": "15",
+            "sizes": "1, 3, 10",
+            "product": "vitex-acrylan-fasadna-boya"
+          }
+        },
+        "product-9": {
+          "type": "product",
+          "settings": {
+            "category": "plaster",
+            "name": "Vitex Motivo Silver",
+            "class": "База",
+            "pack_litres": "0.905",
+            "pack_sqm": "9.05",
+            "sizes": "0.905, 2.715",
+            "product": "vitex-motivo-silver-dekorativna-mazilka"
+          }
+        },
+        "product-10": {
+          "type": "product",
+          "settings": {
+            "category": "plaster",
+            "name": "Vitex Motivo Gold",
+            "class": "База",
+            "pack_litres": "0.905",
+            "pack_sqm": "9.05",
+            "sizes": "0.905, 2.715",
+            "product": "vitex-motivo-gold-dekorativna-mazilka"
+          }
+        },
+        "product-11": {
+          "type": "product",
+          "settings": {
+            "category": "plaster",
+            "name": "Vitex Motivo Titanium",
+            "class": "База",
+            "pack_litres": "0.905",
+            "pack_sqm": "9.05",
+            "sizes": "0.905, 2.715",
+            "product": "vitex-motivo-titanium-dekorativna-mazilka"
+          }
+        }
+      },
+      "block_order": [
+        "product-1",
+        "product-2",
+        "product-3",
+        "product-4",
+        "product-5",
+        "product-6",
+        "product-7",
+        "product-8",
+        "product-9",
+        "product-10",
+        "product-11"
+      ],
+      "settings": {}
+    },
+    "disclosures": {
+      "type": "disclosures",
+      "settings": {
+        "padding_top": 36,
+        "padding_bottom": 0
+      }
+    },
+    "related-products": {
+      "type": "related-products",
+      "settings": {
+        "heading": "Може да Ви хареса още",
+        "heading_size": "h2",
+        "products_to_show": 4,
+        "columns_desktop": 4,
+        "color_scheme": "scheme-1",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "columns_mobile": "2",
+        "padding_top": 36,
+        "padding_bottom": 28
+      }
+    },
+    "sample_offer": {
+      "type": "hameleon-sample-offer",
+      "settings": {
+        "padding_top": 16
+      }
+    }
+  },
+  "order": [
+    "main",
+    "hameleon_paint",
+    "sample_offer",
+    "disclosures",
+    "related-products"
+  ]
+}

@@ -1,0 +1,88 @@
+{%- comment -%}
+  Хамелеон: short FAQ (questions as blocks). Also outputs FAQPage structured data for Google.
+{%- endcomment -%}
+{%- style -%}
+  .hm-faq-{{ section.id }} {
+    padding: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px 0 {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .hm-faq-{{ section.id }} {
+      padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+    }
+  }
+  .hm-faq { max-width: 82rem; margin: 0 auto; }
+  .hm-faq .hm-h2 { margin-bottom: 1.6rem; }
+  .hm-faq details { border-bottom: 1px solid var(--hm-border); padding: 1.6rem 0; }
+  .hm-faq summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.6rem;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--hm-font-display);
+    font-weight: 800;
+    font-size: 1.7rem;
+    color: var(--hm-text-strong);
+  }
+  .hm-faq summary::-webkit-details-marker { display: none; }
+  .hm-faq summary::after { content: '+'; flex: none; color: var(--hm-primary); font-size: 2.4rem; line-height: 1; }
+  .hm-faq details[open] summary::after { content: '–'; }
+  .hm-faq__a { margin-top: 0.8rem; font-size: 1.6rem; line-height: 1.6; color: var(--hm-text-muted); }
+  .hm-faq__a p { margin: 0; }
+{%- endstyle -%}
+<section class="hm-section hm-faq-{{ section.id }}">
+  <div class="page-width">
+    <div class="hm-faq">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="hm-h2">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- for block in section.blocks -%}
+        <details {{ block.shopify_attributes }}{% if forloop.first and section.settings.open_first %} open{% endif %}>
+          <summary>{{ block.settings.question | escape }}</summary>
+          <div class="hm-faq__a">{{ block.settings.answer }}</div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- if section.blocks.size > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for block in section.blocks -%}
+          {
+            "@type": "Question",
+            "name": {{ block.settings.question | json }},
+            "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip_html | json }} }
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Хамелеон: FAQ",
+  "tag": "div",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Често питат" },
+    { "type": "checkbox", "id": "open_first", "label": "First answer open", "default": true },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Top padding", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Bottom padding", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Колко време отнема тонирането?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>5–8 минути в магазина.</p>" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Хамелеон: FAQ", "blocks": [{ "type": "question" }] }]
+}
+{% endschema %}

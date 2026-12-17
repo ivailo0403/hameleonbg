@@ -35,7 +35,7 @@
   data-template="{{ template.name }}"
 >
   {%- if filter_type == 'vertical' or filter_type == 'horizontal' -%}
-    <facet-filters-form class="facets small-hide">
+    <facet-filters-form class="facets{% if filter_type == 'vertical' %} hm-fsheet{% else %} small-hide{% endif %}">
       <form
         id="FacetFiltersForm"
         class="{% if filter_type == 'horizontal' %}facets__form{% else %}facets__form-vertical{% endif %}"
@@ -45,6 +45,14 @@
           <input name="options[prefix]" type="hidden" value="last">
         {%- endif -%}
 
+        {%- if filter_type == 'vertical' -%}
+          <div class="hm-fsheet__head">
+            <h2 class="hm-fsheet__title">Филтри</h2>
+            <button type="button" class="hm-fsheet__x" data-hm-fsheet-close aria-label="Затвори филтрите">
+              {{- 'icon-close.svg' | inline_asset_content -}}
+            </button>
+          </div>
+        {%- endif -%}
         {% if enable_filtering %}
           {% comment %} Heading is the first tabbable element on filter type horizontal {% endcomment %}
           <div
@@ -68,12 +76,12 @@
                       id="verticalTitle"
                       tabindex="-1"
                     >
-                      {{ 'products.facets.filter_by_label' | t }}
+                      Филтри
                     </h2>
                   {%- endunless -%}
                   <facet-remove class="active-facets__button-wrapper">
                     <a href="{{ results_url }}" class="active-facets__button-remove underlined-link">
-                      <span>{{ 'products.facets.clear_all' | t }}</span>
+                      <span>Изчисти</span>
                     </a>
                   </facet-remove>
                 </div>
@@ -115,6 +123,23 @@
             <script src="{{ 'show-more.js' | asset_url }}" defer="defer"></script>
             {% comment %} Filters for both horizontal and vertical filter {% endcomment %}
             {%- for filter in results.filters -%}
+              {%- comment -%}
+                Хамелеон: a Подкатегория group with a single value offers no choice (on a sub-category page it only
+                repeats the page's own name), so it is left out. It stays whenever one of its values is in use.
+              {%- endcomment -%}
+              {%- liquid
+                if filter.param_name contains 'podkategoriya' and filter.active_values.size == 0
+                  assign hm_group_shown = 0
+                  for value in filter.values
+                    if value.count > 0
+                      assign hm_group_shown = hm_group_shown | plus: 1
+                    endif
+                  endfor
+                  if hm_group_shown < 2
+                    continue
+                  endif
+                endif
+              -%}
               {% liquid
                 assign total_active_values = total_active_values | plus: filter.active_values.size
                 assign presentation = filter.presentation | default: default_presentation
@@ -128,13 +153,25 @@
                 endif
               %}
 
+              {%- comment -%}
+                Хамелеон: the technical filters (voltage, power, diameter, thread ...) start folded, so the list is not a wall
+                of 12 open groups. Подкатегория, Вид, Марка, Наличност and Цена stay open, and so does any group in use.
+              {%- endcomment -%}
+              {%- liquid
+                assign hm_group_open = true
+                if filter.param_name contains 'filter.p.m.custom.' and filter.active_values.size == 0
+                  unless filter.param_name contains 'podkategoriya' or filter.param_name contains 'custom.vid'
+                    assign hm_group_open = false
+                  endunless
+                endif
+              -%}
               {% case filter.type %}
                 {% when 'boolean', 'list' %}
                   <details
                     id="Details-{{ filter.param_name | escape }}-{{ section.id }}"
                     class="{% if filter_type == 'horizontal' %}disclosure-has-popup facets__disclosure{% else %} facets__disclosure-vertical{% endif %} js-filter"
                     data-index="{{ forloop.index }}"
-                    {% if filter_type == 'vertical' and forloop.index == 1 %}
+                    {% if filter_type == 'vertical' and hm_group_open %}
                       open
                     {% endif %}
                   >
@@ -182,6 +219,23 @@
                           </facet-remove>
                         </div>
                       {%- endif -%}
+                      {%- liquid
+                        assign hm_fsearch = ''
+                        if filter_type == 'vertical' and filter.values.size > 8
+                          if filter.param_name == 'filter.p.vendor'
+                            assign hm_fsearch = 'Търсене на марка'
+                          elsif filter.param_name contains 'custom.vid'
+                            assign hm_fsearch = 'Търсене на вид'
+                          endif
+                        endif
+                      -%}
+                      {%- if hm_fsearch != blank -%}
+                        <label class="hm-fsearch">
+                          <span class="visually-hidden">{{ hm_fsearch }}</span>
+                          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                          <input type="search" placeholder="{{ hm_fsearch }}" autocomplete="off" data-hm-fsearch>
+                        </label>
+                      {%- endif -%}
                       <fieldset class="facets-wrap parent-wrap {% if filter_type == 'vertical' %} facets-wrap-vertical{% endif %}">
                         <legend class="visually-hidden">{{ filter.label | escape }}</legend>
                         {%- liquid
@@ -198,6 +252,10 @@
                           role="list"
                         >
                           {%- for value in sorted_values -%}
+                            {%- comment -%} Products without a known brand carry the store name as vendor: not a brand to filter by. {%- endcomment -%}
+                            {%- if filter.param_name == 'filter.p.vendor' and value.value == 'Хамелеон' and value.active == false -%}
+                              {%- continue -%}
+                            {%- endif -%}
                             {% liquid
                               assign input_id = 'Filter-' | append: filter.param_name | escape | append: '-' | append: forloop.index
                               assign is_disabled = false
@@ -211,7 +269,7 @@
 
                             {%- capture text_value -%}
                               <span class="facet-checkbox__text" aria-hidden="true">
-                                <span class="facet-checkbox__text-label">{{- value.label | escape }}</span> ({{- value.count -}})
+                                <span class="facet-checkbox__text-label">{{- value.label | escape }}</span> <span class="hm-fcount">{{- value.count -}}</span>
                               </span>
                               <span class="visually-hidden">
                                 {{- value.label | escape }} (
@@ -305,7 +363,7 @@
                     id="Details-{{ filter.param_name | escape }}-{{ section.id }}"
                     class="{% if filter_type == 'horizontal' %}disclosure-has-popup facets__disclosure{% else %} facets__disclosure-vertical{% endif %} js-filter"
                     data-index="{{ forloop.index }}"
-                    {% if filter_type == 'vertical' and forloop.index == 1 %}
+                    {% if filter_type == 'vertical' %}
                       open
                     {% endif %}
                   >
@@ -387,6 +445,16 @@
         {% if results.current_vendor or results.current_type %}
           <input type="hidden" name="q" value="{{ results.current_vendor }}{{ results.current_type }}">
         {% endif %}
+
+        {%- if filter_type == 'vertical' -%}
+          <div class="hm-fsheet__foot">
+            <a href="{{ results_url }}" class="hm-fsheet__clear">Изчисти</a>
+            <button type="button" class="hm-fsheet__go" data-hm-fsheet-close>
+              Покажи <span data-hm-fsheet-count>{{ results.products_count | default: results.results_count }}</span>
+              {%- if results.products_count == 1 %} продукт{% else %} продукта{% endif %}
+            </button>
+          </div>
+        {%- endif -%}
 
         {%- if filter_type == 'horizontal' -%}
           {% comment %} Sorting and product count are the last elements when filter type is horizontal {% endcomment %}
@@ -514,6 +582,20 @@
             >
               {%- if enable_filtering -%}
                 {%- for filter in results.filters -%}
+                  {%- liquid
+                    # Хамелеон: same rule as the desktop list, no single-value Подкатегория group.
+                    if filter.param_name contains 'podkategoriya' and filter.active_values.size == 0
+                      assign hm_group_shown = 0
+                      for value in filter.values
+                        if value.count > 0
+                          assign hm_group_shown = hm_group_shown | plus: 1
+                        endif
+                      endfor
+                      if hm_group_shown < 2
+                        continue
+                      endif
+                    endif
+                  -%}
                   {% liquid
                     assign presentation = filter.presentation | default: default_presentation
                     if presentation == 'image'

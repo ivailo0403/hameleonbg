@@ -9,6 +9,8 @@
   {% render 'cart-notification' %}
 {% endcomment %}
 
+<link rel="stylesheet" href="{{ 'hameleon-ship-bar.css' | asset_url }}" media="print" onload="this.media='all'">
+<script src="{{ 'hameleon-ship-bar.js' | asset_url }}" defer="defer"></script>
 <cart-notification>
   <div class="cart-notification-wrapper{% if desktop_menu_type != 'drawer' %} page-width{% endif %}">
     <div
@@ -35,6 +37,7 @@
         </button>
       </div>
       <div id="cart-notification-product" class="cart-notification-product"></div>
+      <div id="hameleon-ship-bar"></div>
       <div class="cart-notification__links">
         <a
           href="{{ routes.cart_url }}"

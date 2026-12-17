@@ -1,0 +1,441 @@
+{%- comment -%}
+  Хамелеон: the paint calculator (home page and paint catalogue).
+  1. Category  2. Product  3. Area (or room size)  4. Coats  → litres, the pack mix with the least
+  left over, a price when the product is linked, and "add to cart" with the colour code.
+  The colour comes from the catalogue (a "hameleon:color" event) or ?color= in the address.
+  Accepts:
+  - section: {Object} the section; its "product" blocks are the paints
+  - catalogue_url: {String} the paint catalogue page, for "Изберете цвят" (optional)
+  - in_catalogue: {Boolean} true on the catalogue and product pages (picking a colour scrolls up instead of leaving)
+  - product: {Object} the paint product page's product (optional). Then the calculator is for this paint
+    only: its coverage and sizes come from the block whose product (or name) matches it, otherwise
+    10 m² per litre and the sizes in the variant names.
+{%- endcomment -%}
+{{ 'hameleon-calculator.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'hameleon-calculator.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign has_interior = false
+  assign has_exterior = false
+  assign has_plaster = false
+  for block in section.blocks
+    case block.settings.category
+      when 'interior'
+        assign has_interior = true
+      when 'exterior'
+        assign has_exterior = true
+      when 'plaster'
+        assign has_plaster = true
+    endcase
+  endfor
+  assign first_cat = 'plaster'
+  if has_exterior
+    assign first_cat = 'exterior'
+  endif
+  if has_interior
+    assign first_cat = 'interior'
+  endif
+  comment
+    Primer for plaster: the product in Theme settings, else the product with handle motivo-primer.
+  endcomment
+  assign primer = settings.hm_primer_product
+  if primer == blank
+    assign primer = all_products['motivo-primer']
+  endif
+  assign primer_name = settings.hm_primer_name | default: 'Vitex Motivo Primer'
+  assign primer_l = settings.hm_primer_litres | default: '1'
+  assign primer_sqm = settings.hm_primer_sqm | default: '8'
+  assign primer_sizes = settings.hm_primer_sizes | default: '1, 3'
+  assign is_primer = false
+  comment
+    Optional untinted primer under paint (not plaster): Theme settings, else the product vitex-primer-100-acrylic.
+  endcomment
+  assign base_primer = settings.hm_base_primer_product
+  if base_primer == blank
+    assign base_primer = all_products['vitex-primer-100-acrylic']
+  endif
+  assign base_primer_name = settings.hm_base_primer_name | default: 'Vitex Primer 100% Acrylic'
+  assign base_primer_l = settings.hm_base_primer_litres | default: '1'
+  assign base_primer_sqm = settings.hm_base_primer_sqm | default: '20'
+  assign base_primer_sizes = settings.hm_base_primer_sizes | default: '0.75, 3'
+  assign is_base_primer = false
+  if product != blank
+    assign match = null
+    assign title_down = product.title | downcase
+    for block in section.blocks
+      if block.settings.product != blank and block.settings.product.id == product.id
+        assign match = block
+        break
+      endif
+    endfor
+    if match == null
+      assign best_len = 0
+      for block in section.blocks
+        assign name_down = block.settings.name | downcase
+        if name_down != blank and title_down contains name_down and name_down.size > best_len
+          assign match = block
+          assign best_len = name_down.size
+        endif
+      endfor
+    endif
+    assign p_cat = 'interior'
+    assign p_tintable = true
+    assign p_pack_l = '1'
+    assign p_pack_sqm = '10'
+    assign p_sizes = ''
+    assign p_white_sizes = ''
+    assign type_down = product.type | downcase
+    if title_down contains 'мазилк' or type_down contains 'мазилк'
+      assign p_cat = 'plaster'
+    elsif title_down contains 'фасад' or type_down contains 'фасад'
+      assign p_cat = 'exterior'
+    endif
+    if product.tags contains 'без тониране'
+      assign p_tintable = false
+    endif
+    if match != null
+      assign p_cat = match.settings.category
+      assign p_pack_l = match.settings.pack_litres
+      assign p_pack_sqm = match.settings.pack_sqm
+      assign p_sizes = match.settings.sizes
+      assign p_white_sizes = match.settings.white_sizes
+      if match.settings.tintable == false
+        assign p_tintable = false
+      endif
+    endif
+    comment
+      The primer's own page: one coat, its own coverage and sizes, Motivo colours.
+    endcomment
+    if primer != blank and product.id == primer.id
+      assign is_primer = true
+      assign p_cat = 'interior'
+      assign p_pack_l = primer_l
+      assign p_pack_sqm = primer_sqm
+      assign p_sizes = primer_sizes
+    endif
+    if base_primer != blank and product.id == base_primer.id
+      assign is_base_primer = true
+    endif
+    if product.tags contains 'Грунд'
+      assign is_base_primer = true
+    endif
+  endif
+  assign default_coats = section.settings.default_coats | plus: 0
+  if default_coats < 1
+    assign default_coats = 2
+  endif
+  if is_primer
+    assign default_coats = 1
+  endif
+-%}
+
+<hameleon-paint-calc
+  class="hm-pc"
+  data-catalogue-url="{{ catalogue_url }}"
+  {% if in_catalogue %}data-in-catalogue{% endif %}
+  data-cart-url="{{ routes.cart_url }}"
+  data-cart-add-url="{{ routes.cart_add_url }}"
+>
+  <span
+    hidden
+    data-primer
+    data-name="{{ primer_name | escape }}"
+    data-pack-l="{{ primer_l | escape }}"
+    data-pack-sqm="{{ primer_sqm | escape }}"
+    data-sizes="{{ primer_sizes | escape }}"
+    {%- if primer != blank %}
+      data-variants="[{%- for v in primer.variants -%}{&quot;id&quot;:{{ v.id }},&quot;title&quot;:{{ v.title | json | escape }},&quot;available&quot;:{{ v.available }},&quot;price&quot;:{{ v.price }},&quot;promo&quot;:{% if v.compare_at_price > 0 %}true{% else %}false{% endif %}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]"
+    {%- endif %}
+  ></span>
+  {%- unless is_primer or is_base_primer %}
+    <span
+      hidden
+      data-base-primer
+      data-name="{{ base_primer_name | escape }}"
+      data-pack-l="{{ base_primer_l | escape }}"
+      data-pack-sqm="{{ base_primer_sqm | escape }}"
+      data-sizes="{{ base_primer_sizes | escape }}"
+      {%- if base_primer != blank %}
+        data-variants="[{%- for v in base_primer.variants -%}{&quot;id&quot;:{{ v.id }},&quot;title&quot;:{{ v.title | json | escape }},&quot;available&quot;:{{ v.available }},&quot;price&quot;:{{ v.price }},&quot;promo&quot;:{% if v.compare_at_price > 0 %}true{% else %}false{% endif %}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]"
+      {%- endif %}
+    ></span>
+  {%- endunless %}
+  <div class="hm-pc__form">
+    {%- if product != blank -%}
+      <input
+        type="radio"
+        name="HmPcProduct-{{ section.id }}"
+        value="{{ product.id }}"
+        checked
+        hidden
+        data-product
+        data-cat-value="{{ p_cat }}"
+        {% if is_primer %}data-catalogue="Motivo" data-one-coat{% endif %}
+        data-name="{{ product.title | escape }}"
+        data-pack-l="{{ p_pack_l | escape }}"
+        data-pack-sqm="{{ p_pack_sqm | escape }}"
+        data-sizes="{{ p_sizes | escape }}"
+        data-white-sizes="{{ p_white_sizes | escape }}"
+        data-tintable="{{ p_tintable }}"
+        data-variants="[{%- for v in product.variants -%}{&quot;id&quot;:{{ v.id }},&quot;title&quot;:{{ v.title | json | escape }},&quot;available&quot;:{{ v.available }},&quot;price&quot;:{{ v.price }},&quot;promo&quot;:{% if v.compare_at_price > 0 %}true{% else %}false{% endif %}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]"
+      >
+      <div class="hm-pc__this">
+        <span class="hm-pc__this-media">
+          {%- if product.featured_image != blank -%}
+            {{ product.featured_image | image_url: width: 200 | image_tag: loading: 'lazy', widths: '100, 200', sizes: '100px', alt: product.title }}
+          {%- else -%}
+            {%- render 'hameleon-paint-tin', name: product.title, color: '#19A54A', class: 'hm-pc__tin' -%}
+          {%- endif -%}
+        </span>
+        <span>
+          <span class="hm-pc__p-name">{{ product.title | escape }}</span>
+          <span class="hm-pc__p-cov" data-this-coverage></span>
+        </span>
+      </div>
+    {%- else -%}
+    <fieldset class="hm-pc__step">
+      <legend class="hm-pc__label"><span class="hm-pc__num">1</span>Какво боядисвате?</legend>
+      <div class="hm-pc__seg">
+        {%- if has_interior -%}
+          <label class="hm-pc__opt">
+            <input type="radio" name="HmPcCat-{{ section.id }}" value="interior" data-cat{% if first_cat == 'interior' %} checked{% endif %}>
+            <span class="hm-pc__seg-face">{%- render 'hameleon-icon', icon: 'sofa' -%}Стени вътре</span>
+          </label>
+        {%- endif -%}
+        {%- if has_exterior -%}
+          <label class="hm-pc__opt">
+            <input type="radio" name="HmPcCat-{{ section.id }}" value="exterior" data-cat{% if first_cat == 'exterior' %} checked{% endif %}>
+            <span class="hm-pc__seg-face">{%- render 'hameleon-icon', icon: 'house' -%}Фасада</span>
+          </label>
+        {%- endif -%}
+        {%- if has_plaster -%}
+          <label class="hm-pc__opt">
+            <input type="radio" name="HmPcCat-{{ section.id }}" value="plaster" data-cat{% if first_cat == 'plaster' %} checked{% endif %}>
+            <span class="hm-pc__seg-face">{%- render 'hameleon-icon', icon: 'plaster' -%}Мазилка</span>
+          </label>
+        {%- endif -%}
+      </div>
+    </fieldset>
+
+    <fieldset class="hm-pc__step">
+      <legend class="hm-pc__label"><span class="hm-pc__num">2</span>Изберете боя</legend>
+      <div class="hm-pc__products">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign p = block.settings.product
+            assign tintable = true
+            if block.settings.tintable == false
+              assign tintable = false
+            endif
+            assign url = block.settings.link
+            if p != blank
+              assign url = p.url
+            endif
+          -%}
+          <label class="hm-pc__opt hm-pc__product" data-product-cat="{{ block.settings.category }}"{% if block.settings.category != first_cat %} hidden{% endif %} {{ block.shopify_attributes }}>
+            <input
+              type="radio"
+              name="HmPcProduct-{{ section.id }}"
+              value="{{ block.id }}"
+              data-product
+              data-cat-value="{{ block.settings.category }}"
+              data-name="{{ block.settings.name | escape }}"
+              data-pack-l="{{ block.settings.pack_litres | escape }}"
+              data-pack-sqm="{{ block.settings.pack_sqm | escape }}"
+              data-sizes="{{ block.settings.sizes | escape }}"
+              data-white-sizes="{{ block.settings.white_sizes | escape }}"
+              data-tintable="{{ tintable }}"
+              data-url="{{ url }}"
+              {%- if p != blank %}
+                data-variants="[{%- for v in p.variants -%}{&quot;id&quot;:{{ v.id }},&quot;title&quot;:{{ v.title | json | escape }},&quot;available&quot;:{{ v.available }},&quot;price&quot;:{{ v.price }},&quot;promo&quot;:{% if v.compare_at_price > 0 %}true{% else %}false{% endif %}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]"
+              {%- endif %}
+            >
+            <span class="hm-pc__card">
+              <span class="hm-pc__media">
+                {%- if block.settings.image != blank -%}
+                  {{ block.settings.image | image_url: width: 300 | image_tag: loading: 'lazy', widths: '150, 300', sizes: '150px', alt: block.settings.name }}
+                {%- elsif p.featured_image != blank -%}
+                  {{ p.featured_image | image_url: width: 300 | image_tag: loading: 'lazy', widths: '150, 300', sizes: '150px', alt: block.settings.name }}
+                {%- else -%}
+                  {%- liquid
+                    assign tin_color = '#19A54A'
+                    case block.settings.category
+                      when 'exterior'
+                        assign tin_color = '#0095AB'
+                      when 'plaster'
+                        assign tin_color = '#B9975B'
+                    endcase
+                    unless tintable
+                      assign tin_color = '#DCE3E0'
+                    endunless
+                  -%}
+                  {%- render 'hameleon-paint-tin', name: block.settings.name, color: tin_color, class: 'hm-pc__tin' -%}
+                {%- endif -%}
+                <span class="hm-pc__check">{%- render 'hameleon-icon', icon: 'check' -%}</span>
+              </span>
+              <span class="hm-pc__info">
+                <span class="hm-pc__p-name">{{ block.settings.name | escape }}</span>
+                {%- if block.settings.class != blank -%}
+                  <span class="hm-pc__p-class">{{ block.settings.class | escape }}</span>
+                {%- endif -%}
+                <span class="hm-pc__p-tags">
+                  <span class="hm-pc__p-cov" data-coverage-label></span>
+                  {%- if block.settings.note != blank -%}
+                    <span class="hm-pc__p-note">{{ block.settings.note | escape }}</span>
+                  {%- endif -%}
+                </span>
+              </span>
+            </span>
+          </label>
+        {%- endfor -%}
+      </div>
+    </fieldset>
+    {%- endif -%}
+
+    <div class="hm-pc__row">
+      <div class="hm-pc__step">
+        <label class="hm-pc__label" for="HmPcArea-{{ section.id }}"><span class="hm-pc__num">{% if product != blank %}1{% else %}3{% endif %}</span>Площ за боядисване</label>
+        <div class="hm-pc__area">
+          <button type="button" class="hm-pc__stepper" data-area-step="-1" aria-label="Намалете площта">{%- render 'hameleon-icon', icon: 'minus' -%}</button>
+          <input
+            id="HmPcArea-{{ section.id }}"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            maxlength="6"
+            value="{{ section.settings.default_area | default: 40 }}"
+            data-area
+          >
+          <span class="hm-pc__unit" aria-hidden="true">м²</span>
+          <button type="button" class="hm-pc__stepper" data-area-step="1" aria-label="Увеличете площта">{%- render 'hameleon-icon', icon: 'plus' -%}</button>
+        </div>
+        <details class="hm-pc__room">
+          <summary>{%- render 'hameleon-icon', icon: 'ruler' -%}Не знаете площта? Изчислете по размерите на стаята</summary>
+          <div class="hm-pc__room-grid">
+            <label>Дължина<span><input type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="4" data-room="l"> м</span></label>
+            <label>Ширина<span><input type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="3,5" data-room="w"> м</span></label>
+            <label>Височина<span><input type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="2,6" data-room="h"> м</span></label>
+            <label>Врати и прозорци<span><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" value="2" data-room="o"> бр.</span></label>
+          </div>
+          <label class="hm-pc__ceiling"><input type="checkbox" data-room="c"> С тавана</label>
+          <p class="hm-pc__room-out" data-room-out></p>
+        </details>
+      </div>
+
+      <fieldset class="hm-pc__step">
+        <legend class="hm-pc__label"><span class="hm-pc__num">{% if product != blank %}2{% else %}4{% endif %}</span>Брой ръце</legend>
+        <div class="hm-pc__seg hm-pc__seg--coats">
+          {%- for n in (1..3) -%}
+            <label class="hm-pc__opt">
+              <input type="radio" name="HmPcCoats-{{ section.id }}" value="{{ n }}" data-coats{% if n == default_coats %} checked{% endif %}>
+              <span class="hm-pc__seg-face">
+                {{- n }} {% if n == 1 %}ръка{% else %}ръце{% endif -%}
+                {%- if n == 2 %}<small>препоръчано</small>{% endif -%}
+              </span>
+            </label>
+          {%- endfor -%}
+        </div>
+        <p class="hm-pc__hint" data-coats-hint="paint">Две ръце дават равен цвят без петна.</p>
+        <p class="hm-pc__hint" data-coats-hint="plaster" hidden>Мазилката се полага на една ръка, върху грунд в нейния цвят.</p>
+      </fieldset>
+    </div>
+  </div>
+
+  <aside class="hm-pc__result" aria-live="polite">
+    <div class="hm-pc__glow" aria-hidden="true"></div>
+    <div class="hm-pc__r-top">
+      <span class="hm-pc__r-tin" data-r-tin></span>
+      <div class="hm-pc__r-main">
+        <p class="hm-pc__r-eyebrow">Вашата сметка</p>
+        <p class="hm-pc__r-litres"><span data-r-litres>0</span><small>л</small></p>
+        <p class="hm-pc__r-detail" data-r-detail>Изберете боя и площ.</p>
+      </div>
+    </div>
+
+    <div class="hm-pc__mode" role="group" aria-label="Тониране" data-r-mode hidden>
+      <button type="button" class="hm-pc__mode-btn" aria-pressed="true" data-r-mode-btn="tint">
+        <span class="hm-pc__mode-dot hm-pc__mode-dot--tint" aria-hidden="true"></span>С цвят
+      </button>
+      <button type="button" class="hm-pc__mode-btn" aria-pressed="false" data-r-mode-btn="white">
+        <span class="hm-pc__mode-dot" aria-hidden="true"></span>Бяла
+      </button>
+    </div>
+
+    <div class="hm-pc__color" data-r-color>
+      <span class="hm-pc__color-chip" data-r-color-chip></span>
+      <span class="hm-pc__color-text">
+        <span class="hm-pc__color-label">Цвят</span>
+        <strong data-r-color-name>Не е избран</strong>
+      </span>
+      <a class="hm-pc__color-link" href="{{ catalogue_url | default: '#' }}" data-r-color-link>Изберете</a>
+    </div>
+
+    <div class="hm-pc__packs-wrap" data-r-content hidden>
+      <p class="hm-pc__r-title">Опаковки</p>
+      <ul class="hm-pc__packs" data-r-packs></ul>
+      <div class="hm-pc__use">
+        <span class="hm-pc__use-bar"><span data-r-use-bar></span></span>
+        <span class="hm-pc__use-text" data-r-use></span>
+      </div>
+    </div>
+
+    <div class="hm-pc__primer" data-r-primer hidden>
+      <label class="hm-pc__primer-toggle">
+        <input type="checkbox" data-r-primer-on>
+        <span class="hm-pc__primer-check" aria-hidden="true"></span>
+        <span><strong>Добави грунд</strong> в цвета на мазилката · 1 ръка</span>
+      </label>
+      <ul class="hm-pc__packs" data-r-primer-packs></ul>
+      <p class="hm-pc__primer-note" data-r-primer-note></p>
+    </div>
+
+    <div class="hm-pc__primer hm-pc__primer--base" data-r-base hidden>
+      <label class="hm-pc__primer-toggle">
+        <input type="checkbox" data-r-base-on>
+        <span class="hm-pc__primer-check" aria-hidden="true"></span>
+        <span><strong>Добави грунд</strong> преди боядисване · 1 ръка, без тониране</span>
+      </label>
+      <ul class="hm-pc__packs" data-r-base-packs></ul>
+      <p class="hm-pc__primer-note" data-r-base-note></p>
+    </div>
+
+    <p class="hm-pc__price" data-r-price hidden></p>
+
+    <div class="hm-pc__actions">
+      <button type="button" class="hm-btn hm-btn--light hm-pc__add" data-r-add hidden>
+        {%- render 'hameleon-icon', icon: 'cart' -%}<span data-r-add-label>Добавете в количката</span>
+      </button>
+      <a class="hm-btn hm-btn--light hm-pc__pick" href="{{ catalogue_url | default: '#' }}" data-r-pick hidden>
+        {%- render 'hameleon-icon', icon: 'swatch' -%}<span>Изберете цвят</span>
+      </a>
+      <a class="hm-btn hm-btn--ghost-light" href="#" data-r-link hidden>Вижте продукта</a>
+      <p class="hm-pc__added" data-r-added hidden></p>
+      {%- comment -%} Viber is for advice only: paint is ordered and paid online (no Viber orders). {%- endcomment -%}
+      {%- assign viber_number = settings.hm_viber_phone | default: settings.hm_store_phone_link | remove: ' ' -%}
+      {%- if viber_number != blank -%}
+        <p class="hm-pc__ask" data-r-ask hidden>Въпрос за цвета? <a href="viber://chat?number={{ viber_number | url_encode }}" data-track="viber_question">Пишете ни във Viber</a></p>
+      {%- endif -%}
+    </div>
+
+    <div class="hm-pc__warn" data-r-warn="plaster" hidden>
+      {%- render 'hameleon-icon', icon: 'warning' -%}
+      <div><p><strong>Важно!</strong> Мазилката се полага на <strong>една ръка</strong>. Под нея задължително минаваме една ръка <strong>грунд, тониран по формулата на мазилката</strong>, за да не прозира основата.</p></div>
+    </div>
+    {%- if section.settings.warning != blank -%}
+      <div class="hm-pc__warn" data-r-warn="paint">
+        {%- render 'hameleon-icon', icon: 'warning' -%}
+        <div>{{ section.settings.warning }}</div>
+      </div>
+    {%- endif -%}
+    {%- if section.settings.footnote != blank -%}
+      <p class="hm-pc__foot">{{ section.settings.footnote | escape }}</p>
+    {%- endif -%}
+  </aside>
+  {%- if product == blank -%}
+    {%- comment -%} Phones: the answer at the bottom of the screen while the form is being filled in (moved to <body> by the script). {%- endcomment -%}
+    <div class="hm-pc-bar" data-r-bar hidden>
+      <span class="hm-pc-bar__text" data-bar-text></span>
+      <button type="button" class="hm-pc-bar__go" data-bar-go>Сметката <span aria-hidden="true">↓</span></button>
+    </div>
+  {%- endif -%}
+</hameleon-paint-calc>

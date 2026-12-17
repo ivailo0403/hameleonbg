@@ -1,0 +1,40 @@
+{%- comment -%}
+  Хамелеон: top of the tool product page. Breadcrumbs, brand pill, product code and up to 4 key
+  specs as chips (taken from the "Ключ: стойност" lines in the description, see hameleon-tool-specs).
+  Accepts:
+  - product: {Object}
+  - block: {Object} the "Хамелеон: марка и код" block
+{%- endcomment -%}
+{%- liquid
+  assign crumb = null
+  for c in product.collections
+    if c.handle == 'frontpage' or c.handle == 'all'
+      continue
+    endif
+    if crumb == null
+      assign crumb = c
+    endif
+    if c.title == product.type
+      assign crumb = c
+      break
+    endif
+  endfor
+  assign sku = product.selected_or_first_available_variant.sku
+-%}
+<div class="hm-tmeta" {{ block.shopify_attributes }}>
+  <nav class="hm-tmeta__crumbs" aria-label="Навигация">
+    <a href="{{ routes.root_url }}">Начало</a>
+    {%- if crumb -%}
+      <span aria-hidden="true">/</span>
+      <a href="{{ crumb.url }}">{{ crumb.title | escape }}</a>
+    {%- endif -%}
+  </nav>
+  <div class="hm-tmeta__row">
+    {%- if product.vendor != blank -%}
+      <a class="hm-tmeta__brand" href="{{ routes.search_url }}?q={{ product.vendor | url_encode }}&type=product">{{ product.vendor | escape }}</a>
+    {%- endif -%}
+    {%- if sku != blank and block.settings.show_sku -%}
+      <span class="hm-tmeta__sku">Код {{ sku | escape }}</span>
+    {%- endif -%}
+  </div>
+</div>

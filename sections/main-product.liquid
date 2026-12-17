@@ -74,7 +74,7 @@
 
   {% assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' %}
   <product-component view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}">
-    <div class="page-width">
+    <div class="page-width{% if section.settings.hm_tool_layout %} hm-tool{% endif %}">
       <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
         <div class="grid__item product__media-wrapper">
           {% render 'product-media-gallery', variant_images: variant_images %}
@@ -491,13 +491,21 @@
                     block: block,
                     product_form_id: product_form_id
                   %}
+                {%- when 'hameleon_color' -%}
+                  {%- comment -%} Хамелеон: colour code for tinted paint {%- endcomment -%}
+                  {%- render 'hameleon-product-color',
+                    product: product,
+                    block: block,
+                    product_form_id: product_form_id
+                  -%}
                 {%- when 'buy_buttons' -%}
+                  {%- render 'hameleon-pickup-only', style: 'box', product: product, variant: product.selected_or_first_available_variant -%}
                   {%- render 'buy-buttons',
                     block: block,
                     product: product,
                     product_form_id: product_form_id,
                     section_id: section.id,
-                    show_pickup_availability: true
+                    show_pickup_availability: false
                   -%}
                 {%- when 'rating' -%}
                   {%- if product.metafields.reviews.rating.value != blank -%}
@@ -688,6 +696,49 @@
                   </product-recommendations>
                 {%- when 'icon-with-text' -%}
                   {% render 'icon-with-text', block: block %}
+                {%- when 'hm_tool_meta' -%}
+                  {%- render 'hameleon-tool-meta', product: product, block: block -%}
+                {%- when 'hm_tool_chips' -%}
+                  {%- if block.settings.paint -%}
+                    {%- render 'hameleon-tool-specs', product: product, block: block, mode: 'paint_chips' -%}
+                  {%- else -%}
+                    {%- render 'hameleon-tool-specs', product: product, block: block, mode: 'chips' -%}
+                  {%- endif -%}
+                {%- when 'hm_tool_specs' -%}
+                  {%- render 'hameleon-tool-specs', product: product, block: block, mode: 'details' -%}
+                {%- when 'hm_tool_ways' -%}
+                  {%- render 'hameleon-tool-ways', product: product, block: block, section_id: section.id -%}
+                {%- when 'hm_card_open' -%}
+                  <div class="hm-tbuy" {{ block.shopify_attributes }}>
+                    {%- if block.settings.show_stock -%}
+                      {%- liquid
+                        assign v = product.selected_or_first_available_variant
+                        assign hm_ext = false
+                        if v.available
+                          for tag in product.tags
+                            assign hm_tag = tag | downcase | strip
+                            if hm_tag == 'външен склад'
+                              assign hm_ext = true
+                              break
+                            endif
+                          endfor
+                        endif
+                      -%}
+                      {%- if v.available and block.settings.stock_text != blank and hm_ext == false -%}
+                        <span class="hm-tstock" data-hm-tstock>{{ block.settings.stock_text | escape }}</span>
+                      {%- elsif hm_ext -%}
+                        {%- assign hm_uid = section.id | append: '-' | append: product.id -%}
+                        {%- render 'hameleon-supplier-stock', product: product, style: 'product', uid: hm_uid -%}
+                      {%- else -%}
+                        <span class="hm-tstock{% unless v.available %} hm-tstock--out{% endunless %}" data-hm-tstock>
+                          {%- if v.available -%}Наличен за поръчка{%- else -%}Изчерпан{%- endif -%}
+                        </span>
+                      {%- endif -%}
+                    {%- endif -%}
+                {%- when 'hm_card_close' -%}
+                  </div>
+                {%- when 'hm_fit' -%}
+                  {%- render 'hameleon-fit', product: product, block: block -%}
               {%- endcase -%}
             {%- endfor -%}
             <a href="{{ product.url }}" class="link product__view-details animate-arrow">
@@ -761,6 +812,73 @@
   "blocks": [
     {
       "type": "@app"
+    },
+    {
+      "type": "hm_tool_meta",
+      "name": "Хамелеон: марка и код",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Breadcrumbs, the brand as a pill and the product code." },
+        { "type": "checkbox", "id": "show_sku", "label": "Show the product code", "default": true }
+      ]
+    },
+    {
+      "type": "hm_tool_chips",
+      "name": "Хамелеон: ключови данни",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Up to 4 short values from the \"Ключ: стойност\" lines of the description." },
+        { "type": "checkbox", "id": "paint", "label": "Paint: class, coverage, packs, colours", "default": false }
+      ]
+    },
+    {
+      "type": "hm_tool_specs",
+      "name": "Хамелеон: характеристики",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Spec table from the description, then the description itself, in accordions." },
+        { "type": "checkbox", "id": "show_delivery", "label": "Add a delivery and returns tab", "default": true }
+      ]
+    },
+    {
+      "type": "hm_tool_ways",
+      "name": "Хамелеон: доставка",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_viber", "label": "Show the Viber button", "default": true },
+        { "type": "text", "id": "viber_label", "label": "Viber button", "default": "Попитайте ни във Viber" },
+        { "type": "checkbox", "id": "sticky_bar", "label": "Phones: sticky add-to-cart bar", "default": true },
+        { "type": "text", "id": "way_1_title", "label": "Way 1 title", "default": "Вземете от магазина" },
+        { "type": "text", "id": "way_1_text", "label": "Way 1 text", "default": "Безплатно, бул. „България“ 21. Плащате на място." },
+        { "type": "text", "id": "way_2_title", "label": "Way 2 title", "default": "Куриер до адрес или офис" },
+        { "type": "text", "id": "way_2_text", "label": "Way 2 text", "info": "[min] = free shipping limit from theme settings", "default": "1–3 работни дни. Безплатно над [min] €." },
+        { "type": "text", "id": "way_3_title", "label": "Way 3 title", "default": "Плащане" },
+        { "type": "text", "id": "way_3_text", "label": "Way 3 text", "default": "С карта онлайн, наложен платеж или банков превод. В магазина – в брой или с карта. Фактура при поискване." }
+      ]
+    },
+    {
+      "type": "hm_card_open",
+      "name": "Хамелеон: карта начало",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Starts the white buy card. Put \"Хамелеон: карта край\" after the buy buttons." },
+        { "type": "checkbox", "id": "show_stock", "label": "Show stock status", "default": true },
+        { "type": "text", "id": "stock_text", "label": "Text instead of »Наличен за поръчка«", "info": "E.g. »Тонираме до 30 минути« on paint" }
+      ]
+    },
+    {
+      "type": "hm_card_close",
+      "name": "Хамелеон: карта край",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "hm_fit",
+      "name": "Хамелеон: пасва с",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Rollers, rolls and handles: shows the matching handle or roll, tray and telescope by width (variant metafield custom.shirina_sm)." }
+      ]
     },
     {
       "type": "text",
@@ -919,6 +1037,41 @@
             }
           ],
           "default": "circle"
+        }
+      ]
+    },
+    {
+      "type": "hameleon_color",
+      "name": "Хамелеон: цвят",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Put this block above the buy buttons on paint products. The chosen colour code goes into the order. Paints tagged \"без тониране\" show no box."
+        },
+        {
+          "type": "select",
+          "id": "catalogue",
+          "label": "Catalogue",
+          "default": "auto",
+          "options": [
+            { "value": "auto", "label": "Automatic (Motivo for plasters, Vitex for paints)" },
+            { "value": "vitex", "label": "Vitex" },
+            { "value": "motivo", "label": "Motivo" }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "required",
+          "label": "Ask for a colour before \"Add to cart\"",
+          "default": true
+        },
+        {
+          "type": "textarea",
+          "id": "white_only",
+          "label": "Sizes sold only in white",
+          "default": "vitex-vito-interiorna-boya: 15",
+          "info": "One product per line: handle, colon, litres. These sizes go to the cart as white, without a colour."
         }
       ]
     },
@@ -2147,6 +2300,12 @@
     }
   ],
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "hm_tool_layout",
+      "label": "Хамелеон: tool page look",
+      "default": false
+    },
     {
       "type": "checkbox",
       "id": "enable_sticky_info",

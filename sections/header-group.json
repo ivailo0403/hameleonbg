@@ -5,8 +5,8 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "settings": {
-        "color_scheme": "scheme-1",
-        "show_line_separator": true,
+        "color_scheme": "scheme-3",
+        "show_line_separator": false,
         "show_social": false,
         "auto_rotate": false,
         "change_slides_speed": 5,
@@ -17,9 +17,9 @@
         "announcement-bar-0": {
           "type": "announcement",
           "settings": {
-            "text": "Welcome to our store",
+            "text": "Боя до 30 мин в магазина · Куриер 1–3 дни",
             "text_alignment": "center",
-            "color_scheme": "scheme-1",
+            "color_scheme": "scheme-3",
             "link": ""
           }
         }
@@ -34,21 +34,34 @@
         "color_scheme": "scheme-1",
         "menu_color_scheme": "scheme-1",
         "logo_position": "middle-left",
-        "menu": "main-menu",
+        "menu": "",
         "menu_type_desktop": "dropdown",
         "sticky_header_type": "on-scroll-up",
         "show_line_separator": true,
-        "enable_country_selector": true,
-        "enable_language_selector": true,
+        "enable_country_selector": false,
+        "enable_language_selector": false,
         "mobile_logo_position": "center",
         "margin_bottom": 0,
-        "padding_top": 20,
-        "padding_bottom": 20
+        "padding_top": 12,
+        "padding_bottom": 12
+      }
+    },
+    "category-bar": {
+      "type": "hameleon-category-bar",
+      "settings": {
+        "label": "Всички категории",
+        "promo_label": "Промоции",
+        "brands_label": "Марки",
+        "link_1_label": "Каталог на цветовете",
+        "link_2_label": "Калкулатор за боя",
+        "show_viber": true,
+        "show_phone": true
       }
     }
   },
   "order": [
     "announcement-bar",
-    "header"
+    "header",
+    "category-bar"
   ]
 }
