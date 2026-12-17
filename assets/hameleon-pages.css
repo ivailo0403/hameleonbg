@@ -1577,3 +1577,8 @@
 @media (prefers-reduced-motion: reduce) {
   .hm-search-brands__chip { transition: none; }
 }
+
+/* Search: the category shortcut is the same chip; phones show two of them at most */
+@media screen and (max-width: 749px) {
+  .hm-search-brands__chip--cat:nth-of-type(n + 3) { display: none; }
+}
