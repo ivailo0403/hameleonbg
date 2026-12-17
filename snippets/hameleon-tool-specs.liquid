@@ -7,11 +7,31 @@
   - mode: {String} 'chips' (up to 4 short values under the title) or 'details' (spec table and
     description in accordions)
   - block: {Object}
+
+  A card that holds several sizes of one product ends its description with a heading
+  (»Размери« or »Варианти«) and <div class="hm-size-table"> holding one row per size. That table
+  is not a spec list: it is cut off here and shown whole in an accordion of its own.
 {%- endcomment -%}
 {%- capture nl %}
 {% endcapture -%}
 {%- liquid
-  assign src = product.description | strip_newlines | replace: '</p>', nl | replace: '</li>', nl | replace: '</tr>', nl | replace: '<br>', nl | replace: '<br/>', nl | replace: '<br />', nl | replace: '</h3>', nl | replace: '</h4>', nl | replace: '</th>', ' ¦ ' | replace: '</td>', ' ¦ '
+  assign desc = product.description
+  assign sizes = ''
+  assign sizes_title = 'Размери'
+  assign size_mark = '<div class="hm-size-table"'
+  if desc contains size_mark
+    assign desc_parts = desc | split: size_mark
+    assign desc = desc_parts[0] | strip
+    assign sizes = product.description | remove_first: desc_parts[0]
+    assign tail = desc | split: '<h3>' | last
+    if tail == 'Размери</h3>' or tail == 'Варианти</h3>'
+      assign sizes_title = tail | remove: '</h3>'
+      assign cut = '<h3>' | append: tail
+      assign keep = desc.size | minus: cut.size
+      assign desc = desc | slice: 0, keep | strip
+    endif
+  endif
+  assign src = desc | strip_newlines | replace: '</p>', nl | replace: '</li>', nl | replace: '</tr>', nl | replace: '<br>', nl | replace: '<br/>', nl | replace: '<br />', nl | replace: '</h3>', nl | replace: '</h4>', nl | replace: '</th>', ' ¦ ' | replace: '</td>', ' ¦ '
   assign lines = src | strip_html | split: nl
   assign keys = ''
   assign vals = ''
@@ -171,10 +191,69 @@
         </table>
       </details>
     {%- endif -%}
-    {%- if product.description != blank -%}
-      <details{% if count < 3 %} open{% endif %}>
+    {%- if sizes != blank -%}
+      {%- assign current = product.selected_or_first_available_variant -%}
+      <details class="hm-tsizes"{% if count < 3 %} open{% endif %} data-current="{{ current.options | join: '¦' | escape }}">
+        <summary>{{ sizes_title }}</summary>
+        <div class="hm-tacc__rte">{{ sizes }}</div>
+      </details>
+      <script>
+        (function () {
+          var box = document.currentScript.previousElementSibling;
+          if (!box) return;
+          var specs = box.parentNode.querySelector('.hm-tspecs');
+          function text(cell) {
+            return cell ? cell.textContent.trim() : '';
+          }
+          /* Marks the chosen size in the table and lists its own figures first in the spec table. */
+          function mark(options) {
+            var want = (options || []).join('¦');
+            var n = (options || []).length || 1;
+            var rows = box.querySelectorAll('tr');
+            var current = null;
+            rows.forEach(function (tr, i) {
+              var on = i > 0 && Array.prototype.slice.call(tr.children, 0, n).map(text).join('¦') === want;
+              tr.classList.toggle('is-current', on);
+              if (on) current = tr;
+            });
+            if (!specs) return;
+            specs.querySelectorAll('.is-size').forEach(function (tr) {
+              tr.remove();
+            });
+            if (!current) return;
+            var body = specs.tBodies[0] || specs;
+            var first = body.firstChild;
+            for (var i = n; i < current.children.length; i++) {
+              var key = text(rows[0].children[i]);
+              var value = text(current.children[i]);
+              if (!key || !value || value === '-') continue;
+              var tr = document.createElement('tr');
+              var th = document.createElement('th');
+              var td = document.createElement('td');
+              tr.className = 'is-size';
+              th.scope = 'row';
+              th.textContent = key;
+              td.textContent = value;
+              tr.appendChild(th);
+              tr.appendChild(td);
+              body.insertBefore(tr, first);
+            }
+          }
+          mark(box.dataset.current.split('¦'));
+          document.addEventListener('DOMContentLoaded', function () {
+            if (typeof subscribe !== 'function' || typeof PUB_SUB_EVENTS === 'undefined') return;
+            subscribe(PUB_SUB_EVENTS.variantChange, function (event) {
+              var variant = event && event.data && event.data.variant;
+              if (variant && variant.options) mark(variant.options);
+            });
+          });
+        })();
+      </script>
+    {%- endif -%}
+    {%- if desc != blank -%}
+      <details{% if count < 3 and sizes == blank %} open{% endif %}>
         <summary>Описание</summary>
-        <div class="rte hm-tacc__rte">{{ product.description }}</div>
+        <div class="rte hm-tacc__rte">{{ desc }}</div>
       </details>
     {%- endif -%}
     {%- if block.settings.show_delivery -%}
