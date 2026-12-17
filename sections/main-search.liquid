@@ -147,9 +147,116 @@
           </predictive-search>
         {%- endif -%}
       </div>
-      {%- comment -%} Хамелеон: the search words name a brand → a shortcut to that brand's page. {%- endcomment -%}
+      {%- comment -%}
+        Хамелеон: shortcuts under the search box.
+        1. The search words name a category from the »Категории« menu (бормашина → Бормашини) → a chip to that category,
+           where the customer gets the machines themselves and the filters. A query word matches a menu word when the
+           menu word starts with its stem and at most 4 letters follow (бормашин-и, диск-ове; валяк also finds валяци).
+        2. The search words name a brand → a chip to that brand's products.
+      {%- endcomment -%}
       {%- if search.performed and search.terms.size > 2 -%}
         {%- liquid
+          assign hm_vowels = 'а,я,о,е,и' | split: ','
+          assign hm_words = search.terms | downcase | replace: ',', ' ' | replace: '-', ' ' | split: ' '
+          assign hm_stems = ''
+          assign hm_stem_count = 0
+          for w in hm_words
+            if w.size < 3
+              continue
+            endif
+            assign hm_stem = w
+            assign hm_last = w | slice: -1, 1
+            assign hm_last2 = w | slice: -2, 2
+            if hm_vowels contains hm_last
+              assign hm_cut = w.size | minus: 1
+              assign hm_stem = w | slice: 0, hm_cut
+            elsif hm_last2 == 'ен' and w.size > 5
+              assign hm_cut = w.size | minus: 2
+              assign hm_stem = w | slice: 0, hm_cut
+            endif
+            assign hm_stems = hm_stems | append: hm_stem | append: '|'
+            assign hm_stem_count = hm_stem_count | plus: 1
+          endfor
+          assign hm_stem_list = hm_stems | split: '|'
+
+          # The menu as one flat list: prefix § title § url. Sub-categories of »Акумулаторни инструменти« carry that
+          # word, because their own titles (»Ъглошлайфи«) repeat the corded ones.
+          assign hm_flat = ''
+          if hm_stem_count > 0 and hm_stem_count < 4
+            for top in linklists.kategorii.links
+              assign hm_flat = hm_flat | append: 'Категория§' | append: top.title | append: '§' | append: top.url | append: '|'
+              assign hm_prefix = 'Категория'
+              if top.url contains 'akumulatorni'
+                assign hm_prefix = 'Акумулаторни'
+              endif
+              for sub in top.links
+                if sub.type == 'collection_link' and sub.object.all_products_count == 0
+                  continue
+                endif
+                assign hm_flat = hm_flat | append: hm_prefix | append: '§' | append: sub.title | append: '§' | append: sub.url | append: '|'
+              endfor
+            endfor
+          endif
+
+          assign hm_cat_first = ''
+          assign hm_cat_other = ''
+          assign hm_cat_urls = '|'
+          assign hm_flat_list = hm_flat | split: '|'
+          for item in hm_flat_list
+            assign parts = item | split: '§'
+            assign hm_url_key = '|' | append: parts[2] | append: '|'
+            if hm_cat_urls contains hm_url_key
+              continue
+            endif
+            assign t = parts[1] | downcase | remove: ',' | replace: '-', ' ' | prepend: ' ' | append: ' '
+            assign hm_all = true
+            assign hm_leads = false
+            assign hm_in_title = false
+            for stem in hm_stem_list
+              assign needle = ' ' | append: stem
+              assign pieces = t | split: needle
+              if pieces.size < 2
+                # валяк → валяци
+                assign hm_last = stem | slice: -1, 1
+                if hm_last == 'к'
+                  assign hm_cut = stem.size | minus: 1
+                  assign needle = stem | slice: 0, hm_cut | prepend: ' ' | append: 'ц'
+                  assign pieces = t | split: needle
+                endif
+              endif
+              if pieces.size < 2
+                # »акумулаторна бормашина«: the first word is answered by the cordless group itself
+                if parts[0] == 'Акумулаторни' and stem contains 'акумулатор'
+                  continue
+                endif
+                assign hm_all = false
+                break
+              endif
+              assign rest = pieces[1] | split: ' ' | first
+              assign hm_max = 4
+              if stem.size < 3
+                assign hm_max = 1
+              endif
+              if rest.size > hm_max
+                assign hm_all = false
+                break
+              endif
+              assign hm_in_title = true
+              if forloop.first and pieces[0] == ''
+                assign hm_leads = true
+              endif
+            endfor
+            if hm_all and hm_in_title
+              assign hm_cat_urls = hm_cat_urls | append: parts[2] | append: '|'
+              if hm_leads
+                assign hm_cat_first = hm_cat_first | append: item | append: '|'
+              else
+                assign hm_cat_other = hm_cat_other | append: item | append: '|'
+              endif
+            endif
+          endfor
+          assign hm_cat_list = hm_cat_first | append: hm_cat_other | split: '|'
+
           assign q = search.terms | downcase | remove: ' ' | remove: '-' | remove: '.'
           assign hm_brand_hits = ''
           for filter in search.filters
@@ -169,16 +276,24 @@
           endfor
           assign hm_brand_list = hm_brand_hits | split: '|'
         -%}
-        {%- if hm_brand_list.size > 0 -%}
+        {%- if hm_cat_list.size > 0 or hm_brand_list.size > 0 -%}
           <div class="hm-search-brands">
+            {%- for item in hm_cat_list limit: 3 -%}
+              {%- assign parts = item | split: '§' -%}
+              <a class="hm-search-brands__chip hm-search-brands__chip--cat" href="{{ parts[2] }}">
+                <span class="hm-search-brands__label">{{ parts[0] | escape }} <strong>{{ parts[1] | escape }}</strong></span> <span aria-hidden="true">→</span>
+              </a>
+            {%- endfor -%}
             {%- for b in hm_brand_list limit: 3 -%}
               {%- if b != blank -%}
                 <a class="hm-search-brands__chip" href="{{ routes.all_products_collection_url }}?filter.p.vendor={{ b | url_encode }}">
-                  Всички продукти на <strong>{{ b | escape }}</strong> <span aria-hidden="true">→</span>
+                  <span class="hm-search-brands__label">Всички продукти на <strong>{{ b | escape }}</strong></span> <span aria-hidden="true">→</span>
                 </a>
               {%- endif -%}
             {%- endfor -%}
-            <a class="hm-search-brands__all" href="/pages/marki">Всички марки</a>
+            {%- if hm_brand_list.size > 0 -%}
+              <a class="hm-search-brands__all" href="/pages/marki">Всички марки</a>
+            {%- endif -%}
           </div>
         {%- endif -%}
       {%- endif -%}
