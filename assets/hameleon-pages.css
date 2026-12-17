@@ -184,6 +184,26 @@
   }
 }
 
+/* Tablets: the info column is too narrow for both side by side (the button text broke in two lines). */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .hm-tool .product__info-container > .hm-tbuy {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.6rem;
+  }
+
+  .hm-tbuy > .product-form__quantity {
+    margin-bottom: 1rem;
+  }
+
+  .hm-tbuy > .product-form__quantity ~ div:has(> product-form) {
+    grid-column: 1;
+  }
+
+  .hm-tbuy .quantity {
+    width: 100%;
+  }
+}
+
 .hm-tbuy .product-form__submit {
   min-height: 5.4rem;
   margin-bottom: 0;
@@ -1055,6 +1075,13 @@
   color: var(--hm-text-strong);
 }
 
+/* With a discount, the crossed-out line total is a quiet note above the real one, not a second headline. */
+.hm-cart .cart-item__totals .cart-item__old-price {
+  font: 600 1.3rem var(--hm-font-body);
+  color: var(--hm-text-muted);
+  opacity: 1;
+}
+
 @media screen and (max-width: 749px) {
   .hm-cart .cart-item {
     grid-template-columns: 7.2rem minmax(0, 1fr) auto;
@@ -1222,6 +1249,15 @@
   border-radius: 1.4rem;
 }
 
+/* The head is white-on-green, but the field is white: its buttons need their own colour. */
+.hm-search-head .field__button {
+  color: var(--hm-text-muted, #5b6166);
+}
+
+.hm-search-head .field__button.search__button {
+  color: var(--hm-primary);
+}
+
 .template-search__header > p[role='status'] {
   margin-top: 1.6rem;
 }
@@ -1362,6 +1398,13 @@
   #MainContent:has(cart-items:not(.is-empty)) > .cart__footer-wrapper .hm-cart-sum {
     width: 100%;
     max-width: none;
+  }
+}
+
+/* Cart, tablet: the summary runs the full width under the lines (Dawn left a 35rem card floating right). */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .cart__footer-wrapper .cart__footer > * {
+    width: 100%;
   }
 }
 

@@ -42,6 +42,12 @@
               assign t_image = target.image | default: target.products.first.featured_media.preview_image
               assign t_count = target.all_products_count
             endif
+            comment
+              A category with no products yet would open an empty page: leave its tile out until it has some.
+            endcomment
+            if link.type == 'collection_link' and t_count == 0
+              continue
+            endif
             assign t_handle = link.url | split: '/' | last | downcase
             assign t_icon = 'kit'
             if t_handle contains 'bormash' or t_handle contains 'perforat' or t_handle contains 'kartach'

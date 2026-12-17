@@ -903,6 +903,12 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  /* Exactly two or four paints on show: two columns, so no card is left alone on a row. */
+  .hm-pc__products:has(> :nth-child(2 of :not([hidden]))):not(:has(> :nth-child(3 of :not([hidden])))),
+  .hm-pc__products:has(> :nth-child(4 of :not([hidden]))):not(:has(> :nth-child(5 of :not([hidden])))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .hm-pc__row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

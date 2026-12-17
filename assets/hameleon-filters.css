@@ -1,7 +1,7 @@
 /*
   Хамелеон: collection filters, vertical layout.
-  Desktop (≥750px): sticky sidebar card left of the grid, sort row above both.
-  Phone: »Филтри« + sort buttons, subcategory chips, filters in a bottom sheet.
+  Desktop (≥990px): sticky sidebar card left of the grid, sort row above both.
+  Phone and tablet (≤989px): »Филтри« + sort buttons, subcategory chips, filters in a bottom sheet.
   Loaded only when the grid uses hm_cards and filter_type "vertical".
 */
 
@@ -53,7 +53,7 @@
 }
 
 /* ---------- Sidebar card (desktop) ---------- */
-@media screen and (min-width: 750px) {
+@media screen and (min-width: 990px) {
   .hm-grid .facets-vertical {
     align-items: flex-start;
     gap: 3.2rem;
@@ -87,16 +87,6 @@
   .hm-fsheet__foot,
   .hm-subchips {
     display: none;
-  }
-}
-
-@media screen and (min-width: 750px) and (max-width: 989px) {
-  .hm-grid .facets-vertical .facets-wrapper {
-    width: 23rem;
-  }
-
-  .hm-grid .facets-vertical {
-    gap: 2rem;
   }
 }
 
@@ -403,8 +393,8 @@
   border-radius: 1rem;
 }
 
-/* ---------- Phone ---------- */
-@media screen and (max-width: 749px) {
+/* ---------- Phone and tablet ---------- */
+@media screen and (max-width: 989px) {
   .hm-grid .facets-vertical-sort {
     margin-bottom: 0;
     padding-top: 0.4rem;
@@ -460,6 +450,11 @@
   .hm-grid .facets-vertical-form .select {
     width: 100%;
     min-width: 0;
+  }
+
+  /* Dawn indents the sort by 2.5rem: on a phone that cut »Най-продавани« short. */
+  .hm-grid .facets-vertical-form .facet-filters {
+    padding-left: 0;
   }
 
   .hm-grid .facets-vertical-form .facet-filters__label {
@@ -671,6 +666,38 @@
     background: var(--hm-primary);
     color: #ffffff;
     cursor: pointer;
+  }
+}
+
+/* Tablet (750–989px): a sidebar left three cramped columns of cards, so tablets get the sheet too.
+   These undo Dawn's sidebar layout from 750px up and size the phone pieces for a wider screen. */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .hm-grid .facets-vertical {
+    display: block;
+  }
+
+  .hm-grid .facets-vertical .facets-wrapper {
+    padding-right: 0;
+  }
+
+  .hm-grid .facets-vertical-sort {
+    margin-bottom: 0.8rem;
+  }
+
+  .hm-grid .facets-vertical-form {
+    grid-template-columns: repeat(2, minmax(0, 26rem));
+  }
+
+  .hm-subchips {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .hm-fsheet .facets__form-vertical {
+    max-width: 64rem;
+    margin: 0 auto;
   }
 }
 
