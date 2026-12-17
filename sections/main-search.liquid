@@ -151,7 +151,7 @@
         Хамелеон: shortcuts under the search box.
         1. The search words name a category from the »Категории« menu (бормашина → Бормашини) → a chip to that category,
            where the customer gets the machines themselves and the filters. A query word matches a menu word when the
-           menu word starts with its stem and at most 4 letters follow (бормашин-и, диск-ове, валя-ци).
+           menu word starts with its stem and at most 4 letters follow (бормашин-и, диск-ове; валяк also finds валяци).
         2. The search words name a brand → a chip to that brand's products.
       {%- endcomment -%}
       {%- if search.performed and search.terms.size > 2 -%}
@@ -173,11 +173,6 @@
             elsif hm_last2 == 'ен' and w.size > 5
               assign hm_cut = w.size | minus: 2
               assign hm_stem = w | slice: 0, hm_cut
-            endif
-            assign hm_last = hm_stem | slice: -1, 1
-            if hm_last == 'к' and hm_stem.size > 3
-              assign hm_cut = hm_stem.size | minus: 1
-              assign hm_stem = hm_stem | slice: 0, hm_cut
             endif
             assign hm_stems = hm_stems | append: hm_stem | append: '|'
             assign hm_stem_count = hm_stem_count | plus: 1
@@ -216,10 +211,24 @@
             assign t = parts[1] | downcase | remove: ',' | replace: '-', ' ' | prepend: ' ' | append: ' '
             assign hm_all = true
             assign hm_leads = false
+            assign hm_in_title = false
             for stem in hm_stem_list
               assign needle = ' ' | append: stem
               assign pieces = t | split: needle
               if pieces.size < 2
+                # валяк → валяци
+                assign hm_last = stem | slice: -1, 1
+                if hm_last == 'к'
+                  assign hm_cut = stem.size | minus: 1
+                  assign needle = stem | slice: 0, hm_cut | prepend: ' ' | append: 'ц'
+                  assign pieces = t | split: needle
+                endif
+              endif
+              if pieces.size < 2
+                # »акумулаторна бормашина«: the first word is answered by the cordless group itself
+                if parts[0] == 'Акумулаторни' and stem contains 'акумулатор'
+                  continue
+                endif
                 assign hm_all = false
                 break
               endif
@@ -232,11 +241,12 @@
                 assign hm_all = false
                 break
               endif
+              assign hm_in_title = true
               if forloop.first and pieces[0] == ''
                 assign hm_leads = true
               endif
             endfor
-            if hm_all
+            if hm_all and hm_in_title
               assign hm_cat_urls = hm_cat_urls | append: parts[2] | append: '|'
               if hm_leads
                 assign hm_cat_first = hm_cat_first | append: item | append: '|'
