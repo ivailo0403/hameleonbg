@@ -281,13 +281,13 @@
             {%- for item in hm_cat_list limit: 3 -%}
               {%- assign parts = item | split: '§' -%}
               <a class="hm-search-brands__chip hm-search-brands__chip--cat" href="{{ parts[2] }}">
-                {{ parts[0] | escape }} <strong>{{ parts[1] | escape }}</strong> <span aria-hidden="true">→</span>
+                <span class="hm-search-brands__label">{{ parts[0] | escape }} <strong>{{ parts[1] | escape }}</strong></span> <span aria-hidden="true">→</span>
               </a>
             {%- endfor -%}
             {%- for b in hm_brand_list limit: 3 -%}
               {%- if b != blank -%}
                 <a class="hm-search-brands__chip" href="{{ routes.all_products_collection_url }}?filter.p.vendor={{ b | url_encode }}">
-                  Всички продукти на <strong>{{ b | escape }}</strong> <span aria-hidden="true">→</span>
+                  <span class="hm-search-brands__label">Всички продукти на <strong>{{ b | escape }}</strong></span> <span aria-hidden="true">→</span>
                 </a>
               {%- endif -%}
             {%- endfor -%}
