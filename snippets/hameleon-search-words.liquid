@@ -1,0 +1,75 @@
+{%- comment -%}
+  Хамелеон: everyday words → the words the catalogue uses, so »шуруповерт« finds винтоверти and »флекс« finds ъглошлайфи.
+  Shopify retired manual synonyms in Search & Discovery, and its automatic ones do not know Bulgarian trade words
+  (»шуруповерт« found nothing, »дрелка« and »бургия« found washers).
+
+  window.hmSearchWords(query) returns the query to send to Shopify. It is used by:
+  - every search form on submit (below),
+  - the search page itself when it is opened directly with an everyday word (below),
+  - assets/predictive-search.js for the suggestions while typing.
+
+  To extend: add a line to `words` (one word → one or more words), `phrases` (several words, anywhere in the query)
+  or `exact` (only when it is the whole query). Lower case, Cyrillic.
+{%- endcomment -%}
+<script>
+  (function () {
+    var words = {
+      'шуруповерт': 'винтоверт', 'шуруповерти': 'винтоверт', 'шуруповърт': 'винтоверт', 'шуруповърти': 'винтоверт',
+      'флекс': 'ъглошлайф', 'флекса': 'ъглошлайф', 'флексове': 'ъглошлайф', 'болгарка': 'ъглошлайф',
+      'дрелка': 'бормашина', 'дрелки': 'бормашина', 'дрелката': 'бормашина',
+      'бургия': 'свредло', 'бургии': 'свредла', 'бургията': 'свредло',
+      'лобзик': 'прободен трион', 'лобзици': 'прободен трион',
+      'гедоре': 'вложки', 'гедорета': 'вложки',
+      'винкел': 'прав ъгъл', 'винкели': 'прав ъгъл',
+      'телбод': 'такер', 'телбоди': 'такер',
+      'мултиметър': 'мултицет', 'мултиметри': 'мултицет',
+      'рулетка': 'ролетка', 'рулетки': 'ролетка',
+      'отверка': 'отвертка', 'отверки': 'отвертки',
+      'термопистолет': 'пистолет за горещ въздух'
+    };
+    var phrases = {
+      'моторна резачка': 'верижен трион', 'резачка за дърва': 'верижен трион', 'моторен трион': 'верижен трион',
+      'заваръчен апарат': 'електрожен', 'заваръчна машина': 'електрожен',
+      'агрегат за ток': 'генератор'
+    };
+    var exact = {
+      'латекс': 'интериорна боя', 'бял латекс': 'интериорна боя', 'латекс бял': 'интериорна боя', 'цветен латекс': 'интериорна боя',
+      'агрегат': 'генератор', 'агрегати': 'генератор',
+      'заварка': 'електрожен'
+    };
+
+    window.hmSearchWords = function (query) {
+      var raw = String(query == null ? '' : query);
+      var s = raw.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!s) return raw;
+      if (exact[s]) return exact[s];
+      var out = ' ' + s + ' ';
+      for (var p in phrases) out = out.split(' ' + p + ' ').join(' ' + phrases[p] + ' ');
+      out = out.trim().split(' ').map(function (w) { return words[w] || w; }).join(' ');
+      return out === s ? raw : out;
+    };
+
+    try {
+      if (/\/search\/?$/.test(location.pathname)) {
+        var params = new URLSearchParams(location.search);
+        var q = params.get('q');
+        if (q) {
+          var better = window.hmSearchWords(q);
+          if (better !== q) {
+            params.set('q', better);
+            location.replace(location.pathname + '?' + params.toString());
+          }
+        }
+      }
+    } catch (e) {}
+
+    document.addEventListener('submit', function (event) {
+      var form = event.target;
+      if (!form || !form.matches || !form.matches('form[action$="/search"]')) return;
+      var input = form.querySelector('input[name="q"]');
+      if (!input) return;
+      var better = window.hmSearchWords(input.value);
+      if (better !== input.value) input.value = better;
+    }, true);
+  })();
+</script>
