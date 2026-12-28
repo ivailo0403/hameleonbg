@@ -1,45 +1,108 @@
 {%- comment -%}
-  Хамелеон: "X € до безплатна доставка" bar (cart page, cart drawer, "added to cart" pop-up).
-  The rule itself lives in Shopify admin: an automatic free-shipping discount (minimum 100 €)
-  (since 2026-12-07 with no weight limit). An optional weight limit (Theme settings > Количка, 0 = none)
-  is only shown here if admin also enforces it. This bar only explains the rule; keep the numbers in Theme settings > Количка in step with admin.
+  Хамелеон: cart goal bar (cart page, cart drawer, "added to cart" pop-up).
+  - Free delivery: the rule lives in Shopify admin (automatic free-shipping discount, minimum 100 €, no
+    weight limit since 2026-12-07). Theme settings > Количка only explains it here; keep the numbers in step.
+  - Gift levels: Theme settings > Количка > Подаръци в количката. Each level that is switched on and has a
+    0 € gift product gets a gift stop on the bar; assets/hameleon-gifts.js puts the gift in the cart.
   Accepts:
   - context: {String} 'page', 'drawer' or 'popup' (only changes spacing)
   Needs assets hameleon-ship-bar.css and hameleon-ship-bar.js (loaded by the caller).
 {%- endcomment -%}
-{%- if settings.hm_free_ship_enabled and cart != empty -%}
+{%- liquid
+  assign hm_show_ship = settings.hm_free_ship_enabled
+  assign hm_min = settings.hm_free_ship_min | default: 100 | times: 100
+  assign hm_total = cart.total_price
+
+  # Valid gift levels: switched on, an amount, and a gift product that costs 0 €.
+  assign hm_gift_levels = ''
+  assign hm_top_gift_min = 0
+  assign hm_reached_top = 0
+  if settings.hm_gift_enabled
+    for i in (1..3)
+      assign key_min = 'hm_gift_' | append: i | append: '_min'
+      assign key_product = 'hm_gift_' | append: i | append: '_product'
+      assign g_min = settings[key_min] | default: 0 | times: 100
+      assign g_product = settings[key_product]
+      assign g_variant = g_product.selected_or_first_available_variant
+      if g_min > 0 and g_product != blank and g_variant and g_variant.price == 0
+        assign hm_gift_levels = hm_gift_levels | append: i | append: ','
+        if g_min > hm_top_gift_min
+          assign hm_top_gift_min = g_min
+        endif
+        if hm_total >= g_min and g_min > hm_reached_top
+          assign hm_reached_top = g_min
+        endif
+      endif
+    endfor
+  endif
+  assign hm_gift_levels = hm_gift_levels | split: ','
+-%}
+{%- if cart != empty and hm_show_ship or cart != empty and hm_gift_levels.size > 0 -%}
   {%- liquid
-    assign hm_min = settings.hm_free_ship_min | default: 100 | times: 100
     assign hm_max_kg = settings.hm_free_ship_max_kg | default: 0
     assign hm_max_g = hm_max_kg | times: 1000
-    assign hm_total = cart.total_price
     assign hm_weight = cart.total_weight
-    assign hm_left = hm_min | minus: hm_total
-    assign hm_pct = hm_total | times: 100 | divided_by: hm_min
+
+    # The bar runs from 0 to the highest goal.
+    assign hm_scale = hm_top_gift_min
+    if hm_show_ship and hm_min > hm_scale
+      assign hm_scale = hm_min
+    endif
+    assign hm_pct = hm_total | times: 100 | divided_by: hm_scale
     if hm_pct > 100
       assign hm_pct = 100
     endif
 
-    if hm_max_g > 0 and hm_weight > hm_max_g
+    # The next goal the customer has not reached yet.
+    assign hm_next_min = 0
+    assign hm_next_type = ''
+    assign hm_next_title = ''
+    if hm_show_ship and hm_total < hm_min
+      assign hm_next_min = hm_min
+      assign hm_next_type = 'ship'
+    endif
+    for i in hm_gift_levels
+      assign key_min = 'hm_gift_' | append: i | append: '_min'
+      assign key_product = 'hm_gift_' | append: i | append: '_product'
+      assign g_min = settings[key_min] | times: 100
+      if hm_total < g_min
+        if hm_next_min == 0 or g_min < hm_next_min
+          assign hm_next_min = g_min
+          assign hm_next_type = 'gift'
+          assign hm_next_title = settings[key_product].title | remove_first: 'Подарък:' | strip
+        endif
+      endif
+    endfor
+    assign hm_left = hm_next_min | minus: hm_total
+
+    if hm_show_ship and hm_max_g > 0 and hm_weight > hm_max_g
       assign hm_state = 'heavy'
       assign hm_pct = 100
-    elsif hm_left <= 0
+    elsif hm_next_min == 0
       assign hm_state = 'free'
-    elsif hm_pct >= 75
-      assign hm_state = 'close'
     else
-      assign hm_state = 'progress'
+      assign hm_close = hm_next_min | times: 75 | divided_by: 100
+      if hm_total >= hm_close
+        assign hm_state = 'close'
+      else
+        assign hm_state = 'progress'
+      endif
     endif
 
     assign hm_kg = hm_weight | divided_by: 100.0 | round | divided_by: 10.0 | append: '' | replace: '.', ','
     assign hm_kg = hm_kg | remove: ',0'
     assign hm_min_money = hm_min | money_without_trailing_zeros
+    assign hm_gift_reached = 0
+    if hm_reached_top > 0
+      assign hm_gift_reached = 1
+    endif
   -%}
   <hm-ship-bar
-    class="hm-ship hm-ship--{{ context | default: 'page' }}"
+    class="hm-ship hm-ship--{{ context | default: 'page' }}{% if hm_gift_levels.size > 0 %} hm-ship--gifts{% endif %}"
     data-state="{{ hm_state }}"
     data-pct="{{ hm_pct }}"
     data-left="{{ hm_left }}"
+    data-gift="{{ hm_reached_top }}"
     style="--p: {{ hm_pct }};"
   >
     <div class="hm-ship__head">
@@ -48,21 +111,29 @@
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11l2.5 12H4z"/><circle cx="12" cy="5" r="2.5"/></svg>
         {%- elsif hm_state == 'free' -%}
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        {%- elsif hm_next_type == 'gift' -%}
+          {%- render 'hameleon-gift-icon', size: 22 -%}
         {%- else -%}
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h4.5l3.5 3.5V16h-8z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>
         {%- endif -%}
       </span>
       <p class="hm-ship__msg" role="status">
-        {%- case hm_state -%}
-          {%- when 'heavy' -%}
-            Пратката тежи <strong>{{ hm_kg }} кг</strong>. Безплатната доставка важи до {{ hm_max_kg }} кг.
-          {%- when 'free' -%}
+        {%- if hm_state == 'heavy' -%}
+          Пратката тежи <strong>{{ hm_kg }} кг</strong>. Безплатната доставка важи до {{ hm_max_kg }} кг.
+        {%- elsif hm_state == 'free' -%}
+          {%- if hm_show_ship -%}
             Доставката с куриер е <strong class="hm-ship__grad">безплатна!</strong>
-          {%- when 'close' -%}
-            Почти! Още <strong class="hm-ship__left">{{ hm_left | money }}</strong> до <span class="hm-ship__grad">безплатна доставка</span>
+            {%- if hm_gift_reached == 1 %} Подаръкът е ваш.{% endif -%}
           {%- else -%}
-            Още <strong class="hm-ship__left">{{ hm_left | money }}</strong> до <span class="hm-ship__grad">безплатна доставка</span>
-        {%- endcase -%}
+            <strong class="hm-ship__grad">Подаръкът е ваш!</strong> Добавихме го към поръчката.
+          {%- endif -%}
+        {%- elsif hm_next_type == 'gift' -%}
+          {%- if hm_state == 'close' %}Почти! {% endif -%}
+          Още <strong class="hm-ship__left">{{ hm_left | money }}</strong> до <span class="hm-ship__grad">подарък</span>: {{ hm_next_title | escape }}
+        {%- else -%}
+          {%- if hm_state == 'close' %}Почти! {% endif -%}
+          Още <strong class="hm-ship__left">{{ hm_left | money }}</strong> до <span class="hm-ship__grad">безплатна доставка</span>
+        {%- endif -%}
       </p>
     </div>
 
@@ -70,6 +141,23 @@
       <span class="hm-ship__rail">
         <span class="hm-ship__fill"><span class="hm-ship__sheen"></span></span>
       </span>
+      {%- comment -%} Stops for the gift levels and free delivery (not at 100 %: the roller sits there). {%- endcomment -%}
+      {%- for i in hm_gift_levels -%}
+        {%- assign key_min = 'hm_gift_' | append: i | append: '_min' -%}
+        {%- assign g_min = settings[key_min] | times: 100 -%}
+        {%- assign g_at = g_min | times: 100 | divided_by: hm_scale -%}
+        {%- if g_at < 100 -%}
+          <span class="hm-ship__stop{% if hm_total >= g_min %} is-on{% endif %}" style="--at: {{ g_at }};">
+            {%- render 'hameleon-gift-icon', size: 13 -%}
+          </span>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if hm_show_ship and hm_min < hm_scale -%}
+        {%- assign s_at = hm_min | times: 100 | divided_by: hm_scale -%}
+        <span class="hm-ship__stop{% if hm_total >= hm_min %} is-on{% endif %}" style="--at: {{ s_at }};">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h4.5l3.5 3.5V16h-8z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>
+        </span>
+      {%- endif -%}
       <span class="hm-ship__lane">
         {%- comment -%} A paint roller rides the end of the stripe it paints. {%- endcomment -%}
         <span class="hm-ship__knob">
@@ -83,18 +171,78 @@
     </div>
     <div class="hm-ship__scale" aria-hidden="true">
       <span>0 €</span>
-      <span class="hm-ship__goal">{{ hm_min_money }}</span>
+      {%- for i in hm_gift_levels -%}
+        {%- assign key_min = 'hm_gift_' | append: i | append: '_min' -%}
+        {%- assign g_min = settings[key_min] | times: 100 -%}
+        {%- assign g_at = g_min | times: 100 | divided_by: hm_scale -%}
+        {%- if g_at < 100 -%}
+          <span class="hm-ship__mark{% if hm_total >= g_min %} is-on{% endif %}" style="--at: {{ g_at }};">{{ g_min | money_without_trailing_zeros }}</span>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if hm_show_ship and hm_min < hm_scale -%}
+        <span class="hm-ship__mark{% if hm_total >= hm_min %} is-on{% endif %}" style="--at: {{ hm_min | times: 100 | divided_by: hm_scale }};">{{ hm_min_money }}</span>
+      {%- endif -%}
+      <span class="hm-ship__goal">{{ hm_scale | money_without_trailing_zeros }}</span>
     </div>
 
-    <p class="hm-ship__note">
-      {%- case hm_state -%}
-        {%- when 'heavy' -%}
+    {%- if hm_gift_levels.size > 0 -%}
+      {%- comment -%}
+        Gifts: the ones reached (all of them, or only the highest if gifts don't add up), then the next one.
+      {%- endcomment -%}
+      {%- assign hm_shown_next = false -%}
+      <ul class="hm-ship__gifts" role="list">
+        {%- for i in hm_gift_levels -%}
+          {%- liquid
+            assign key_min = 'hm_gift_' | append: i | append: '_min'
+            assign key_product = 'hm_gift_' | append: i | append: '_product'
+            assign g_min = settings[key_min] | times: 100
+            assign g_product = settings[key_product]
+            assign g_title = g_product.title | remove_first: 'Подарък:' | strip
+            assign g_show = 'no'
+            if hm_total >= g_min
+              if settings.hm_gift_stack or g_min == hm_reached_top
+                assign g_show = 'on'
+              endif
+            elsif hm_shown_next == false and g_min == hm_next_min
+              assign g_show = 'next'
+              assign hm_shown_next = true
+            endif
+          -%}
+          {%- if g_show != 'no' -%}
+            <li class="hm-ship__gift{% if g_show == 'on' %} is-on{% endif %}">
+              <span class="hm-ship__gift-img">
+                {%- if g_product.featured_image -%}
+                  {{ g_product.featured_image | image_url: width: 120 | image_tag: width: 40, height: 40, loading: 'lazy', alt: '' }}
+                {%- else -%}
+                  {%- render 'hameleon-gift-icon', size: 18 -%}
+                {%- endif -%}
+              </span>
+              <span class="hm-ship__gift-text">
+                {%- if g_show == 'on' -%}
+                  <strong>Подарък: {{ g_title | escape }}</strong>
+                  <small>Добавен към поръчката</small>
+                {%- else -%}
+                  <strong>Над {{ g_min | money_without_trailing_zeros }}: {{ g_title | escape }}</strong>
+                  <small>Подарък от нас</small>
+                {%- endif -%}
+              </span>
+              <span class="hm-ship__gift-price">{% if g_show == 'on' %}0,00 €{% else %}Безплатно{% endif %}</span>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if hm_show_ship -%}
+      <p class="hm-ship__note">
+        {%- if hm_state == 'heavy' -%}
           Вземете поръчката безплатно от магазина.
-        {%- when 'free' -%}
+        {%- elsif hm_total >= hm_min -%}
           {%- if hm_max_g > 0 -%}Пратка до {{ hm_max_kg }} кг · {% endif -%}Доставка за 1–3 работни дни
         {%- else -%}
-          Над {{ hm_min_money }}{% if hm_max_g > 0 %} и до {{ hm_max_kg }} кг{% endif %} · Вземането от магазина е винаги безплатно
-      {%- endcase -%}
-    </p>
+          Безплатна доставка над {{ hm_min_money }}{% if hm_max_g > 0 %} и до {{ hm_max_kg }} кг{% endif %} · Вземането от магазина е винаги безплатно
+        {%- endif -%}
+      </p>
+    {%- endif -%}
   </hm-ship-bar>
 {%- endif -%}

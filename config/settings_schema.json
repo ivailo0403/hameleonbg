@@ -1721,6 +1721,15 @@
         "info": "0 = no weight limit. Keep in step with the free-shipping discount in admin.",
         "default": 0
       },
+      {"type": "header", "content": "Подаръци в количката"},
+      {"type": "checkbox", "id": "hm_gift_enabled", "label": "Give gifts in the cart", "default": false, "info": "Off = no gifts and no gift stops on the cart bar. Turn on for a campaign, off when it ends."},
+      {"type": "checkbox", "id": "hm_gift_stack", "label": "Gifts add up", "default": true, "info": "On: an order over level 2 gets the level 1 and level 2 gifts. Off: only the highest level's gift."},
+      {"type": "number", "id": "hm_gift_1_min", "label": "Level 1: order from (€)", "info": "0 = level off."},
+      {"type": "product", "id": "hm_gift_1_product", "label": "Level 1: gift", "info": "Pick a product that costs 0,00 € (status Unlisted, title »Подарък: …«). A product with a price is ignored."},
+      {"type": "number", "id": "hm_gift_2_min", "label": "Level 2: order from (€)", "info": "0 = level off."},
+      {"type": "product", "id": "hm_gift_2_product", "label": "Level 2: gift", "info": "Pick a product that costs 0,00 € (status Unlisted, title »Подарък: …«). A product with a price is ignored."},
+      {"type": "number", "id": "hm_gift_3_min", "label": "Level 3: order from (€)", "info": "0 = level off."},
+      {"type": "product", "id": "hm_gift_3_product", "label": "Level 3: gift", "info": "Pick a product that costs 0,00 € (status Unlisted, title »Подарък: …«). A product with a price is ignored."},
       {
         "type": "header",
         "content": "Майстори (профил с отстъпка)"

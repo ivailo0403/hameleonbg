@@ -26,8 +26,9 @@ if (!customElements.get('hm-ship-bar')) {
         const pct = Number(this.dataset.pct) || 0;
         const left = Number(this.dataset.left) || 0;
         const state = this.dataset.state;
+        const gift = Number(this.dataset.gift) || 0;
         const prev = readPrev();
-        save({ pct, left, state });
+        save({ pct, left, state, gift });
         if (reduce) return;
 
         // Start from the last width (or empty on a fresh visit), then let the CSS transition run.
@@ -37,6 +38,8 @@ if (!customElements.get('hm-ship-bar')) {
         requestAnimationFrame(() => this.style.setProperty('--p', pct));
 
         if (state === 'free' && (!prev || prev.state !== 'free')) this.classList.add('is-celebrate');
+        // A new gift level reached: drops from the roller and a pop on the gift card.
+        if (gift > 0 && (!prev || (prev.gift || 0) < gift)) this.classList.add('is-celebrate', 'is-gift');
 
         const out = this.querySelector('.hm-ship__left');
         if (out && prev && prev.left > left && prev.state !== 'free') this.countDown(out, prev.left, left);
