@@ -11,9 +11,12 @@
   assign p = settings.hm_deal_product
   assign v = p.selected_or_first_available_variant
   assign tz = 'now' | date: '%z'
+  # "2027-01-10 23:59" in shop time -> ISO 8601 with the shop's offset -> seconds.
   assign end_s = 0
   if settings.hm_deal_ends != blank
-    assign end_str = settings.hm_deal_ends | strip | append: ' ' | append: tz
+    assign tz_h = tz | slice: 0, 3
+    assign tz_m = tz | slice: 3, 2
+    assign end_str = settings.hm_deal_ends | strip | replace: ' ', 'T' | append: ':00' | append: tz_h | append: ':' | append: tz_m
     assign end_s = end_str | date: '%s' | plus: 0
   endif
   assign now_s = 'now' | date: '%s' | plus: 0
@@ -22,6 +25,7 @@
     assign live = true
   endif
 -%}
+<!-- hm-deal {{ end_str }} {{ end_s }} {{ now_s }} -->
 {%- if live -%}
   {%- liquid
     assign left_s = end_s | minus: now_s
