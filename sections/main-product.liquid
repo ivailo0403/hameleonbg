@@ -739,6 +739,8 @@
                   </div>
                 {%- when 'hm_fit' -%}
                   {%- render 'hameleon-fit', product: product, block: block -%}
+                {%- when 'hm_kit' -%}
+                  {%- render 'hameleon-kit', product: product, block: block, product_form_id: product_form_id -%}
               {%- endcase -%}
             {%- endfor -%}
             <a href="{{ product.url }}" class="link product__view-details animate-arrow">
@@ -871,6 +873,14 @@
       "name": "Хамелеон: карта край",
       "limit": 1,
       "settings": []
+    },
+    {
+      "type": "hm_kit",
+      "name": "Хамелеон: комплект за стаята",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Paint + primer, roller, tape… added together, accessories at the kit price. Products and on/off: Theme settings > Комплект за стаята." }
+      ]
     },
     {
       "type": "hm_fit",

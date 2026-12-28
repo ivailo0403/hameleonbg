@@ -1,0 +1,42 @@
+/* Хамелеон: »Комплект за стаята« card on paint pages (snippets/hameleon-kit.liquid) */
+.hm-kit{position:relative;overflow:hidden;margin:2rem 0 .4rem;padding:2rem 2rem 1.8rem;border:1.5px solid #bfe3cc;border-radius:2.2rem;background:linear-gradient(180deg,#f3fbf6,#fff 60%);box-shadow:var(--hm-shadow-sm)}
+.hm-kit:before{content:"";position:absolute;right:-6rem;top:-6rem;width:16rem;height:16rem;border-radius:50%;background:radial-gradient(circle,#19a54a22,transparent 70%);pointer-events:none}
+.hm-kit__head{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1rem}
+.hm-kit__eyebrow{font-family:var(--hm-font-display);font-weight:700;font-size:1.1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--hm-text-muted)}
+.hm-kit__title{margin:.4rem 0 0;font-family:var(--hm-font-display);font-weight:800;font-size:1.9rem;line-height:1.2;color:var(--hm-text-strong);letter-spacing:0}
+.hm-kit__grad{background:var(--hm-gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hm-kit__save{flex:none;padding:.6rem 1rem;border-radius:99px;background:var(--hm-sale);color:#fff;font-family:var(--hm-font-display);font-weight:800;font-size:1.2rem;white-space:nowrap}
+.hm-kit__list{position:relative;list-style:none;margin:0;padding:0}
+.hm-kit__it{display:grid;grid-template-columns:2.4rem 4.8rem 1fr auto;gap:1rem;align-items:center;padding:1rem 0;border-top:1px dashed #d4e6da}
+.hm-kit__it:first-child{border-top:0}
+.hm-kit__it:has(input:not(:checked)) .hm-kit__img,.hm-kit__it:has(input:not(:checked)) .hm-kit__txt,.hm-kit__it:has(input:not(:checked)) .hm-kit__p{opacity:.55}
+.hm-kit__tick{position:relative;display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:.7rem;background:#fff;box-shadow:inset 0 0 0 2px var(--hm-border);color:transparent;cursor:pointer;transition:background .2s,box-shadow .2s}
+.hm-kit__tick svg{width:1.4rem;height:1.4rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hm-kit__tick:has(input:checked),.hm-kit__tick.is-fixed{background:var(--hm-primary);box-shadow:none;color:#fff}
+.hm-kit__tick.is-fixed{cursor:default;opacity:.85}
+.hm-kit__tick input{position:absolute;inset:-.6rem;width:calc(100% + 1.2rem);height:calc(100% + 1.2rem);margin:0;opacity:0;cursor:pointer}
+.hm-kit__tick:has(input:focus-visible){outline:2px solid var(--hm-link);outline-offset:2px}
+.hm-kit__img{display:block;width:4.8rem;height:4.8rem;overflow:hidden;border:1px solid var(--hm-border);border-radius:1rem;background:#fff}
+.hm-kit__img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.hm-kit__txt{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+.hm-kit__n{display:-webkit-box;overflow:hidden;color:var(--hm-text-strong);font-size:1.35rem;font-weight:600;line-height:1.25;text-decoration:none;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+a.hm-kit__n:hover{color:var(--hm-link);text-decoration:underline}
+.hm-kit__k{color:var(--hm-text-muted);font-size:1.15rem;line-height:1.3}
+.hm-kit__p{display:flex;flex-direction:column;align-items:flex-end;font-family:var(--hm-font-display);white-space:nowrap}
+.hm-kit__p b{font-weight:800;font-size:1.35rem;color:var(--hm-text-strong)}
+.hm-kit__p b.is-cut{color:var(--hm-sale)}
+.hm-kit__p s{font-family:var(--hm-font-body);font-weight:600;font-size:1.1rem;color:var(--hm-text-muted)}
+.hm-kit__sum{position:relative;display:flex;justify-content:space-between;align-items:baseline;margin:1.2rem 0;padding-top:1.2rem;border-top:1.5px solid #bfe3cc}
+.hm-kit__count{color:var(--hm-text-muted);font-size:1.3rem}
+.hm-kit__total s{margin-right:.6rem;color:var(--hm-text-muted);font-size:1.3rem}
+.hm-kit__total b{font-family:var(--hm-font-display);font-weight:800;font-size:2.4rem;color:var(--hm-text-strong)}
+.hm-kit__go{position:relative;display:flex;justify-content:center;align-items:center;gap:.8rem;width:100%;min-height:5rem;padding:1.2rem 2rem;border:0;border-radius:99px;background:var(--hm-primary);color:#fff;font-family:var(--hm-font-display);font-weight:800;font-size:1.5rem;cursor:pointer;transition:background .2s,opacity .2s}
+.hm-kit__go:hover{background:var(--hm-primary-hover)}
+.hm-kit__go[aria-busy=true]{opacity:.7;cursor:progress}
+.hm-kit__go svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.hm-kit__go:hover svg{transform:translateX(3px)}
+.hm-kit__note{position:relative;margin:1rem 0 0;color:var(--hm-text-muted);font-size:1.25rem;text-align:center}
+.hm-kit__err{position:relative;margin:1rem 0 0;color:var(--hm-sale);font-size:1.3rem;font-weight:700;text-align:center}
+@media (max-width:749px){.hm-kit{padding:1.6rem 1.4rem;border-radius:2rem}}
+@media (prefers-reduced-motion:reduce){.hm-kit *{transition:none!important}}
+.hm-kit .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

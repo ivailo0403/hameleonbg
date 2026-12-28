@@ -1,0 +1,135 @@
+{%- comment -%}
+  Хамелеон: »Оферта на седмицата« card with a live countdown.
+  The deal itself lives in Theme settings > Оферта на седмицата (one place for the home page and Промоции).
+  Pick the product and the end (shop time). The deal price is the product's own price; set its
+  compare-at price in admin for the struck-out price (it then also shows in Промоции).
+  The card hides itself when the time is up (on the server and in the browser), so nothing stale stays up,
+  but the price stays until you remove the compare-at price in admin.
+  "Остават N бр." shows only for a product with tracked stock and at most the number in the settings.
+{%- endcomment -%}
+{%- liquid
+  assign p = settings.hm_deal_product
+  assign v = p.selected_or_first_available_variant
+  assign tz = 'now' | date: '%z'
+  assign end_s = 0
+  if settings.hm_deal_ends != blank
+    assign end_str = settings.hm_deal_ends | strip | append: ' ' | append: tz
+    assign end_s = end_str | date: '%s' | plus: 0
+  endif
+  assign now_s = 'now' | date: '%s' | plus: 0
+  assign live = false
+  if settings.hm_deal_enabled and p != blank and v.available and end_s > now_s
+    assign live = true
+  endif
+-%}
+{%- if live -%}
+  {%- liquid
+    assign left_s = end_s | minus: now_s
+    assign d = left_s | divided_by: 86400
+    assign h = left_s | modulo: 86400 | divided_by: 3600
+    assign m = left_s | modulo: 3600 | divided_by: 60
+    assign s = left_s | modulo: 60
+    assign off = 0
+    if v.compare_at_price > v.price
+      assign off = v.compare_at_price | minus: v.price | times: 100 | divided_by: v.compare_at_price | floor
+    endif
+    assign show_stock = false
+    assign max_stock = settings.hm_deal_stock_max | default: 0
+    if v.inventory_management == 'shopify' and v.inventory_policy == 'deny' and max_stock > 0 and v.inventory_quantity <= max_stock and v.inventory_quantity > 0
+      assign show_stock = true
+      assign stock_pct = v.inventory_quantity | times: 100 | divided_by: max_stock
+    endif
+    assign img = v.image | default: p.featured_image
+  -%}
+  {%- style -%}
+    .hm-deal-{{ section.id }} { padding: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px 0 {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px; }
+    @media screen and (min-width: 750px) {
+      .hm-deal-{{ section.id }} { padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px; }
+    }
+  {%- endstyle -%}
+  {{ 'hameleon-week-deal.css' | asset_url | stylesheet_tag }}
+  <div class="hm-deal-{{ section.id }}">
+    <div class="page-width">
+      <hm-week-deal class="hm-deal" data-end="{{ end_s }}" data-reveal>
+        <span class="hm-deal__dot hm-deal__dot--a" aria-hidden="true"></span>
+        <span class="hm-deal__dot hm-deal__dot--b" aria-hidden="true"></span>
+        <div class="hm-deal__copy">
+          <span class="hm-deal__pill"><i></i>{{ settings.hm_deal_eyebrow | escape }}</span>
+          <h2 class="hm-deal__title">{{ settings.hm_deal_heading | escape }}</h2>
+          <div class="hm-deal__clock" role="timer" aria-label="Остава до края на офертата">
+            <div><b data-u="d">{{ d }}</b><span>дни</span></div>
+            <div><b data-u="h">{{ h | prepend: '0' | slice: -2, 2 }}</b><span>часа</span></div>
+            <div><b data-u="m">{{ m | prepend: '0' | slice: -2, 2 }}</b><span>мин</span></div>
+            <div><b data-u="s">{{ s | prepend: '0' | slice: -2, 2 }}</b><span>сек</span></div>
+          </div>
+          {%- if show_stock -%}
+            <div class="hm-deal__stock">
+              <span>Остават {{ v.inventory_quantity }} бр.</span>
+              <span class="hm-deal__bar"><i style="width: {{ stock_pct }}%"></i></span>
+            </div>
+          {%- endif -%}
+        </div>
+        <a class="hm-deal__card" href="{{ v.url }}">
+          {%- if off > 0 -%}<span class="hm-deal__off">−{{ off }}%</span>{%- endif -%}
+          <span class="hm-deal__img">
+            {%- if img -%}{{ img | image_url: width: 480 | image_tag: loading: 'lazy', widths: '240, 360, 480', sizes: '(min-width: 750px) 220px, 120px', alt: p.title }}{%- endif -%}
+          </span>
+          <span class="hm-deal__info">
+            <span class="hm-deal__brand">{{ p.vendor | escape }}</span>
+            <span class="hm-deal__name">{{ p.title | escape }}{% if v.title != 'Default Title' %} · {{ v.title | escape }}{% endif %}</span>
+            <span class="hm-deal__price">
+              <b>{{ v.price | money }}</b>
+              {%- if off > 0 -%}<s>{{ v.compare_at_price | money }}</s>{%- endif -%}
+            </span>
+            <span class="hm-deal__go">{{ settings.hm_deal_button | escape }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+          </span>
+        </a>
+      </hm-week-deal>
+    </div>
+  </div>
+  <script>
+    if (!customElements.get('hm-week-deal')) {
+      customElements.define('hm-week-deal', class extends HTMLElement {
+        connectedCallback() {
+          const end = Number(this.dataset.end) * 1000;
+          const pad = (n) => String(n).padStart(2, '0');
+          const out = {};
+          this.querySelectorAll('[data-u]').forEach((el) => (out[el.dataset.u] = el));
+          const tick = () => {
+            const left = Math.floor((end - Date.now()) / 1000);
+            if (left <= 0) {
+              clearInterval(this.t);
+              this.closest('.shopify-section')?.setAttribute('hidden', '');
+              return;
+            }
+            out.d.textContent = Math.floor(left / 86400);
+            out.h.textContent = pad(Math.floor((left % 86400) / 3600));
+            out.m.textContent = pad(Math.floor((left % 3600) / 60));
+            out.s.textContent = pad(left % 60);
+          };
+          tick();
+          this.t = setInterval(tick, 1000);
+        }
+        disconnectedCallback() { clearInterval(this.t); }
+      });
+    }
+  </script>
+{%- elsif request.design_mode -%}
+  <div class="page-width" style="padding:2rem 0;color:#5b6166;font-size:1.4rem">
+    Оферта на седмицата: включете я в Theme settings › Оферта на седмицата (продукт и край в бъдещето).
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Хамелеон: оферта на седмицата",
+  "tag": "section",
+  "class": "section hm-deal-section",
+  "settings": [
+    { "type": "paragraph", "content": "Product, end time and texts: Theme settings > Оферта на седмицата. Shows only while a product is picked, in stock and the end is in the future." },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Top padding", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Bottom padding", "default": 24 }
+  ],
+  "presets": [{ "name": "Хамелеон: оферта на седмицата" }]
+}
+{% endschema %}
