@@ -1885,6 +1885,29 @@
     ]
   },
   {
+    "name": "Хамелеон Клуб",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "3% back on every paid order as a one-use code. The job »Хамелеон Клуб« in the hameleonbg-sync repository credits orders (repository variables CLUB_WRITE, CLUB_RATE, CLUB_START). Contractors (tag майстор) are left out."
+      },
+      {
+        "type": "checkbox",
+        "id": "hm_club_enabled",
+        "label": "Show Хамелеон Клуб in the cart",
+        "default": false,
+        "info": "Turn on when the job writes (CLUB_WRITE = true)."
+      },
+      {
+        "type": "number",
+        "id": "hm_club_rate",
+        "label": "Cashback (%)",
+        "default": 3,
+        "info": "Display only: keep in step with CLUB_RATE (0.03 = 3%)."
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.customer_accounts.name",
     "settings": [
       {

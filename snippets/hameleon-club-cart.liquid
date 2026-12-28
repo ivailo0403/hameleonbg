@@ -1,0 +1,68 @@
+{%- comment -%}
+  Хамелеон Клуб line in the cart (Theme settings > Хамелеон Клуб).
+  Logged-in customer with a balance: the bonus and a button that applies their one-use code.
+  Everyone else: a short invitation to log in. Balance and code come from the customer metafield
+  hameleon.club (JSON), written by the club job in the hameleonbg-sync repository.
+{%- endcomment -%}
+{%- if settings.hm_club_enabled and cart != empty -%}
+  {%- liquid
+    assign rate = settings.hm_club_rate | default: 3
+    assign is_pro = false
+    if customer
+      assign pro_tag = settings.hm_pro_tag | default: 'майстор' | downcase
+      for t in customer.tags
+        assign tt = t | downcase | strip
+        if tt == pro_tag
+          assign is_pro = true
+        endif
+      endfor
+      assign club = customer.metafields.hameleon.club.value
+    endif
+    assign applied = false
+    if club.code
+      for d in cart.cart_level_discount_applications
+        if d.title == club.code
+          assign applied = true
+        endif
+      endfor
+      for item in cart.items
+        for d in item.line_level_discount_allocations
+          if d.discount_application.title == club.code
+            assign applied = true
+          endif
+        endfor
+      endfor
+    endif
+    assign bal = club.balance | default: 0 | times: 100 | round
+  -%}
+  {%- unless is_pro -%}
+    <div class="hm-club-cart">
+      <span class="hm-club-cart__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>
+      </span>
+      {%- if customer and bal > 0 and club.code -%}
+        <p class="hm-club-cart__txt">
+          <strong>Бонус от Хамелеон Клуб: {{ bal | money }}</strong>
+          <small>Код {{ club.code | escape }}{% if club.ends %} · важи до {{ club.ends | date: '%d.%m.%Y' }}{% endif %}{% if bal > cart.total_price %} · за поръчка над {{ bal | money }}{% endif %}</small>
+        </p>
+        {%- if applied -%}
+          <span class="hm-club-cart__ok">Приложен</span>
+        {%- else -%}
+          <a class="hm-club-cart__go" href="/discount/{{ club.code | url_encode }}?redirect=/cart">Използвай</a>
+        {%- endif -%}
+      {%- elsif customer -%}
+        {%- assign earn = cart.total_price | times: rate | divided_by: 100 -%}
+        <p class="hm-club-cart__txt">
+          <strong>С тази поръчка трупате {{ earn | money }} в Хамелеон Клуб</strong>
+          <small>Връщаме {{ rate }}% от всяка платена поръчка като код за следващата.</small>
+        </p>
+      {%- else -%}
+        <p class="hm-club-cart__txt">
+          <strong>Връщаме {{ rate }}% от поръчката в Хамелеон Клуб</strong>
+          <small>Влезте с имейла си преди поръчка и бонусът е ваш.</small>
+        </p>
+        <a class="hm-club-cart__go" href="{{ routes.account_login_url }}">Вход</a>
+      {%- endif -%}
+    </div>
+  {%- endunless -%}
+{%- endif -%}

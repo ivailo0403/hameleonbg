@@ -1,0 +1,92 @@
+{%- comment -%}
+  Хамелеон Клуб page (template page.klub): the logged-in customer's bonus, code and last movements,
+  or how the club works and a log-in button. Data: customer metafield hameleon.club (JSON) written by
+  the club job in hameleonbg-sync. Rate: Theme settings > Хамелеон Клуб.
+{%- endcomment -%}
+{%- liquid
+  assign rate = settings.hm_club_rate | default: 3
+  if customer
+    assign club = customer.metafields.hameleon.club.value
+    assign bal = club.balance | default: 0 | times: 100 | round
+    assign pro_tag = settings.hm_pro_tag | default: 'майстор' | downcase
+    assign is_pro = false
+    for t in customer.tags
+      assign tt = t | downcase | strip
+      if tt == pro_tag
+        assign is_pro = true
+      endif
+    endfor
+  endif
+-%}
+{{ 'hameleon-club.css' | asset_url | stylesheet_tag }}
+<div class="hm-club page-width">
+  <div class="hm-club__hero" data-reveal>
+    <span class="hm-club__glow" aria-hidden="true"></span>
+    <span class="hm-club__eyebrow">Хамелеон Клуб{% if customer %} · {{ customer.first_name | default: 'Вашият бонус' | escape }}{% endif %}</span>
+    {%- if customer and is_pro -%}
+      <h1 class="hm-club__title">Вие сте майстор: {{ settings.hm_pro_percent | default: 10 }}% отстъпка</h1>
+      <p class="hm-club__lead">Майсторската отстъпка важи за всичко без промоция и е по-голяма от клубния бонус, затова клубът не се трупа отделно.</p>
+    {%- elsif customer -%}
+      <div class="hm-club__bal">{{ bal | money }}</div>
+      <p class="hm-club__lead">Връщаме {{ rate }}% от всяка платена поръчка. Бонусът се добавя до 30 минути след плащането.</p>
+      {%- if bal > 0 and club.code -%}
+        <div class="hm-club__code">
+          <div><b>{{ club.code | escape }}</b><span>{% if club.ends %}Важи до {{ club.ends | date: '%d.%m.%Y' }} · {% endif %}еднократен, само за вас</span></div>
+          <button type="button" class="hm-club__copy" data-copy="{{ club.code | escape }}">Копирай</button>
+        </div>
+        <a class="hm-club__btn" href="/discount/{{ club.code | url_encode }}?redirect=/collections/all">Пазарувай с бонуса <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      {%- else -%}
+        <a class="hm-club__btn" href="{{ routes.all_products_collection_url }}">Започнете да трупате <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      {%- endif -%}
+    {%- else -%}
+      <h1 class="hm-club__title">Всяка покупка ви връща <span class="hm-club__grad">{{ rate }}%</span></h1>
+      <p class="hm-club__lead">Влезте с имейла си преди поръчка. След плащането бонусът става личен код за следващата ви покупка.</p>
+      <a class="hm-club__btn" href="{{ routes.account_login_url }}">Вход или регистрация <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+    {%- endif -%}
+  </div>
+
+  <div class="hm-club__how">
+    <div data-reveal style="--d: 1"><b>{{ rate }}%</b><span>обратно от всяка платена поръчка</span></div>
+    <div data-reveal style="--d: 2"><b>1 код</b><span>личен, събира целия ви бонус</span></div>
+    <div data-reveal style="--d: 3"><b>12 м.</b><span>валидност на бонуса</span></div>
+  </div>
+
+  {%- if customer and club.history.size > 0 -%}
+    <div class="hm-club__hist">
+      <h2 class="hm-club__h2">Движение</h2>
+      {%- for h in club.history -%}
+        <div class="hm-club__row"><span>Поръчка {{ h.o | escape }}{% if h.t %} · {{ h.t | date: '%d.%m.%Y' }}{% endif %}</span><b>+{{ h.a | times: 100 | round | money }}</b></div>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  <div class="hm-club__rules rte">
+    <h2 class="hm-club__h2">Условия</h2>
+    <ul>
+      <li>Бонусът е {{ rate }}% от стойността на стоките в платена поръчка, без доставката.</li>
+      <li>Поръчките с наложен платеж носят бонус, след като са платени при получаване.</li>
+      <li>Целият бонус е в един код за еднократна употреба, за поръчка поне колкото бонуса. Кодът не се комбинира с други кодове за отстъпка, но безплатната доставка над 100 € важи.</li>
+      <li>Бонусът важи 12 месеца от последната покупка. Не се изплаща в пари.</li>
+      <li>Майсторите с професионален профил имат своя отстъпка и не трупат клубен бонус.</li>
+    </ul>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.hm-club__copy').forEach((b) =>
+    b.addEventListener('click', () => {
+      navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = 'Копиран'; });
+    })
+  );
+</script>
+
+{% schema %}
+{
+  "name": "Хамелеон: клуб",
+  "tag": "section",
+  "class": "section hm-club-section",
+  "settings": [
+    { "type": "paragraph", "content": "Shows the logged-in customer's club bonus. Rate: Theme settings > Хамелеон Клуб." }
+  ],
+  "presets": [{ "name": "Хамелеон: клуб" }]
+}
+{% endschema %}

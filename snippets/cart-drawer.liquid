@@ -84,7 +84,7 @@
           </span>
         </button>
       </div>
-      <div class="hm-ship-drawer">{%- render 'hameleon-ship-bar', context: 'drawer' -%}</div>
+      <div class="hm-ship-drawer">{%- render 'hameleon-ship-bar', context: 'drawer' -%}{%- render 'hameleon-club-cart' -%}</div>
       <cart-drawer-items
         view-event-payload="{{ cart | standard_event_data: 'view', context: 'dialog' | escape }}"
         view-event-trigger="manual"

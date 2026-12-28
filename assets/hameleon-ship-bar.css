@@ -446,3 +446,71 @@ hm-ship-bar:not(:defined) .hm-ship__lane {
 .hm-gift-line .cart-item__link {
   pointer-events: none;
 }
+
+/* Хамелеон Клуб line in the cart (snippets/hameleon-club-cart.liquid) */
+.hm-club-cart {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin: 0 0 2rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: var(--hm-radius-lg);
+  background: #141618;
+  background-image: radial-gradient(circle at 90% 0, rgba(0, 170, 193, 0.4), transparent 45%), radial-gradient(circle at 0 120%, rgba(25, 165, 74, 0.4), transparent 50%);
+  color: #fff;
+}
+
+.hm-club-cart__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.8rem;
+  height: 3.8rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #9fe0b7;
+}
+
+.hm-club-cart__txt {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.hm-club-cart__txt strong {
+  display: block;
+  font-family: var(--hm-font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.hm-club-cart__txt small {
+  display: block;
+  margin-top: 0.2rem;
+  color: #cfd6d3;
+  font-size: 1.2rem;
+}
+
+.hm-club-cart__go,
+.hm-club-cart__ok {
+  flex: none;
+  padding: 0.9rem 1.4rem;
+  border-radius: var(--hm-radius-pill);
+  background: var(--hm-gradient);
+  color: #fff;
+  font-family: var(--hm-font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.hm-club-cart__ok {
+  background: rgba(255, 255, 255, 0.14);
+  color: #9fe0b7;
+}
+
+.hm-ship--drawer + .hm-club-cart,
+.hm-ship-drawer .hm-club-cart {
+  margin-bottom: 1.2rem;
+}
