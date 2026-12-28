@@ -92,8 +92,16 @@
     assign hm_kg = hm_weight | divided_by: 100.0 | round | divided_by: 10.0 | append: '' | replace: '.', ','
     assign hm_kg = hm_kg | remove: ',0'
     assign hm_min_money = hm_min | money_without_trailing_zeros
+    # How many gifts this cart gets (all reached levels, or just the highest).
     assign hm_gift_reached = 0
-    if hm_reached_top > 0
+    for i in hm_gift_levels
+      assign key_min = 'hm_gift_' | append: i | append: '_min'
+      assign g_min = settings[key_min] | times: 100
+      if hm_total >= g_min
+        assign hm_gift_reached = hm_gift_reached | plus: 1
+      endif
+    endfor
+    if hm_gift_reached > 1 and settings.hm_gift_stack != true
       assign hm_gift_reached = 1
     endif
   -%}
@@ -123,9 +131,13 @@
         {%- elsif hm_state == 'free' -%}
           {%- if hm_show_ship -%}
             Доставката с куриер е <strong class="hm-ship__grad">безплатна!</strong>
-            {%- if hm_gift_reached == 1 %} Подаръкът е ваш.{% endif -%}
+            {%- if hm_gift_reached == 1 %} Подаръкът е ваш.{% elsif hm_gift_reached > 1 %} Подаръците са ваши.{% endif -%}
           {%- else -%}
-            <strong class="hm-ship__grad">Подаръкът е ваш!</strong> Добавихме го към поръчката.
+            {%- if hm_gift_reached > 1 -%}
+              <strong class="hm-ship__grad">Подаръците са ваши!</strong> Добавихме ги към поръчката.
+            {%- else -%}
+              <strong class="hm-ship__grad">Подаръкът е ваш!</strong> Добавихме го към поръчката.
+            {%- endif -%}
           {%- endif -%}
         {%- elsif hm_next_type == 'gift' -%}
           {%- if hm_state == 'close' %}Почти! {% endif -%}
