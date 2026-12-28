@@ -1,0 +1,36 @@
+/* Хамелеон: »Оферта на седмицата« (sections/hameleon-week-deal.liquid) */
+.hm-deal{position:relative;display:grid;gap:1.6rem;overflow:hidden;padding:2.2rem 1.8rem;border-radius:2.4rem;background:var(--hm-gradient-deep);color:#fff;box-shadow:var(--hm-shadow-md)}
+.hm-deal__dot{position:absolute;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.hm-deal__dot--a{right:-5rem;top:-5rem;width:20rem;height:20rem}
+.hm-deal__dot--b{left:-4rem;bottom:-7rem;width:16rem;height:16rem;background:rgba(0,0,0,.12)}
+.hm-deal__copy,.hm-deal__card{position:relative}
+.hm-deal__pill{display:inline-flex;align-items:center;gap:.6rem;padding:.5rem 1.1rem;border-radius:99px;background:rgba(255,255,255,.14);font-family:var(--hm-font-display);font-weight:700;font-size:1.15rem;letter-spacing:.12em;text-transform:uppercase}
+.hm-deal__pill i{width:.7rem;height:.7rem;border-radius:50%;background:#ffd166}
+.hm-deal__title{margin:1rem 0 1.4rem;color:#fff;font-family:var(--hm-font-display);font-weight:800;font-size:2.4rem;line-height:1.15;letter-spacing:0}
+.hm-deal__clock{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;max-width:36rem}
+.hm-deal__clock div{padding:.8rem 0;border-radius:1.2rem;background:rgba(0,0,0,.22);text-align:center}
+.hm-deal__clock b{display:block;font-family:var(--hm-font-display);font-weight:800;font-size:2.4rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.hm-deal__clock span{font-size:1.05rem;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.hm-deal__stock{max-width:36rem;margin-top:1.4rem;font-size:1.25rem}
+.hm-deal__bar{display:block;height:.7rem;margin-top:.6rem;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.25)}
+.hm-deal__bar i{display:block;height:100%;border-radius:99px;background:#ffd166}
+.hm-deal__card{display:grid;grid-template-columns:11rem 1fr;gap:1.4rem;align-items:center;padding:1.4rem;border-radius:1.8rem;background:#fff;color:var(--hm-text-strong);text-decoration:none;transition:transform .25s,box-shadow .25s}
+.hm-deal__card:hover{transform:translateY(-3px);box-shadow:var(--hm-shadow-lg)}
+.hm-deal__off{position:absolute;top:1rem;left:1rem;z-index:1;padding:.4rem .9rem;border-radius:99px;background:var(--hm-sale);color:#fff;font-family:var(--hm-font-display);font-weight:800;font-size:1.25rem}
+.hm-deal__img{display:block;aspect-ratio:1}
+.hm-deal__img img{width:100%;height:100%;object-fit:contain}
+.hm-deal__info{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.hm-deal__brand{color:var(--hm-text-muted);font-family:var(--hm-font-display);font-weight:700;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase}
+.hm-deal__name{font-family:var(--hm-font-display);font-weight:700;font-size:1.45rem;line-height:1.3}
+.hm-deal__price{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem;margin-top:.2rem}
+.hm-deal__price b{color:var(--hm-sale);font-family:var(--hm-font-display);font-weight:800;font-size:2.6rem;line-height:1}
+.hm-deal__price s{color:var(--hm-text-muted);font-size:1.35rem}
+.hm-deal__go{display:inline-flex;align-items:center;gap:.6rem;margin-top:.6rem;color:var(--hm-primary);font-family:var(--hm-font-display);font-weight:800;font-size:1.35rem}
+.hm-deal__go svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.hm-deal__card:hover .hm-deal__go svg{transform:translateX(3px)}
+@media (min-width:750px){
+  .hm-deal{grid-template-columns:1fr 1fr;align-items:center;gap:3.2rem;padding:4rem 4.4rem}
+  .hm-deal__title{font-size:3.6rem}
+  .hm-deal__card{grid-template-columns:20rem 1fr;padding:2rem}
+}
+@media (prefers-reduced-motion:reduce){.hm-deal__card,.hm-deal__go svg{transition:none}}

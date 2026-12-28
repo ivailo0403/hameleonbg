@@ -84,7 +84,7 @@
           </span>
         </button>
       </div>
-      <div class="hm-ship-drawer">{%- render 'hameleon-ship-bar', context: 'drawer' -%}</div>
+      <div class="hm-ship-drawer">{%- render 'hameleon-ship-bar', context: 'drawer' -%}{%- render 'hameleon-club-cart' -%}</div>
       <cart-drawer-items
         view-event-payload="{{ cart | standard_event_data: 'view', context: 'dialog' | escape }}"
         view-event-trigger="manual"
@@ -133,7 +133,7 @@
                     {%- for item in cart.items -%}
                       <tr
                         id="CartDrawer-Item-{{ item.index | plus: 1 }}"
-                        class="cart-item{% if item.parent_relationship.parent != null %} cart-item__nested-line{% endif %}"
+                        class="cart-item{% if item.parent_relationship.parent != null %} cart-item__nested-line{% endif %}{% if item.properties['_hm_gift'] != blank %} hm-gift-line{% endif %}"
                         role="row"
                         {% if item.parent_relationship.parent != null %}
                           aria-label="{{- 'products.product.nested_label' | t: title: item.product.title, parent_title: item.parent_relationship.parent.title | escape -}}"
@@ -167,6 +167,7 @@
                             <a href="{{ item.url }}" class="cart-item__name h4 break">
                               {{- item.product.title | escape -}}
                             </a>
+                            {%- if item.properties['_hm_gift'] != blank -%}<span class="hm-gift-badge">{%- render 'hameleon-gift-icon', size: 13 -%}Подарък</span>{%- endif -%}
                             {%- assign cart_disclosure_modal_id = 'CartDisclosureModal-drawer-' | append: item.key | replace: ':', '-' -%}
                             {%- render 'cart-disclosure-indicator',
                               product: item.product,

@@ -60,6 +60,10 @@
           "type": "hm_card_close",
           "settings": {}
         },
+        "hm_kit": {
+          "type": "hm_kit",
+          "settings": {}
+        },
         "hm_ways": {
           "type": "hm_tool_ways",
           "settings": {
@@ -95,6 +99,7 @@
         "quantity_selector",
         "buy_buttons",
         "hm_close",
+        "hm_kit",
         "hm_ways",
         "description",
         "share"

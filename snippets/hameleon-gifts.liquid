@@ -1,0 +1,33 @@
+{%- comment -%}
+  Хамелеон: gift levels in the cart ("над 50 € — подарък").
+  Settings: Theme settings > Количка > Подаръци в количката (on/off, up to 3 levels, a gift product per level).
+  A gift product must cost 0,00 € (make it »Unlisted« so it never shows in collections or search).
+  A level is skipped when it has no product, no amount, or its product does not cost 0 €.
+  Outputs the levels as JSON for assets/hameleon-gifts.js, which adds the gifts the cart has earned
+  (line property _hm_gift) and removes the ones it no longer earns.
+{%- endcomment -%}
+{%- if settings.hm_gift_enabled -%}
+  {%- capture hm_gift_json -%}
+    [
+    {%- assign hm_first = true -%}
+    {%- for i in (1..3) -%}
+      {%- liquid
+        assign key_min = 'hm_gift_' | append: i | append: '_min'
+        assign key_product = 'hm_gift_' | append: i | append: '_product'
+        assign g_min = settings[key_min] | default: 0
+        assign g_product = settings[key_product]
+        assign g_variant = g_product.selected_or_first_available_variant
+      -%}
+      {%- if g_min > 0 and g_product != blank and g_variant and g_variant.price == 0 -%}
+        {%- unless hm_first -%},{%- endunless -%}
+        {%- assign hm_first = false -%}
+        {"level":{{ i }},"min":{{ g_min | times: 100 }},"variant":{{ g_variant.id }},"title":{{ g_product.title | remove_first: 'Подарък:' | strip | json }}}
+      {%- endif -%}
+    {%- endfor -%}
+    ]
+  {%- endcapture -%}
+  {%- if hm_gift_json != '[]' -%}
+    <script type="application/json" id="hm-gifts-config">{"stack":{{ settings.hm_gift_stack | json }},"levels":{{ hm_gift_json | strip_newlines }}}</script>
+    <script src="{{ 'hameleon-gifts.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+{%- endif -%}

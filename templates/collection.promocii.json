@@ -48,10 +48,18 @@
         "padding_top": 16,
         "padding_bottom": 64
       }
+    },
+    "week_deal": {
+      "type": "hameleon-week-deal",
+      "settings": {
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
     }
   },
   "order": [
     "sale",
+    "week_deal",
     "product-grid",
     "store"
   ]
