@@ -76,7 +76,7 @@
         {%- assign v = p.selected_or_first_available_variant -%}
         {%- if v.available and p.id != product.id -%}
           {%- liquid
-            assign cut = v.price | times: keep | divided_by: 100
+            assign cut = v.price | times: keep | divided_by: 100.0 | round
             assign kind = p.metafields.custom.vid.value | default: p.type
             assign name = p.title
           -%}

@@ -37,7 +37,7 @@
         if (!c.checked) return;
         var price = parseInt(c.dataset.price, 10) || 0;
         full += price;
-        now += Math.floor((price * keep) / 100);
+        now += Math.round((price * keep) / 100);
         n++;
       });
       root.querySelector('[data-hm-kit-total]').textContent = fmt(now, money);
