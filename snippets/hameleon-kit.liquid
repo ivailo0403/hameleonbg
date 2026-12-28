@@ -3,9 +3,11 @@
   The accessories are the products of the kit collection (Theme settings > Комплект за стаята, else the
   collection with handle komplekt-za-stayata), in the collection's order. Change the kit there.
   Shown only on products in the paint collections that unlock the kit (same setting; default
-  interiorni-boi and fasadni-boi). The price cut comes from the automatic discount
-  »Комплект за стаята: −10% аксесоари« (buy a paint from those collections, accessories 10% off);
-  the percent in Theme settings is display only, keep it in step.
+  interiorni-boi and fasadni-boi). The price cut comes from 4 automatic discounts
+  »Комплект за стаята: −10% (1–4 аксесоара)« (buy a paint from those collections, get 1, 2, 3 or 4
+  accessories 10% off; Shopify's Buy X get Y only applies at its exact count, so one rule per count,
+  and the best one wins). The percent in Theme settings is display only, keep it in step.
+  At most 4 accessories are shown, to match.
   hameleon-kit.js adds the paint (with its colour) and the ticked accessories together.
   Accepts:
   - product: {Object}
@@ -70,7 +72,7 @@
         </span>
         <span class="hm-kit__p"><b data-hm-kit-paint-price>{{ cur.price | money }}</b></span>
       </li>
-      {%- for p in kit.products limit: 6 -%}
+      {%- for p in kit.products limit: 4 -%}
         {%- assign v = p.selected_or_first_available_variant -%}
         {%- if v.available and p.id != product.id -%}
           {%- liquid

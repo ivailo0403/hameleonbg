@@ -1735,7 +1735,7 @@
         "type": "collection",
         "id": "hm_kit_collection",
         "label": "Kit accessories",
-        "info": "The products of this collection, in its order (first 6). Empty = collection komplekt-za-stayata. The automatic discount »Комплект за стаята« must target the same collection."
+        "info": "The first 4 products of this collection, in its order. Empty = collection komplekt-za-stayata. The 4 automatic discounts »Комплект за стаята: −10% (1–4 аксесоара)« target the same collection (Shopify needs one rule per count)."
       },
       {
         "type": "collection_list",
