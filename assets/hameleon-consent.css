@@ -1,0 +1,421 @@
+/*
+  Хамелеон look for Shopify's built-in cookie banner (Customer Privacy).
+  Shopify injects the markup and its own <style>; ids beat its class
+  selectors, and !important is used only where Shopify sets the same
+  property with equal or higher weight. Text is set in Shopify admin
+  (Settings → Customer privacy → Cookie banner), not here.
+  GDPR: "Приемам" and "Отхвърлям" keep the same size and weight.
+*/
+
+/* ---------- Banner ---------- */
+#shopify-pc__banner.shopify-pc__banner__dialog {
+  left: 1.2rem !important;
+  right: 1.2rem !important;
+  bottom: 1.2rem !important;
+  width: auto !important;
+  max-width: 46rem;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--hm-surface) !important;
+  border: 1px solid var(--hm-border) !important;
+  border-radius: 2rem !important;
+  box-shadow: 0 2.4rem 6rem rgba(16, 24, 20, 0.22), 0 0.4rem 1.2rem rgba(16, 24, 20, 0.08) !important;
+  overflow: hidden;
+  font-family: var(--hm-font-body) !important;
+  color: var(--hm-text);
+  animation: hm-consent-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Brand stripe on top: the colour chip row from the home page */
+#shopify-pc__banner.shopify-pc__banner__dialog::before {
+  content: '';
+  display: block;
+  height: 0.6rem;
+  background: linear-gradient(90deg,
+    #19a54a 0 16.6%, #00aac1 16.6% 33.3%, #f2b705 33.3% 50%,
+    #e8743b 50% 66.6%, #c2417a 66.6% 83.3%, #12803a 83.3% 100%);
+}
+
+#shopify-pc__banner .shopify-pc__banner__wrapper {
+  display: block !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 1.8rem 1.8rem 1.6rem !important;
+}
+
+#shopify-pc__banner .shopify-pc__banner__body {
+  display: grid;
+  grid-template-columns: 4.4rem 1fr;
+  column-gap: 1.2rem;
+  align-items: center;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Paint-chip "cookie": a round tile with brand-colour dots */
+#shopify-pc__banner .shopify-pc__banner__body::before {
+  content: '';
+  grid-row: 1;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 1.2rem;
+  background:
+    radial-gradient(circle at 30% 34%, #19a54a 0 0.38rem, transparent 0.42rem),
+    radial-gradient(circle at 66% 28%, #00aac1 0 0.3rem, transparent 0.34rem),
+    radial-gradient(circle at 58% 64%, #e8743b 0 0.42rem, transparent 0.46rem),
+    radial-gradient(circle at 28% 72%, #f2b705 0 0.28rem, transparent 0.32rem),
+    radial-gradient(circle at 50% 50%, #fff3dc 0 1.7rem, transparent 1.74rem),
+    var(--hm-gradient-deep);
+  box-shadow: inset 0 -0.3rem 0 rgba(0, 0, 0, 0.12);
+}
+
+#shopify-pc__banner #shopify-pc__banner__body-title {
+  grid-row: 1;
+  grid-column: 2;
+  margin: 0 !important;
+  font-family: var(--hm-font-display) !important;
+  font-weight: 800 !important;
+  font-size: 1.8rem !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em;
+  color: var(--hm-text-strong) !important;
+}
+
+#shopify-pc__banner .shopify-pc__banner__body p {
+  grid-column: 1 / -1;
+  margin: 1.2rem 0 0 !important;
+  font-size: 1.3rem !important;
+  line-height: 1.55 !important;
+  color: var(--hm-text-muted) !important;
+}
+
+#shopify-pc__banner #shopify-pc__banner__body-policy-link {
+  color: var(--hm-link) !important;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Buttons: Accept and Decline side by side, same size and weight */
+#shopify-pc__banner .shopify-pc__banner__btns {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  margin: 1.6rem 0 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+}
+
+#shopify-pc__banner .shopify-pc__banner__btns button {
+  margin: 0 !important;
+  min-height: 4.8rem;
+  padding: 1.2rem 1.6rem !important;
+  border-radius: var(--hm-radius-pill) !important;
+  font-family: var(--hm-font-display) !important;
+  font-weight: 700 !important;
+  font-size: 1.5rem !important;
+  line-height: 1.2 !important;
+  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+#shopify-pc__banner #shopify-pc__banner__btn-accept,
+#shopify-pc__banner #shopify-pc__banner__btn-decline {
+  grid-row: 1;
+  border: 0 !important;
+  color: #fff !important;
+  box-shadow: 0 0.6rem 1.6rem rgba(16, 24, 20, 0.16);
+}
+
+#shopify-pc__banner #shopify-pc__banner__btn-accept {
+  grid-column: 1;
+  background: var(--hm-primary) !important;
+}
+
+#shopify-pc__banner #shopify-pc__banner__btn-decline {
+  grid-column: 2;
+  background: var(--hm-text-strong) !important;
+}
+
+#shopify-pc__banner #shopify-pc__banner__btn-accept:hover { background: var(--hm-primary-hover) !important; transform: translateY(-1px); }
+#shopify-pc__banner #shopify-pc__banner__btn-decline:hover { background: #000 !important; transform: translateY(-1px); }
+
+#shopify-pc__banner #shopify-pc__banner__btn-manage-prefs {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  min-height: 4rem;
+  padding: 0.6rem !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--hm-text-strong) !important;
+  font-size: 1.4rem !important;
+}
+
+#shopify-pc__banner #shopify-pc__banner__btn-manage-prefs span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 2px solid var(--hm-brand-green);
+  padding-bottom: 0.1rem;
+}
+
+#shopify-pc__banner #shopify-pc__banner__btn-manage-prefs span::before {
+  content: '';
+  width: 1.6rem;
+  height: 1.6rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h4M12 17h8'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='10' cy='17' r='2'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h4M12 17h8'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='10' cy='17' r='2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#shopify-pc__banner .shopify-pc__banner__btns button:focus-visible,
+#shopify-pc__prefs button:focus-visible {
+  outline: 3px solid var(--hm-brand-cyan) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+/* Small phones: keep the card under half the screen */
+@media screen and (max-width: 749px) {
+  #shopify-pc__banner .shopify-pc__banner__wrapper { padding: 1.4rem 1.6rem 1rem !important; }
+  #shopify-pc__banner .shopify-pc__banner__body { grid-template-columns: 3.6rem 1fr; }
+  #shopify-pc__banner .shopify-pc__banner__body::before { transform: scale(0.82); transform-origin: left center; }
+  #shopify-pc__banner #shopify-pc__banner__body-title { font-size: 1.7rem !important; }
+  #shopify-pc__banner .shopify-pc__banner__body p { margin-top: 1rem !important; font-size: 1.25rem !important; line-height: 1.45 !important; }
+  #shopify-pc__banner .shopify-pc__banner__btns { margin-top: 1.2rem !important; gap: 0.6rem; }
+  #shopify-pc__banner #shopify-pc__banner__btn-accept,
+  #shopify-pc__banner #shopify-pc__banner__btn-decline { min-height: 4.6rem; }
+  #shopify-pc__prefs .shopify-pc__prefs__header-actions button { font-size: 1.3rem !important; }
+}
+
+/* Desktop: compact card in the bottom-left corner, out of the hero's way */
+@media screen and (min-width: 750px) {
+  #shopify-pc__banner.shopify-pc__banner__dialog {
+    left: 2.4rem !important;
+    right: auto !important;
+    bottom: 2.4rem !important;
+    width: 44rem !important;
+  }
+  #shopify-pc__banner .shopify-pc__banner__wrapper { padding: 2.2rem 2.4rem 2rem !important; }
+  #shopify-pc__banner #shopify-pc__banner__body-title { font-size: 2rem !important; }
+}
+
+/* ---------- Preferences dialog ---------- */
+#shopify-pc__prefs .shopify-pc__prefs__overlay {
+  background: rgba(16, 20, 18, 0.55) !important;
+  -webkit-backdrop-filter: blur(4px);
+          backdrop-filter: blur(4px);
+}
+
+#shopify-pc__prefs #shopify-pc__prefs__dialog {
+  border: 0 !important;
+  border-radius: 2rem !important;
+  overflow: hidden !important;
+  box-shadow: 0 3rem 8rem rgba(0, 0, 0, 0.3) !important;
+  font-family: var(--hm-font-body) !important;
+  color: var(--hm-text);
+}
+
+#shopify-pc__prefs #shopify-pc__prefs__dialog > header {
+  position: relative;
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 2.6rem 2.4rem 1.8rem !important;
+  background: var(--hm-gradient-deep) !important;
+  border: 0 !important;
+}
+
+#shopify-pc__prefs #shopify-pc__prefs__header-title {
+  flex: 1 1 100%;
+  margin: 0 !important;
+  padding-right: 4rem;
+  font-family: var(--hm-font-display) !important;
+  font-weight: 800 !important;
+  font-size: 2rem !important;
+  line-height: 1.2 !important;
+  color: #fff !important;
+}
+
+#shopify-pc__prefs #shopify-pc__prefs__header-close {
+  position: absolute !important;
+  top: 1.6rem !important;
+  right: 1.6rem !important;
+  width: 3.6rem !important;
+  height: 3.6rem !important;
+  display: grid !important;
+  place-items: center;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  cursor: pointer;
+}
+
+#shopify-pc__prefs #shopify-pc__prefs__header-close svg { width: 1.4rem; height: 1.4rem; }
+#shopify-pc__prefs #shopify-pc__prefs__header-close path { fill: #fff !important; }
+
+#shopify-pc__prefs .shopify-pc__prefs__header-actions {
+  flex: 1 1 100%;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  margin: 0 !important;
+}
+
+#shopify-pc__prefs .shopify-pc__prefs__header-actions button {
+  margin: 0 !important;
+  min-height: 4.4rem;
+  padding: 1rem 1.4rem !important;
+  border-radius: var(--hm-radius-pill) !important;
+  font-family: var(--hm-font-display) !important;
+  font-weight: 700 !important;
+  font-size: 1.4rem !important;
+  line-height: 1.2 !important;
+  cursor: pointer;
+}
+
+/* "Приемам всички" and "Отхвърлям всички": same weight (white on the gradient) */
+#shopify-pc__prefs #shopify-pc__prefs__header-accept,
+#shopify-pc__prefs #shopify-pc__prefs__header-decline {
+  background: #fff !important;
+  color: var(--hm-text-strong) !important;
+  border: 0 !important;
+}
+
+#shopify-pc__prefs #shopify-pc__prefs__header-save {
+  grid-column: 1 / -1;
+  background: transparent !important;
+  color: #fff !important;
+  border: 2px solid rgba(255, 255, 255, 0.7) !important;
+}
+
+#shopify-pc__prefs .shopify-pc__prefs__scrollable {
+  padding: 2rem 2.4rem 2.4rem !important;
+  overflow-x: hidden !important;
+}
+
+#shopify-pc__prefs .shopify-pc__prefs__intro,
+#shopify-pc__prefs .shopify-pc__prefs__intro-main {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#shopify-pc__prefs .shopify-pc__prefs__intro h3 {
+  margin: 0 0 0.4rem !important;
+  font-family: var(--hm-font-display) !important;
+  font-weight: 800 !important;
+  font-size: 1.6rem !important;
+  color: var(--hm-text-strong) !important;
+}
+
+#shopify-pc__prefs .shopify-pc__prefs__intro p,
+#shopify-pc__prefs .shopify-pc__prefs__option p {
+  font-size: 1.3rem !important;
+  line-height: 1.5 !important;
+  color: var(--hm-text-muted) !important;
+}
+
+#shopify-pc__prefs .shopify-pc__prefs__intro a { color: var(--hm-link) !important; font-weight: 700; }
+
+#shopify-pc__prefs .shopify-pc__prefs__options {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.6rem !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+#shopify-pc__prefs .shopify-pc__prefs__option {
+  margin: 0 !important;
+  padding: 1.4rem 1.6rem !important;
+  background: var(--hm-surface-sunken);
+  border: 1px solid var(--hm-border) !important;
+  border-radius: 1.4rem;
+}
+
+#shopify-pc__prefs .shopify-pc__prefs__option p { margin: 0.6rem 0 0 !important; padding: 0 !important; }
+
+#shopify-pc__prefs .shopify-pc__prefs__option label {
+  position: relative;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin: 0 !important;
+  font-family: var(--hm-font-display) !important;
+  font-weight: 700 !important;
+  font-size: 1.5rem !important;
+  color: var(--hm-text-strong) !important;
+  cursor: pointer;
+}
+
+/* Checkbox → switch. The real input stays for screen readers and keyboard. */
+#shopify-pc__prefs .shopify-pc__prefs__option label input {
+  position: absolute !important;
+  right: 0;
+  width: 4.6rem !important;
+  height: 2.6rem !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  cursor: pointer;
+}
+
+#shopify-pc__prefs .shopify-pc__prefs__option label span {
+  position: relative;
+  order: 2;
+  flex: 0 0 4.6rem;
+  width: 4.6rem !important;
+  height: 2.6rem !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: var(--hm-radius-pill) !important;
+  background: var(--hm-border-strong) !important;
+  transition: background-color 0.2s ease;
+  pointer-events: none;
+}
+
+#shopify-pc__prefs .shopify-pc__prefs__option label span svg { display: none !important; }
+
+#shopify-pc__prefs .shopify-pc__prefs__option label span::after {
+  content: '';
+  position: absolute;
+  top: 0.3rem;
+  left: 0.3rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.1rem 0.3rem rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+
+#shopify-pc__prefs .shopify-pc__prefs__option label input:checked + span { background: var(--hm-primary) !important; }
+#shopify-pc__prefs .shopify-pc__prefs__option label input:checked + span::after { transform: translateX(2rem); }
+#shopify-pc__prefs .shopify-pc__prefs__option label input:disabled + span { opacity: 0.55; }
+#shopify-pc__prefs .shopify-pc__prefs__option label input:focus-visible + span {
+  outline: 3px solid var(--hm-brand-cyan);
+  outline-offset: 2px;
+}
+
+@media screen and (min-width: 750px) {
+  #shopify-pc__prefs #shopify-pc__prefs__dialog { width: 62rem !important; max-width: calc(100vw - 4rem) !important; }
+  #shopify-pc__prefs .shopify-pc__prefs__header-actions { grid-template-columns: auto auto 1fr; }
+  #shopify-pc__prefs .shopify-pc__prefs__header-actions button { white-space: nowrap; padding: 1rem 1.6rem !important; font-size: 1.35rem !important; }
+  #shopify-pc__prefs #shopify-pc__prefs__header-save { grid-column: auto; }
+}
+
+@keyframes hm-consent-in {
+  from { opacity: 0; transform: translateY(1.6rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #shopify-pc__banner.shopify-pc__banner__dialog { animation: none; }
+  #shopify-pc__banner .shopify-pc__banner__btns button,
+  #shopify-pc__prefs .shopify-pc__prefs__option label span,
+  #shopify-pc__prefs .shopify-pc__prefs__option label span::after { transition: none; }
+}

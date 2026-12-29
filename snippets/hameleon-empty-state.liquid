@@ -1,0 +1,77 @@
+{%- comment -%}
+  Хамелеон: empty state for 404, the empty cart and a search with no results.
+  Search box, six category tiles, phone / Viber / directions line.
+  Accepts:
+  - kind: {String} '404', 'cart' or 'search'
+  - heading_tag: {String} optional, default 'h1'
+  - terms: {String} the search terms (kind 'search')
+  - hide_search: {Boolean} leave out the search box (the search page has its own)
+{%- endcomment -%}
+{%- liquid
+  assign tag = heading_tag | default: 'h1'
+  assign phone_link = settings.hm_store_phone_link | default: settings.hm_store_phone | remove: ' '
+  assign viber_number = settings.hm_viber_phone | default: phone_link | remove: ' '
+-%}
+<div class="he page-width">
+  {%- case kind -%}
+    {%- when '404' -%}
+      <div class="he-art" aria-hidden="true">
+        <i style="left:0;top:4rem;transform:rotate(-14deg);background:#eb5757"></i>
+        <i style="left:18.4rem;top:1rem;transform:rotate(12deg);background:#00aac1"></i>
+        <i style="left:2.4rem;top:8rem;transform:rotate(8deg);background:#f2c94c"></i>
+        <i style="left:16rem;top:7.5rem;transform:rotate(-8deg);background:#19a54a"></i>
+        <b>404</b>
+      </div>
+      <p class="he-eyebrow">Грешка 404</p>
+      <{{ tag }} class="he-title">Тази страница <em>я няма</em></{{ tag }}>
+      <p class="he-lead">Може да е преместена, докато пренареждаме магазина. Потърсете продукта или изберете категория.</p>
+    {%- when 'cart' -%}
+      <div class="he-art he-art--icon" aria-hidden="true">
+        <span><svg class="hm-pg-ico" viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg></span>
+      </div>
+      <p class="he-eyebrow">Количка</p>
+      <{{ tag }} class="he-title">Количката е <em>празна</em></{{ tag }}>
+      <p class="he-lead">Добавете боя, инструменти или материали. Поръчката можете да вземете от магазина или да получите с куриер.</p>
+    {%- else -%}
+      <div class="he-art he-art--icon" aria-hidden="true">
+        <span><svg class="hm-pg-ico" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg></span>
+      </div>
+      <p class="he-eyebrow">Търсене</p>
+      <{{ tag }} class="he-title">Няма резултати за <em>„{{ terms | escape }}“</em></{{ tag }}>
+      <p class="he-lead">Опитайте с по-кратка дума или друго име, например „бормашина“ вместо модела. Или ни се обадете: ще проверим дали го имаме в магазина.</p>
+  {%- endcase -%}
+
+  {%- unless hide_search -%}
+  <form class="he-search" action="{{ routes.search_url }}" method="get" role="search">
+    <label class="hm-visually-hidden" for="he-search-{{ kind }}">Търсене</label>
+    <input id="he-search-{{ kind }}" type="search" name="q" placeholder="Например: бормашина, боя, силикон" autocomplete="off">
+    <input type="hidden" name="options[prefix]" value="last">
+    <button type="submit">
+      <svg class="hm-pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>
+      Търси
+    </button>
+  </form>
+  {%- endunless -%}
+
+  <p class="he-label">Разгледайте</p>
+  <div class="he-cats">
+    {%- assign cats = 'boi-i-mazilki:paint,elektroinstrumenti:power,ruchni-instrumenti:hand,gradina:garden,konsumativi:fasteners,zhelezariya:bolt' | split: ',' -%}
+    {%- for pair in cats -%}
+      {%- assign bits = pair | split: ':' -%}
+      {%- assign c = collections[bits[0]] -%}
+      {%- if c != blank and c.title != blank -%}
+        <a class="he-cat" href="{{ c.url }}">
+          <span>{%- render 'hameleon-icon', icon: bits[1] -%}</span>
+          {{ c.title | escape }}
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+
+  <div class="he-help">
+    <span>Или ни се обадете:</span>
+    {%- if phone_link != blank -%}<a href="tel:{{ phone_link }}">{{ settings.hm_store_phone | escape }}</a>{%- endif -%}
+    {%- if viber_number != blank -%}<a href="viber://chat?number={{ viber_number | url_encode }}">Viber</a>{%- endif -%}
+    {%- if settings.hm_store_maps_link != blank -%}<a href="{{ settings.hm_store_maps_link }}" target="_blank" rel="noopener">Как да стигнете до магазина</a>{%- endif -%}
+  </div>
+</div>

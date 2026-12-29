@@ -1,0 +1,221 @@
+{%- comment -%}
+  Хамелеон: »Пасва с …« card on roller, roll and handle pages.
+  Matches by width in cm (variant metafield custom.shirina_sm, number_integer):
+  - roller / roll (Подкатегория »Валяци« or »Ролки за валяци«): handle of the same width,
+    the smallest tray and grid that are at least as wide, and a telescope;
+  - handle (»Дръжки за валяци«): a roll of the same width, tray, grid, telescope.
+  One group is rendered per width the product has; hameleon-fit.js shows the group for the
+  selected variant and adds the ticked items together with it.
+  Accepts:
+  - product: {Object}
+  - block: {Object}
+{%- endcomment -%}
+{%- liquid
+  assign pk = product.metafields.custom.podkategoriya.value
+  assign kind = ''
+  if pk == 'Валяци' or pk == 'Ролки за валяци'
+    assign kind = 'roller'
+  elsif pk == 'Дръжки за валяци'
+    assign kind = 'handle'
+  endif
+
+  assign widths = ''
+  if kind != ''
+    for v in product.variants
+      assign vw = v.metafields.custom.shirina_sm.value
+      if vw != blank
+        assign key = '|' | append: vw | append: '|'
+        unless widths contains key
+          assign widths = widths | append: key
+        endunless
+      endif
+    endfor
+  endif
+  assign cur = product.selected_or_first_available_variant
+  assign cur_w = cur.metafields.custom.shirina_sm.value
+-%}
+{%- if kind != '' and widths != '' -%}
+  {{ 'hameleon-fit.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'hameleon-fit.js' | asset_url }}" defer="defer"></script>
+  {%- liquid
+    if kind == 'roller'
+      assign self_label = 'ролка'
+      if pk == 'Валяци'
+        assign self_label = 'валяк'
+      endif
+    else
+      assign self_label = 'дръжка'
+    endif
+    assign tele = nil
+    for p in collections['udalzhiteli-za-valyatsi'].products
+      if p.available
+        assign tele = p.selected_or_first_available_variant
+        assign tele_p = p
+        break
+      endif
+    endfor
+    assign width_list = widths | remove_first: '|' | split: '||'
+  -%}
+  <div class="hm-fit" data-hm-fit data-self="{{ self_label | capitalize }}" data-money="{{ shop.money_format | escape }}" {{ block.shopify_attributes }}>
+    <script type="application/json" data-hm-fit-map>
+      { {%- for v in product.variants -%}"{{ v.id }}": [{{ v.metafields.custom.shirina_sm.value | default: 0 | json }}, {{ v.price | json }}]{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%} }
+    </script>
+    {%- for wstr in width_list -%}
+      {%- liquid
+        assign w = wstr | remove: '|' | plus: 0
+        assign match = nil
+        assign match_p = nil
+        if kind == 'roller'
+          for p in collections['drazhki-za-valyatsi'].products
+            for pv in p.variants
+              if pv.available and pv.metafields.custom.shirina_sm.value == w
+                assign match = pv
+                assign match_p = p
+                break
+              endif
+            endfor
+            if match
+              break
+            endif
+          endfor
+        else
+          for p in collections['rolki-za-valyatsi'].products
+            for pv in p.variants
+              assign pvt = pv.title | downcase
+              if pv.available and pv.metafields.custom.shirina_sm.value == w
+                unless pvt contains 'дръжка'
+                  assign match = pv
+                  assign match_p = p
+                  break
+                endunless
+              endif
+            endfor
+            if match
+              break
+            endif
+          endfor
+        endif
+
+        assign tray = nil
+        assign tray_w = 999
+        assign grid = nil
+        assign grid_w = 999
+        for p in collections['vanichki'].products
+          assign pt = p.title | downcase
+          for pv in p.variants
+            assign tw = pv.metafields.custom.shirina_sm.value
+            if pv.available and tw != blank and tw >= w
+              if pt contains 'скаричк'
+                if tw < grid_w
+                  assign grid = pv
+                  assign grid_p = p
+                  assign grid_w = tw
+                endif
+              elsif tw < tray_w
+                assign tray = pv
+                assign tray_p = p
+                assign tray_w = tw
+              endif
+            endif
+          endfor
+        endfor
+      -%}
+      {%- if match or tray or grid or tele -%}
+        <div class="hm-fit__group" data-hm-fit-w="{{ w }}"{% if cur_w != w %} hidden{% endif %}>
+          <div class="hm-fit__top">
+            <div class="hm-fit__badge">{{ w }}<small>см</small></div>
+            <div>
+              <h3 class="hm-fit__title">Пасва с {% if kind == 'handle' %}тази дръжка{% elsif self_label == 'валяк' %}този валяк{% else %}тази ролка{% endif %}</h3>
+              <p class="hm-fit__sub">Подбрахме {% if kind == 'handle' %}ролка{% else %}дръжка{% endif %}, ваничка и удължител за {{ w }} см.</p>
+            </div>
+          </div>
+          <ul class="hm-fit__list" role="list">
+            {%- for slot in (1..4) -%}
+              {%- liquid
+                assign it = nil
+                assign it_p = nil
+                assign pre = false
+                case slot
+                  when 1
+                    assign it = match
+                    assign it_p = match_p
+                    assign pre = true
+                    if kind == 'roller'
+                      assign k = 'Дръжка'
+                      assign ok = 'Пасва точно'
+                    else
+                      assign k = 'Ролка'
+                      assign ok = 'Пасва точно'
+                    endif
+                  when 2
+                    assign it = tray
+                    assign it_p = tray_p
+                    assign pre = true
+                    assign k = 'Ваничка'
+                    assign ok = 'За ролки до ' | append: tray_w | append: ' см'
+                  when 3
+                    assign it = grid
+                    assign it_p = grid_p
+                    assign k = 'Скаричка'
+                    assign ok = 'За кофа с боя'
+                  when 4
+                    assign it = tele
+                    assign it_p = tele_p
+                    assign k = 'Удължител'
+                    assign ok = 'Става на дръжки с резба'
+                endcase
+              -%}
+              {%- if it -%}
+                {%- liquid
+                  assign name = it_p.title
+                  if it.title != 'Default Title'
+                    assign vt = it.title | downcase
+                    assign ptl = it_p.title | downcase | split: ' ' | first
+                    if vt contains ptl
+                      assign name = it.title
+                    else
+                      assign name = it_p.title | append: ' · ' | append: it.title
+                    endif
+                  endif
+                  assign img = it.image | default: it_p.featured_image
+                -%}
+                <li class="hm-fit__it">
+                  <a class="hm-fit__img" href="{{ it.url }}" tabindex="-1" aria-hidden="true">
+                    {%- if img -%}{{ img | image_url: width: 120 | image_tag: loading: 'lazy', alt: '', width: 56, height: 56 }}{%- endif -%}
+                  </a>
+                  <div class="hm-fit__txt">
+                    <span class="hm-fit__k">{{ k }}</span>
+                    <a class="hm-fit__n" href="{{ it.url }}">{{ name | escape }}</a>
+                    <span class="hm-fit__ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg>{{ ok }}</span>
+                  </div>
+                  <div class="hm-fit__r">
+                    <span class="hm-fit__p">{{ it.price | money }}</span>
+                    <label class="hm-fit__add">
+                      <input type="checkbox" data-hm-fit-item value="{{ it.id }}" data-price="{{ it.price }}"{% if pre %} checked{% endif %}>
+                      <span class="visually-hidden">Добави {{ name | escape }}</span>
+                    </label>
+                  </div>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+          <div class="hm-fit__sum">
+            <div>
+              <span data-hm-fit-label>{{ self_label | capitalize }} + избраните</span>
+              <b data-hm-fit-total>&nbsp;</b>
+            </div>
+            <button type="button" class="hm-fit__go" data-hm-fit-go>
+              <span>Добави избраните</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+            </button>
+          </div>
+          <p class="hm-fit__err" data-hm-fit-err hidden>Не успяхме да добавим всичко. Опитайте отново или ни пишете.</p>
+          <a class="hm-fit__more" href="{% if kind == 'roller' %}{{ collections['drazhki-za-valyatsi'].url }}{% else %}{{ collections['rolki-za-valyatsi'].url }}{% endif %}">
+            {%- if kind == 'roller' -%}Всички дръжки за валяци{%- else -%}Всички ролки за валяци{%- endif -%}
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </a>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}

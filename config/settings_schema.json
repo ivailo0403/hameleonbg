@@ -8,6 +8,253 @@
     "theme_support_url": "https://support.shopify.com/"
   },
   {
+    "name": "Хамелеон: магазин",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Store details used by the Хамелеон store card and store page."
+      },
+      {
+        "type": "text",
+        "id": "hm_store_name",
+        "label": "Store name",
+        "default": "Хамелеон Железария"
+      },
+      {
+        "type": "text",
+        "id": "hm_store_address",
+        "label": "Address",
+        "default": "бул. „България“ 21, Велико Търново"
+      },
+      {
+        "type": "text",
+        "id": "hm_store_phone",
+        "label": "Phone (as shown)",
+        "default": "089 500 10 44"
+      },
+      {
+        "type": "text",
+        "id": "hm_store_phone_link",
+        "label": "Phone (international, for the call link)",
+        "default": "+359895001044"
+      },
+      {
+        "type": "text",
+        "id": "hm_viber_phone",
+        "label": "Viber number for orders",
+        "info": "International, e.g. +359895001044. Empty: the store phone."
+      },
+      {
+        "type": "text",
+        "id": "hm_store_map_point",
+        "label": "Map pin (lat,lng or place name)",
+        "default": "43.0787713,25.621173",
+        "info": "Where the map pin and Упътване point. Copy the numbers after @ from the store's Google Maps link."
+      },
+      {
+        "type": "url",
+        "id": "hm_store_maps_link",
+        "label": "Google Maps link (for Упътване)"
+      },
+      {
+        "type": "url",
+        "id": "hm_google_profile_link",
+        "label": "Google профил на магазина (линк)",
+        "info": "Линкът към профила в Google Maps / Business Profile. Влиза в данните за Google (sameAs)."
+      },
+      {
+        "type": "text",
+        "id": "hm_hours_weekdays_label",
+        "label": "Weekdays label",
+        "default": "Понеделник – Петък"
+      },
+      {
+        "type": "text",
+        "id": "hm_hours_weekdays",
+        "label": "Weekday hours (HH:MM – HH:MM)",
+        "default": "08:00 – 19:00"
+      },
+      {
+        "type": "text",
+        "id": "hm_hours_weekend_label",
+        "label": "Weekend label",
+        "default": "Събота – Неделя"
+      },
+      {
+        "type": "text",
+        "id": "hm_hours_weekend",
+        "label": "Weekend hours (HH:MM – HH:MM, leave empty if closed)",
+        "default": "09:00 – 17:00"
+      },
+      {
+        "type": "url",
+        "id": "hm_catalogue_page",
+        "label": "Paint catalogue page",
+        "info": "The page that uses the \"page.paint-catalogue\" template. Empty = /pages/katalog-tsvetove"
+      },
+      {
+        "type": "header",
+        "content": "Plaster primer (calculator)"
+      },
+      {
+        "type": "text",
+        "id": "hm_primer_name",
+        "label": "Primer name",
+        "default": "Vitex Motivo Primer"
+      },
+      {
+        "type": "text",
+        "id": "hm_primer_litres",
+        "label": "Coverage: one pack of … litres",
+        "default": "1"
+      },
+      {
+        "type": "text",
+        "id": "hm_primer_sqm",
+        "label": "Coverage: … covers this many m²",
+        "default": "8"
+      },
+      {
+        "type": "text",
+        "id": "hm_primer_sizes",
+        "label": "Primer pack sizes, litres",
+        "default": "1, 3",
+        "info": "Comma separated, dot for decimals."
+      },
+      {
+        "type": "product",
+        "id": "hm_primer_product",
+        "label": "Primer product (for add to cart)",
+        "info": "Variants named by size, e.g. \"1 л\". Empty = product motivo-primer."
+      },
+      {
+        "type": "header",
+        "content": "Paint primer (calculator, optional)"
+      },
+      {
+        "type": "text",
+        "id": "hm_base_primer_name",
+        "label": "Primer name",
+        "default": "Vitex Primer 100% Acrylic"
+      },
+      {
+        "type": "text",
+        "id": "hm_base_primer_litres",
+        "label": "Coverage: one pack of … litres",
+        "default": "1"
+      },
+      {
+        "type": "text",
+        "id": "hm_base_primer_sqm",
+        "label": "Coverage: … covers this many m²",
+        "default": "20"
+      },
+      {
+        "type": "text",
+        "id": "hm_base_primer_sizes",
+        "label": "Primer pack sizes, litres",
+        "default": "0.75, 3",
+        "info": "Comma separated, dot for decimals."
+      },
+      {
+        "type": "product",
+        "id": "hm_base_primer_product",
+        "label": "Primer product (for add to cart)",
+        "info": "Not tinted. Offered under paint as an unticked option. Empty = product vitex-primer-100-acrylic."
+      }
+    ]
+  },
+  {
+    "name": "Хамелеон: абонамент",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Slide-up sign-up. Test any offer with ?signup=guide, ?signup=gift or ?signup=5 on any page, even while it is off."
+      },
+      {
+        "type": "select",
+        "id": "hm_signup_offer",
+        "label": "Offer shown to visitors",
+        "default": "guide",
+        "options": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "guide",
+            "label": "Free colour guide (PDF)"
+          },
+          {
+            "value": "gift",
+            "label": "Surprise code at the till"
+          },
+          {
+            "value": "discount",
+            "label": "Discount on first order"
+          }
+        ]
+      },
+      {
+        "type": "range",
+        "id": "hm_signup_delay",
+        "label": "Seconds before it shows (first page)",
+        "min": 10,
+        "max": 90,
+        "step": 5,
+        "unit": "s",
+        "default": 30
+      },
+      {
+        "type": "header",
+        "content": "Colour guide"
+      },
+      {
+        "type": "url",
+        "id": "hm_signup_guide_url",
+        "label": "PDF link (empty = the guide in theme assets)"
+      },
+      {
+        "type": "header",
+        "content": "Surprise code"
+      },
+      {
+        "type": "text",
+        "id": "hm_signup_gift_code",
+        "label": "Code shown at the till",
+        "default": "VT7G-K2MQ"
+      },
+      {
+        "type": "text",
+        "id": "hm_signup_gift_min",
+        "label": "Minimum purchase (€)",
+        "default": "40"
+      },
+      {
+        "type": "header",
+        "content": "Discount"
+      },
+      {
+        "type": "text",
+        "id": "hm_signup_discount_code",
+        "label": "Discount code (create in Discounts)",
+        "default": "HAMELEON5"
+      },
+      {
+        "type": "text",
+        "id": "hm_signup_discount_amount",
+        "label": "Amount (€)",
+        "default": "5"
+      },
+      {
+        "type": "text",
+        "id": "hm_signup_discount_min",
+        "label": "Minimum order (€)",
+        "default": "50"
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.logo.name",
     "settings": [
       {
@@ -1449,6 +1696,214 @@
         "id": "cart_color_scheme",
         "label": "t:sections.all.colors.label",
         "default": "scheme-1"
+      },
+      {
+        "type": "header",
+        "content": "Безплатна доставка"
+      },
+      {
+        "type": "checkbox",
+        "id": "hm_free_ship_enabled",
+        "label": "Show the free shipping bar",
+        "default": true,
+        "info": "Match the free-shipping discount and courier rates in Shopify admin."
+      },
+      {
+        "type": "number",
+        "id": "hm_free_ship_min",
+        "label": "Free shipping from (€)",
+        "default": 100
+      },
+      {
+        "type": "number",
+        "id": "hm_free_ship_max_kg",
+        "label": "Only up to (kg)",
+        "info": "0 = no weight limit. Keep in step with the free-shipping discount in admin.",
+        "default": 0
+      },
+      {
+        "type": "header",
+        "content": "Комплект за стаята"
+      },
+      {
+        "type": "checkbox",
+        "id": "hm_kit_enabled",
+        "label": "Show the room kit on paint pages",
+        "default": true
+      },
+      {
+        "type": "collection",
+        "id": "hm_kit_collection",
+        "label": "Kit accessories",
+        "info": "The first 4 products of this collection, in its order. Empty = collection komplekt-za-stayata. The 4 automatic discounts »Комплект за стаята: −10% (1–4 аксесоара)« target the same collection (Shopify needs one rule per count)."
+      },
+      {
+        "type": "collection_list",
+        "id": "hm_kit_paints",
+        "label": "Paints that unlock the kit",
+        "info": "Empty = Интериорни бои + Фасадни бои. Keep in step with the discount's »Customer buys«."
+      },
+      {
+        "type": "number",
+        "id": "hm_kit_percent",
+        "label": "Kit discount (%)",
+        "default": 10,
+        "info": "Display only: keep in step with the automatic discount. 0 = no discount shown."
+      },
+      {
+        "type": "number",
+        "id": "hm_kit_preticked",
+        "label": "Ticked from the start",
+        "default": 3,
+        "info": "How many accessories are ticked when the page opens."
+      },
+      {
+        "type": "header",
+        "content": "Подаръци в количката"
+      },
+      {
+        "type": "checkbox",
+        "id": "hm_gift_enabled",
+        "label": "Give gifts in the cart",
+        "default": false,
+        "info": "Off = no gifts and no gift stops on the cart bar. Turn on for a campaign, off when it ends."
+      },
+      {
+        "type": "checkbox",
+        "id": "hm_gift_stack",
+        "label": "Gifts add up",
+        "default": true,
+        "info": "On: an order over level 2 gets the level 1 and level 2 gifts. Off: only the highest level's gift."
+      },
+      {
+        "type": "number",
+        "id": "hm_gift_1_min",
+        "label": "Level 1: order from (€)",
+        "info": "0 = level off."
+      },
+      {
+        "type": "product",
+        "id": "hm_gift_1_product",
+        "label": "Level 1: gift",
+        "info": "Pick a product that costs 0,00 € (status Unlisted, title »Подарък: …«). A product with a price is ignored."
+      },
+      {
+        "type": "number",
+        "id": "hm_gift_2_min",
+        "label": "Level 2: order from (€)",
+        "info": "0 = level off."
+      },
+      {
+        "type": "product",
+        "id": "hm_gift_2_product",
+        "label": "Level 2: gift",
+        "info": "Pick a product that costs 0,00 € (status Unlisted, title »Подарък: …«). A product with a price is ignored."
+      },
+      {
+        "type": "number",
+        "id": "hm_gift_3_min",
+        "label": "Level 3: order from (€)",
+        "info": "0 = level off."
+      },
+      {
+        "type": "product",
+        "id": "hm_gift_3_product",
+        "label": "Level 3: gift",
+        "info": "Pick a product that costs 0,00 € (status Unlisted, title »Подарък: …«). A product with a price is ignored."
+      },
+      {
+        "type": "header",
+        "content": "Майстори (профил с отстъпка)"
+      },
+      {
+        "type": "text",
+        "id": "hm_pro_tag",
+        "label": "Customer tag",
+        "default": "майстор",
+        "info": "Customers with this tag see contractor prices when logged in."
+      },
+      {
+        "type": "number",
+        "id": "hm_pro_percent",
+        "label": "Contractor discount (%)",
+        "default": 10,
+        "info": "Display only. Keep in step with the automatic discount »Майсторска отстъпка« in Discounts (segment »Майстори«). 0 turns the display off."
+      }
+    ]
+  },
+  {
+    "name": "Оферта на седмицата",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "The card on the home page and in Промоции. It hides itself when the time is up; remove the product's compare-at price in admin then."
+      },
+      {
+        "type": "checkbox",
+        "id": "hm_deal_enabled",
+        "label": "Show the deal of the week",
+        "default": false
+      },
+      {
+        "type": "product",
+        "id": "hm_deal_product",
+        "label": "Product",
+        "info": "Set its compare-at price in admin for the struck-out price and the −% badge."
+      },
+      {
+        "type": "text",
+        "id": "hm_deal_ends",
+        "label": "Ends (shop time)",
+        "placeholder": "2027-01-10 23:59",
+        "info": "Format YYYY-MM-DD HH:MM."
+      },
+      {
+        "type": "text",
+        "id": "hm_deal_eyebrow",
+        "label": "Label",
+        "default": "Оферта на седмицата"
+      },
+      {
+        "type": "text",
+        "id": "hm_deal_heading",
+        "label": "Heading",
+        "default": "Само до неделя или до изчерпване"
+      },
+      {
+        "type": "text",
+        "id": "hm_deal_button",
+        "label": "Button",
+        "default": "Вземете офертата"
+      },
+      {
+        "type": "number",
+        "id": "hm_deal_stock_max",
+        "label": "Pieces in the offer",
+        "default": 0,
+        "info": "Shows »Остават N бр.« when the product's tracked stock is this or less. 0 = never (no made-up numbers)."
+      }
+    ]
+  },
+  {
+    "name": "Хамелеон Клуб",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "3% back on every paid order as a one-use code. The job »Хамелеон Клуб« in the hameleonbg-sync repository credits orders (repository variables CLUB_WRITE, CLUB_RATE, CLUB_START). Contractors (tag майстор) are left out."
+      },
+      {
+        "type": "checkbox",
+        "id": "hm_club_enabled",
+        "label": "Show Хамелеон Клуб in the cart",
+        "default": false,
+        "info": "Turn on when the job writes (CLUB_WRITE = true)."
+      },
+      {
+        "type": "number",
+        "id": "hm_club_rate",
+        "label": "Cashback (%)",
+        "default": 3,
+        "info": "Display only: keep in step with CLUB_RATE (0.03 = 3%)."
       }
     ]
   },

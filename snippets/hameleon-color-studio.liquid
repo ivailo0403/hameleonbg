@@ -1,0 +1,62 @@
+{%- comment -%}
+  Хамелеон: the colour studio (a room whose wall takes the chosen colour, and the colour browser).
+  Used inside <hameleon-catalogue> on the catalogue page and on the paint product page.
+  Accepts:
+  - only: {String} 'vitex' (the two Vitex collections) or 'motivo' (no tabs) (optional, all three by default)
+  - go_label: {String} the button on the room card (optional)
+  - base_prefix: {String} S, G or T on a plaster product page, for the search hint (optional)
+  - popular: {String} Vitex codes, comma separated, shown as big quick picks above the catalogue (optional)
+  - popular_title: {String} the title over them (optional)
+{%- endcomment -%}
+<div class="hm-cat__studio">
+  <div class="hm-cat__stage">
+    <div class="hm-cat__room" data-cat-room>
+      <div data-scene="living">{%- render 'hameleon-room', id: 'hm-cat-living' -%}</div>
+      <div data-scene="bedroom" hidden>{%- render 'hameleon-room', id: 'hm-cat-bedroom', scene: 'bedroom' -%}</div>
+      <div class="hm-cat__scenes" role="group" aria-label="Стая">
+        <button type="button" class="hm-cat__scene" aria-pressed="true" data-scene-btn="living">{%- render 'hameleon-icon', icon: 'sofa' -%}Хол</button>
+        <button type="button" class="hm-cat__scene" aria-pressed="false" data-scene-btn="bedroom">{%- render 'hameleon-icon', icon: 'bed' -%}Спалня</button>
+      </div>
+      <div class="hm-cat__now" aria-live="polite">
+        <span class="hm-cat__now-chip" data-now-chip></span>
+        <span class="hm-cat__now-text">
+          <span class="hm-cat__now-code" data-now-code>Изберете цвят</span>
+          <span class="hm-cat__now-name" data-now-name>—</span>
+        </span>
+        <a class="hm-btn hm-btn--primary" href="#kalkulator" data-now-go><span class="hm-cat__go-long">{{ go_label | default: 'Колко ми трябва?' }}</span><span class="hm-cat__go-short">Сметка</span> <span class="hm-btn__arrow" aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <div class="hm-cat__recent" data-recent hidden>Последно: </div>
+  </div>
+
+  <div class="hm-cat__browser" id="katalog">
+    {%- if popular != blank -%}
+      <div class="hm-cat__popular">
+        <p class="hm-cat__popular-title">{{ popular_title | default: 'Най-търсени' | escape }}</p>
+        <ul class="hm-cat__popular-row" data-popular="{{ popular | escape }}" aria-label="{{ popular_title | default: 'Най-търсени' | escape }}"></ul>
+        <button type="button" class="hm-cat__all-open" data-cat-all-open aria-expanded="false">Всички 2016 цвята и търсене по код <span aria-hidden="true">↓</span></button>
+      </div>
+      <div class="hm-cat__all" data-cat-all hidden>
+    {%- endif -%}
+    {%- unless only == 'motivo' -%}
+      <div class="hm-cat__tabs{% if only == blank %} hm-cat__tabs--3{% endif %}" role="tablist">
+        <button type="button" class="hm-cat__tab" role="tab" aria-selected="true" data-tab="global">Vitex Global<small>1320 цвята</small></button>
+        <button type="button" class="hm-cat__tab" role="tab" aria-selected="false" data-tab="colourful">Vitex Colourful<small>696 цвята</small></button>
+        {%- if only == blank -%}
+          <button type="button" class="hm-cat__tab" role="tab" aria-selected="false" data-tab="motivo">Motivo<small>124 мазилки</small></button>
+        {%- endif -%}
+      </div>
+    {%- endunless -%}
+    <div class="hm-cat__tools">
+      <label class="hm-cat__search">
+        {%- render 'hameleon-icon', icon: 'search' -%}
+        <input type="search" inputmode="search" placeholder="{% if only == 'motivo' %}Код, напр. {{ base_prefix | default: 'S' }}-012{% else %}Код или име, напр. 0675{% endif %}" aria-label="Търсене по код или име" data-search>
+      </label>
+      <ul class="hm-cat__families" data-families aria-label="Цветови групи"></ul>
+      <ul class="hm-cat__families" data-bases aria-label="База на мазилката" hidden></ul>
+    </div>
+    <p class="hm-cat__count" data-count></p>
+    <div class="hm-cat__grid" data-grid></div>
+    {%- if popular != blank -%}</div>{%- endif -%}
+  </div>
+</div>

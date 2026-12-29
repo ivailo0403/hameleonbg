@@ -15,6 +15,17 @@
   <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
+{%- if section.settings.hm_cards -%}
+  {{ 'hameleon-collection.css' | asset_url | stylesheet_tag }}
+  {%- if section.settings.filter_type == 'vertical' -%}
+    {{ 'hameleon-filters.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'hameleon-filters.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+  {%- unless section.settings.quick_add == 'standard' -%}
+    <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+  {%- endunless -%}
+{%- endif -%}
+
 {%- if section.settings.quick_add == 'bulk' -%}
   <script src="{{ 'quick-add-bulk.js' | asset_url }}" defer="defer"></script>
   <script src="{{ 'quantity-popover.js' | asset_url }}" defer="defer"></script>
@@ -40,12 +51,30 @@
   view-event-payload="{{ collection | standard_event_data: 'view' | escape }}"
   data-collection-id="{{ collection.id }}"
 >
-  <div class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
+  <div class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}{% if section.settings.hm_cards %} hm-grid{% endif %}">
     {%- paginate collection.products by section.settings.products_per_page -%}
       {% comment %} Sort is the first tabbable element when filter type is vertical {% endcomment %}
       {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' -%}
-        <facet-filters-form class="facets facets-vertical-sort page-width small-hide">
+        <facet-filters-form class="facets facets-vertical-sort page-width{% unless section.settings.hm_cards %} small-hide{% endunless %}">
           <form class="facets-vertical-form" id="FacetSortForm">
+            {%- if section.settings.hm_cards and section.settings.enable_filtering and collection.filters != empty -%}
+              {%- liquid
+                assign hm_active = 0
+                for filter in collection.filters
+                  assign hm_active = hm_active | plus: filter.active_values.size
+                  if filter.type == 'price_range'
+                    if filter.min_value.value != null or filter.max_value.value != null
+                      assign hm_active = hm_active | plus: 1
+                    endif
+                  endif
+                endfor
+              -%}
+              <button type="button" class="hm-fbtn" data-hm-fsheet-open aria-controls="main-collection-filters">
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5h14M6 10h8M9 15h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Филтри
+                <b class="hm-fbtn__n{% if hm_active == 0 %} is-empty{% endif %}" data-hm-fbtn-count>{{ hm_active }}</b>
+              </button>
+            {%- endif -%}
             <div class="facet-filters sorting caption">
               <div class="facet-filters__field">
                 <h2 class="facet-filters__label caption-large text-body">
@@ -128,6 +157,74 @@
             data-cascade
           {% endif %}
         >
+          {%- if section.settings.hm_cards and section.settings.filter_type == 'vertical' -%}
+            {%- liquid
+              # Chips above the grid: sub-categories on a parent page; on a sub-category page the fine types (Вид).
+              # A sub-category page shows one sub-category. It may also hold a few products of a neighbouring
+              # sub-category: then its own title is one of the values, and Вид is used when it splits the page finer.
+              # A page with its own tile menu (linklists[collection.handle]) is a parent page and keeps sub-categories.
+              assign hm_sub = null
+              assign hm_vid = null
+              for filter in collection.filters
+                if filter.param_name contains 'podkategoriya'
+                  assign hm_sub = filter
+                elsif filter.param_name contains 'custom.vid'
+                  assign hm_vid = filter
+                endif
+              endfor
+              assign hm_sub_shown = 0
+              assign hm_is_sub = false
+              assign hm_tiles = linklists[collection.handle].links.size | default: 0
+              if hm_sub
+                for value in hm_sub.values
+                  if value.count > 0 or value.active
+                    assign hm_sub_shown = hm_sub_shown | plus: 1
+                  endif
+                  if hm_tiles == 0 and value.label == collection.title
+                    assign hm_is_sub = true
+                  endif
+                endfor
+              endif
+              if hm_vid
+                assign hm_vid_shown = 0
+                for value in hm_vid.values
+                  if value.count > 0 or value.active
+                    assign hm_vid_shown = hm_vid_shown | plus: 1
+                  endif
+                endfor
+                if hm_sub_shown < 2
+                  assign hm_sub = hm_vid
+                elsif hm_is_sub and hm_vid_shown > hm_sub_shown
+                  assign hm_sub = hm_vid
+                endif
+              endif
+            -%}
+            {%- if hm_sub and hm_sub.values.size > 1 -%}
+              <nav class="hm-subchips" aria-label="{{ hm_sub.label | escape }}">
+                <a
+                  href="{{ hm_sub.url_to_remove }}"
+                  class="hm-subchips__chip{% if hm_sub.active_values.size == 0 %} is-on{% endif %}"
+                  data-hm-subchip
+                >
+                  Всички
+                </a>
+                {%- for value in hm_sub.values -%}
+                  {%- if value.count > 0 or value.active -%}
+                    <a
+                      href="{% if value.active %}{{ value.url_to_remove }}{% else %}{{ value.url_to_add }}{% endif %}"
+                      class="hm-subchips__chip{% if value.active %} is-on{% endif %}"
+                      data-hm-subchip
+                      {% if value.active %}
+                        aria-current="true"
+                      {% endif %}
+                    >
+                      {{- value.label | escape }} <em>{{ value.count }}</em>
+                    </a>
+                  {%- endif -%}
+                {%- endfor -%}
+              </nav>
+            {%- endif -%}
+          {%- endif -%}
           {%- if collection.products.size == 0 -%}
             <div class="collection collection--empty page-width" id="product-grid" data-id="{{ section.id }}">
               <div class="loading-overlay gradient"></div>
@@ -169,6 +266,9 @@
                       style="--animation-order: {{ forloop.index }};"
                     {% endif %}
                   >
+                    {%- if section.settings.hm_cards -%}
+                      {% render 'hameleon-product-card', card_product: product, section_id: section.id, lazy_load: lazy_load %}
+                    {%- else -%}
                     {% render 'card-product',
                       card_product: product,
                       media_aspect_ratio: section.settings.image_ratio,
@@ -182,6 +282,7 @@
                       section_id: section.id,
                       product_view_context: 'collection'
                     %}
+                    {%- endif -%}
                   </li>
                   {%- assign skip_card_product_styles = true -%}
                 {%- endfor -%}
@@ -206,6 +307,12 @@
   "name": "t:sections.main-collection-product-grid.name",
   "class": "section",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "hm_cards",
+      "label": "Хамелеон product cards",
+      "default": false
+    },
     {
       "type": "range",
       "id": "products_per_page",

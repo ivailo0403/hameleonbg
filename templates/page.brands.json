@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "main": {
+      "type": "hameleon-brand-index",
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

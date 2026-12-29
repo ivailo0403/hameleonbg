@@ -1,0 +1,127 @@
+{%- comment -%}
+  Хамелеон: big numbers that count up when they scroll into view. Each "stat" block is one number.
+{%- endcomment -%}
+{%- style -%}
+  .hm-stats {
+    padding: 5.6rem 0;
+    background: var(--hm-text-strong);
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hm-stats::before {
+    content: '';
+    position: absolute;
+    inset: -40% -10% auto auto;
+    width: 60rem;
+    height: 60rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(25, 165, 74, 0.35), transparent 65%);
+  }
+
+  .hm-stats__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3.2rem 2rem;
+    margin: 0;
+  }
+
+  .hm-stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1rem;
+    min-width: 0;
+    padding-left: 1.6rem;
+    border-left: 2px solid rgba(142, 224, 171, 0.35);
+  }
+
+  .hm-stat dd {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.6rem;
+    margin: 0;
+    font-family: var(--hm-font-display);
+    font-size: clamp(3.4rem, 3.8vw, 5.2rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hm-stat dd small {
+    font-size: 0.45em;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #8ee0ab;
+  }
+
+  .hm-stat dt {
+    max-width: 24rem;
+    font-size: 1.5rem;
+    line-height: 1.45;
+    color: #c9cfcc;
+  }
+
+  @media screen and (min-width: 990px) {
+    .hm-stat dd {
+      flex-wrap: nowrap;
+    }
+
+    .hm-stats {
+      padding: 8rem 0;
+    }
+
+    .hm-stats__grid {
+      grid-template-columns: repeat({{ section.blocks.size | at_least: 1 | at_most: 4 }}, minmax(0, 1fr));
+    }
+  }
+{%- endstyle -%}
+
+<section class="hm-section hm-stats">
+  <div class="page-width">
+    <dl class="hm-stats__grid">
+      {%- for block in section.blocks -%}
+        <div class="hm-stat" data-reveal style="--d: {{ forloop.index0 }}" {{ block.shopify_attributes }}>
+          <dt>{{ block.settings.label | escape }}</dt>
+          <dd><span data-count="{{ block.settings.number }}">{{ block.settings.number }}</span>{% if block.settings.unit != blank %}<small>{{ block.settings.unit | escape }}</small>{% endif %}</dd>
+        </div>
+      {%- endfor -%}
+    </dl>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Хамелеон: numbers",
+  "tag": "div",
+  "class": "section",
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Number",
+      "settings": [
+        { "type": "number", "id": "number", "label": "Number", "default": 2016 },
+        { "type": "text", "id": "unit", "label": "Unit after the number", "default": "цвята" },
+        { "type": "text", "id": "label", "label": "Label", "default": "в каталога Vitex, тонирани на място" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Хамелеон: numbers",
+      "blocks": [
+        { "type": "stat", "settings": { "number": 2016, "unit": "цвята", "label": "в двата каталога Vitex, тонирани на място" } },
+        { "type": "stat", "settings": { "number": 30, "unit": "мин", "label": "докато поръчката е готова в магазина" } },
+        { "type": "stat", "settings": { "number": 7, "unit": "дни", "label": "пазим готовата поръчка за Вас" } },
+        { "type": "stat", "settings": { "number": 24, "unit": "/ 7", "label": "поръчвате онлайн, когато Ви е удобно" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

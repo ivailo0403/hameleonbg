@@ -180,7 +180,9 @@ class PredictiveSearch extends SearchForm {
 
     const searchDeferred = this.dispatchSearchUpdateEvent(searchTerm);
 
-    fetch(`${routes.predictive_search_url}?q=${encodeURIComponent(searchTerm)}&section_id=predictive-search`, {
+    // Хамелеон: everyday words are swapped for the catalogue's words (snippets/hameleon-search-words.liquid).
+    const sentTerm = window.hmSearchWords ? window.hmSearchWords(searchTerm) : searchTerm;
+    fetch(`${routes.predictive_search_url}?q=${encodeURIComponent(sentTerm)}&section_id=predictive-search`, {
       signal: this.abortController.signal,
     })
       .then((response) => {

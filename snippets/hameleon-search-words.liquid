@@ -1,0 +1,125 @@
+{%- comment -%}
+  Хамелеон: everyday words → the words the catalogue uses, so »шуруповерт« finds винтоверти and »флекс« finds ъглошлайфи.
+  Shopify retired manual synonyms in Search & Discovery, and its automatic ones do not know Bulgarian trade words
+  (»шуруповерт« found nothing, »дрелка« and »бургия« found washers).
+
+  window.hmSearchWords(query) returns the query to send to Shopify. It is used by:
+  - every search form on submit (below),
+  - the search page itself when it is opened directly with an everyday word (below),
+  - assets/predictive-search.js for the suggestions while typing.
+
+  To extend: add a line to `words` (one word → one or more words), `phrases` (several words, anywhere in the query)
+  or `exact` (only when it is the whole query). Lower case, Cyrillic.
+
+  Latin letters: »bormashina«, »4uk«, »drelka« are first turned into Cyrillic by assets/hameleon-search-latin.js
+  (then the maps above apply, so »drelka« → дрелка → бормашина). That file is ~30 KB, so it loads only when a
+  search box gets focus, or on the search page when the query has Latin letters.
+{%- endcomment -%}
+<script>
+  (function () {
+    var words = {
+      'шуруповерт': 'винтоверт', 'шуруповерти': 'винтоверт', 'шуруповърт': 'винтоверт', 'шуруповърти': 'винтоверт',
+      'флекс': 'ъглошлайф', 'флекса': 'ъглошлайф', 'флексове': 'ъглошлайф', 'болгарка': 'ъглошлайф',
+      'дрелка': 'бормашина', 'дрелки': 'бормашина', 'дрелката': 'бормашина',
+      'бургия': 'свредло', 'бургии': 'свредла', 'бургията': 'свредло',
+      'лобзик': 'прободен трион', 'лобзици': 'прободен трион',
+      'гедоре': 'вложки', 'гедорета': 'вложки',
+      'винкел': 'прав ъгъл', 'винкели': 'прав ъгъл',
+      'телбод': 'такер', 'телбоди': 'такер',
+      'мултиметър': 'мултицет', 'мултиметри': 'мултицет',
+      'рулетка': 'ролетка', 'рулетки': 'ролетка',
+      'отверка': 'отвертка', 'отверки': 'отвертки',
+      'изолирбанда': 'изолирбанд', 'изолирбанди': 'изолирбанд',
+      'термопистолет': 'пистолет за горещ въздух'
+    };
+    var phrases = {
+      'моторна резачка': 'верижен трион', 'резачка за дърва': 'верижен трион', 'моторен трион': 'верижен трион',
+      'заваръчен апарат': 'електрожен', 'заваръчна машина': 'електрожен',
+      'агрегат за ток': 'генератор'
+    };
+    var exact = {
+      'латекс': 'интериорна боя', 'бял латекс': 'интериорна боя', 'латекс бял': 'интериорна боя', 'цветен латекс': 'интериорна боя',
+      'агрегат': 'генератор', 'агрегати': 'генератор',
+      'заварка': 'електрожен'
+    };
+
+    var latinUrl = {{ 'hameleon-search-latin.js' | asset_url | json }};
+    var latinPromise = null;
+    function hasLatin(q) { return /[a-z]/i.test(q || ''); }
+    function loadLatin() {
+      if (window.hmLatinQuery) return Promise.resolve();
+      if (!latinPromise) {
+        latinPromise = new Promise(function (resolve) {
+          var el = document.createElement('script');
+          el.src = latinUrl;
+          el.async = true;
+          el.onload = el.onerror = function () { resolve(); };
+          document.head.appendChild(el);
+          setTimeout(resolve, 2500);
+        });
+      }
+      return latinPromise;
+    }
+    window.hmLoadLatin = loadLatin;
+
+    window.hmSearchWords = function (query) {
+      var raw = String(query == null ? '' : query);
+      var s = raw.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!s) return raw;
+      if (hasLatin(s) && window.hmLatinQuery) s = window.hmLatinQuery(s);
+      var typed = raw.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (exact[s]) return exact[s];
+      var out = ' ' + s + ' ';
+      for (var p in phrases) out = out.split(' ' + p + ' ').join(' ' + phrases[p] + ' ');
+      out = out.trim().split(' ').map(function (w) { return words[w] || w; }).join(' ');
+      return out === typed ? raw : out;
+    };
+
+    // Search box: load the Latin converter as soon as someone starts using it; when it arrives, refresh the
+    // suggestions for what was already typed.
+    document.addEventListener('focusin', function (event) {
+      var t = event.target;
+      if (t && t.matches && t.matches('input[name="q"], input[type="search"]')) loadLatin();
+    });
+    document.addEventListener('hm:latin-ready', function () {
+      var a = document.activeElement;
+      if (!a || !a.matches || !a.matches('input[name="q"], input[type="search"]') || !hasLatin(a.value)) return;
+      document.querySelectorAll('predictive-search').forEach(function (p) { p.cachedResults = {}; });
+      a.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    try {
+      if (/\/search\/?$/.test(location.pathname)) {
+        var params = new URLSearchParams(location.search);
+        var q = params.get('q');
+        var fix = function () {
+          var better = window.hmSearchWords(q);
+          if (better !== q) {
+            params.set('q', better);
+            location.replace(location.pathname + '?' + params.toString());
+          }
+        };
+        if (q && hasLatin(q)) loadLatin().then(fix);
+        else if (q) fix();
+      }
+    } catch (e) {}
+
+    document.addEventListener('submit', function (event) {
+      var form = event.target;
+      if (!form || !form.matches || !form.matches('form[action$="/search"]')) return;
+      var input = form.querySelector('input[name="q"]');
+      if (!input) return;
+      if (hasLatin(input.value) && !window.hmLatinQuery) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        loadLatin().then(function () {
+          input.value = window.hmSearchWords(input.value);
+          HTMLFormElement.prototype.submit.call(form);
+        });
+        return;
+      }
+      var better = window.hmSearchWords(input.value);
+      if (better !== input.value) input.value = better;
+    }, true);
+  })();
+</script>

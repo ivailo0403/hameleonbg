@@ -1,0 +1,32 @@
+/* Хамелеон Клуб page (sections/hameleon-club.liquid) */
+.hm-club{padding-top:2.4rem;padding-bottom:4rem}
+.hm-club__hero{position:relative;overflow:hidden;padding:2.8rem 2.2rem;border-radius:2.4rem;background:#141618;color:#fff}
+.hm-club__glow{position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(0,170,193,.45),transparent 40%),radial-gradient(circle at 5% 115%,rgba(25,165,74,.5),transparent 45%);pointer-events:none}
+.hm-club__hero>*{position:relative}
+.hm-club__eyebrow{font-family:var(--hm-font-display);font-weight:700;font-size:1.15rem;letter-spacing:.14em;text-transform:uppercase;color:#9fe0b7}
+.hm-club__title{margin:1rem 0 0;color:#fff;font-family:var(--hm-font-display);font-weight:800;font-size:3rem;line-height:1.15;letter-spacing:0}
+.hm-club__grad{background:var(--hm-gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hm-club__bal{margin:.6rem 0 0;font-family:var(--hm-font-display);font-weight:800;font-size:5.2rem;line-height:1.05}
+.hm-club__lead{max-width:52rem;margin:1rem 0 0;color:#cfd6d3;font-size:1.5rem;line-height:1.5}
+.hm-club__code{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:48rem;margin:1.8rem 0 0;padding:1.2rem 1.4rem;border:1px dashed rgba(255,255,255,.35);border-radius:1.4rem;background:rgba(255,255,255,.08)}
+.hm-club__code b{display:block;font-family:var(--hm-font-display);font-weight:800;font-size:1.9rem;letter-spacing:.08em}
+.hm-club__code span{color:#cfd6d3;font-size:1.2rem}
+.hm-club__copy{flex:none;padding:.7rem 1.2rem;border:0;border-radius:99px;background:rgba(255,255,255,.14);color:#9fe0b7;font-family:var(--hm-font-display);font-weight:800;font-size:1.25rem;cursor:pointer}
+.hm-club__btn{display:inline-flex;align-items:center;gap:.8rem;margin-top:2rem;padding:1.4rem 2.4rem;border-radius:99px;background:var(--hm-gradient);color:#fff;font-family:var(--hm-font-display);font-weight:800;font-size:1.5rem;text-decoration:none}
+.hm-club__btn svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.hm-club__btn:hover svg{transform:translateX(3px)}
+.hm-club__how{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1.6rem}
+.hm-club__how div{padding:1.4rem 1rem;border-radius:1.6rem;background:var(--hm-surface-sunken);text-align:center}
+.hm-club__how b{display:block;color:var(--hm-primary);font-family:var(--hm-font-display);font-weight:800;font-size:2.2rem}
+.hm-club__how span{display:block;margin-top:.3rem;font-size:1.2rem;line-height:1.35}
+.hm-club__h2{margin:0 0 .8rem;font-family:var(--hm-font-display);font-weight:800;font-size:1.9rem;color:var(--hm-text-strong);letter-spacing:0}
+.hm-club__hist,.hm-club__rules{max-width:72rem;margin-top:3.2rem}
+.hm-club__row{display:flex;justify-content:space-between;padding:1rem 0;border-top:1px solid var(--hm-border);font-size:1.4rem}
+.hm-club__row b{color:var(--hm-in-stock);font-family:var(--hm-font-display);font-weight:800}
+.hm-club__rules li{margin:.4rem 0;font-size:1.4rem;line-height:1.5}
+@media (min-width:750px){
+  .hm-club__hero{padding:4.8rem 5.2rem}
+  .hm-club__title{font-size:4.4rem}
+  .hm-club__bal{font-size:7.2rem}
+  .hm-club__how div{padding:2.2rem}
+}

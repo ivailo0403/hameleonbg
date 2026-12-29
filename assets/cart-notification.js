@@ -86,6 +86,9 @@ class CartNotification extends HTMLElement {
         id: 'cart-notification-button',
       },
       {
+        id: 'hameleon-ship-bar',
+      },
+      {
         id: 'cart-icon-bubble',
       },
     ];

@@ -13,6 +13,13 @@
 {%- endif -%}
 
 <script src="{{ 'main-search.js' | asset_url }}" defer="defer"></script>
+{%- comment -%} Хамелеон: the same product card as the collection pages. {%- endcomment -%}
+{{ 'hameleon-collection.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+{%- if section.settings.filter_type == 'vertical' -%}
+  {{ 'hameleon-filters.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'hameleon-filters.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
 
 <style>
   .template-search__header {
@@ -64,13 +71,21 @@
 {%- endstyle -%}
 
 {% paginate search.results by 24 %}
-  <div class="template-search{% unless search.performed and search.results_count > 0 %} template-search--empty{% endunless %} section-{{ section.id }}-padding">
+  <div class="template-search{% unless search.performed and search.results_count > 0 %} template-search--empty{% endunless %} section-{{ section.id }}-padding hm-grid">
     <div class="template-search__header page-width{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-      <h1 class="h2 center">
-        {%- if search.performed -%}
-          {{- 'templates.search.title' | t -}}
+      <div class="hm-search-head">
+      <p class="hm-eyebrow">
+        {%- if search.performed and search.results_count > 0 -%}
+          {{ search.results_count }} {% if search.results_count == 1 %}резултат{% else %}резултата{% endif %}
         {%- else -%}
-          {{- 'general.search.search' | t -}}
+          Търсене
+        {%- endif -%}
+      </p>
+      <h1>
+        {%- if search.performed and search.results_count > 0 -%}
+          Резултати за „{{ search.terms | escape }}“
+        {%- else -%}
+          Какво търсите?
         {%- endif -%}
       </h1>
       <div class="template-search__search">
@@ -132,6 +147,157 @@
           </predictive-search>
         {%- endif -%}
       </div>
+      {%- comment -%}
+        Хамелеон: shortcuts under the search box.
+        1. The search words name a category from the »Категории« menu (бормашина → Бормашини) → a chip to that category,
+           where the customer gets the machines themselves and the filters. A query word matches a menu word when the
+           menu word starts with its stem and at most 4 letters follow (бормашин-и, диск-ове; валяк also finds валяци).
+        2. The search words name a brand → a chip to that brand's products.
+      {%- endcomment -%}
+      {%- if search.performed and search.terms.size > 2 -%}
+        {%- liquid
+          assign hm_vowels = 'а,я,о,е,и' | split: ','
+          assign hm_words = search.terms | downcase | replace: ',', ' ' | replace: '-', ' ' | split: ' '
+          assign hm_stems = ''
+          assign hm_stem_count = 0
+          for w in hm_words
+            if w.size < 3
+              continue
+            endif
+            assign hm_stem = w
+            assign hm_last = w | slice: -1, 1
+            assign hm_last2 = w | slice: -2, 2
+            if hm_vowels contains hm_last
+              assign hm_cut = w.size | minus: 1
+              assign hm_stem = w | slice: 0, hm_cut
+            elsif hm_last2 == 'ен' and w.size > 5
+              assign hm_cut = w.size | minus: 2
+              assign hm_stem = w | slice: 0, hm_cut
+            endif
+            assign hm_stems = hm_stems | append: hm_stem | append: '|'
+            assign hm_stem_count = hm_stem_count | plus: 1
+          endfor
+          assign hm_stem_list = hm_stems | split: '|'
+
+          # The menu as one flat list: prefix § title § url. Sub-categories of »Акумулаторни инструменти« carry that
+          # word, because their own titles (»Ъглошлайфи«) repeat the corded ones.
+          assign hm_flat = ''
+          if hm_stem_count > 0 and hm_stem_count < 4
+            for top in linklists.kategorii.links
+              assign hm_flat = hm_flat | append: 'Категория§' | append: top.title | append: '§' | append: top.url | append: '|'
+              assign hm_prefix = 'Категория'
+              if top.url contains 'akumulatorni'
+                assign hm_prefix = 'Акумулаторни'
+              endif
+              for sub in top.links
+                if sub.type == 'collection_link' and sub.object.all_products_count == 0
+                  continue
+                endif
+                assign hm_flat = hm_flat | append: hm_prefix | append: '§' | append: sub.title | append: '§' | append: sub.url | append: '|'
+              endfor
+            endfor
+          endif
+
+          assign hm_cat_first = ''
+          assign hm_cat_other = ''
+          assign hm_cat_urls = '|'
+          assign hm_flat_list = hm_flat | split: '|'
+          for item in hm_flat_list
+            assign parts = item | split: '§'
+            assign hm_url_key = '|' | append: parts[2] | append: '|'
+            if hm_cat_urls contains hm_url_key
+              continue
+            endif
+            assign t = parts[1] | downcase | remove: ',' | replace: '-', ' ' | prepend: ' ' | append: ' '
+            assign hm_all = true
+            assign hm_leads = false
+            assign hm_in_title = false
+            for stem in hm_stem_list
+              assign needle = ' ' | append: stem
+              assign pieces = t | split: needle
+              if pieces.size < 2
+                # валяк → валяци
+                assign hm_last = stem | slice: -1, 1
+                if hm_last == 'к'
+                  assign hm_cut = stem.size | minus: 1
+                  assign needle = stem | slice: 0, hm_cut | prepend: ' ' | append: 'ц'
+                  assign pieces = t | split: needle
+                endif
+              endif
+              if pieces.size < 2
+                # »акумулаторна бормашина«: the first word is answered by the cordless group itself
+                if parts[0] == 'Акумулаторни' and stem contains 'акумулатор'
+                  continue
+                endif
+                assign hm_all = false
+                break
+              endif
+              assign rest = pieces[1] | split: ' ' | first
+              assign hm_max = 4
+              if stem.size < 3
+                assign hm_max = 1
+              endif
+              if rest.size > hm_max
+                assign hm_all = false
+                break
+              endif
+              assign hm_in_title = true
+              if forloop.first and pieces[0] == ''
+                assign hm_leads = true
+              endif
+            endfor
+            if hm_all and hm_in_title
+              assign hm_cat_urls = hm_cat_urls | append: parts[2] | append: '|'
+              if hm_leads
+                assign hm_cat_first = hm_cat_first | append: item | append: '|'
+              else
+                assign hm_cat_other = hm_cat_other | append: item | append: '|'
+              endif
+            endif
+          endfor
+          assign hm_cat_list = hm_cat_first | append: hm_cat_other | split: '|'
+
+          assign q = search.terms | downcase | remove: ' ' | remove: '-' | remove: '.'
+          assign hm_brand_hits = ''
+          for filter in search.filters
+            if filter.param_name == 'filter.p.vendor'
+              for value in filter.values
+                if value.label == 'Хамелеон'
+                  continue
+                endif
+                assign vq = value.label | downcase | remove: ' ' | remove: '-' | remove: '.'
+                assign vq_start = vq | slice: 0, q.size
+                assign q_start = q | slice: 0, vq.size
+                if vq_start == q or q_start == vq
+                  assign hm_brand_hits = hm_brand_hits | append: value.label | append: '|'
+                endif
+              endfor
+            endif
+          endfor
+          assign hm_brand_list = hm_brand_hits | split: '|'
+        -%}
+        {%- if hm_cat_list.size > 0 or hm_brand_list.size > 0 -%}
+          <div class="hm-search-brands">
+            {%- for item in hm_cat_list limit: 3 -%}
+              {%- assign parts = item | split: '§' -%}
+              <a class="hm-search-brands__chip hm-search-brands__chip--cat" href="{{ parts[2] }}">
+                <span class="hm-search-brands__label">{{ parts[0] | escape }} <strong>{{ parts[1] | escape }}</strong></span> <span aria-hidden="true">→</span>
+              </a>
+            {%- endfor -%}
+            {%- for b in hm_brand_list limit: 3 -%}
+              {%- if b != blank -%}
+                <a class="hm-search-brands__chip" href="{{ b | url_for_vendor }}">
+                  <span class="hm-search-brands__label">Всички продукти на <strong>{{ b | escape }}</strong></span> <span aria-hidden="true">→</span>
+                </a>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if hm_brand_list.size > 0 -%}
+              <a class="hm-search-brands__all" href="/pages/marki">Всички марки</a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+      </div>
       {%- if search.performed -%}
         {%- unless section.settings.enable_filtering or section.settings.enable_sorting -%}
           {%- if search.results_count > 0 -%}
@@ -141,7 +307,7 @@
           {%- endif -%}
         {%- endunless -%}
         {%- if search.results_count == 0 and search.filters == empty -%}
-          <p role="status">{{ 'templates.search.no_results' | t: terms: search.terms }}</p>
+          <div role="status">{%- render 'hameleon-empty-state', kind: 'search', heading_tag: 'h2', terms: search.terms, hide_search: true -%}</div>
         {%- endif -%}
       {%- endif -%}
     </div>
@@ -150,8 +316,26 @@
         and section.settings.filter_type == 'vertical'
         and search.filters != empty
       -%}
-        <facet-filters-form class="facets facets-vertical-sort page-width small-hide">
+        <facet-filters-form class="facets facets-vertical-sort page-width">
           <form class="facets-vertical-form" id="FacetSortForm">
+            {%- if section.settings.enable_filtering -%}
+              {%- liquid
+                assign hm_active = 0
+                for filter in search.filters
+                  assign hm_active = hm_active | plus: filter.active_values.size
+                  if filter.type == 'price_range'
+                    if filter.min_value.value != null or filter.max_value.value != null
+                      assign hm_active = hm_active | plus: 1
+                    endif
+                  endif
+                endfor
+              -%}
+              <button type="button" class="hm-fbtn" data-hm-fsheet-open aria-controls="main-search-filters">
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5h14M6 10h8M9 15h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Филтри
+                <b class="hm-fbtn__n{% if hm_active == 0 %} is-empty{% endif %}" data-hm-fbtn-count>{{ hm_active }}</b>
+              </button>
+            {%- endif -%}
             <div class="facet-filters sorting caption">
               <div class="facet-filters__field">
                 <h2 class="facet-filters__label caption-large text-body">
@@ -172,7 +356,8 @@
                           selected="selected"
                         {% endif %}
                       >
-                        {{ option.name | escape }}
+                        {%- comment -%} Shopify's »Степен на съответствие« did not fit the phone button. {%- endcomment -%}
+                        {{ option.name | replace: 'Степен на съответствие', 'Най-подходящи' | escape }}
                       </option>
                     {%- endfor -%}
                   </select>
@@ -272,17 +457,7 @@
                     {%- case item.object_type -%}
                       {%- when 'product' -%}
                         {%- capture product_settings -%}{%- if section.settings.product_show_vendor -%}vendor,{%- endif -%}title,price{%- endcapture -%}
-                        {% render 'card-product',
-                          card_product: item,
-                          media_aspect_ratio: section.settings.image_ratio,
-                          image_shape: section.settings.image_shape,
-                          show_secondary_image: section.settings.show_secondary_image,
-                          show_vendor: section.settings.show_vendor,
-                          show_rating: section.settings.show_rating,
-                          lazy_load: lazy_load,
-                          skip_styles: skip_card_product_styles,
-                          product_view_context: 'search'
-                        %}
+                        {% render 'hameleon-product-card', card_product: item, section_id: section.id, lazy_load: lazy_load %}
                         {%- assign skip_card_product_styles = true -%}
                       {%- when 'article' -%}
                         {% render 'article-card',

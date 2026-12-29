@@ -1,0 +1,119 @@
+{%- comment -%}
+  Хамелеон: »Комплект за стаята« card on paint pages.
+  The accessories are the products of the kit collection (Theme settings > Комплект за стаята, else the
+  collection with handle komplekt-za-stayata), in the collection's order. Change the kit there.
+  Shown only on products in the paint collections that unlock the kit (same setting; default
+  interiorni-boi and fasadni-boi). The price cut comes from 4 automatic discounts
+  »Комплект за стаята: −10% (1–4 аксесоара)« (buy a paint from those collections, get 1, 2, 3 or 4
+  accessories 10% off; Shopify's Buy X get Y only applies at its exact count, so one rule per count,
+  and the best one wins). The percent in Theme settings is display only, keep it in step.
+  At most 4 accessories are shown, to match.
+  hameleon-kit.js adds the paint (with its colour) and the ticked accessories together.
+  Accepts:
+  - product: {Object}
+  - block: {Object}
+  - product_form_id: {String}
+{%- endcomment -%}
+{%- liquid
+  assign kit = settings.hm_kit_collection
+  if kit == blank
+    assign kit = collections['komplekt-za-stayata']
+  endif
+
+  assign unlocks = false
+  if settings.hm_kit_paints != blank and settings.hm_kit_paints.size > 0
+    for c in settings.hm_kit_paints
+      for pc in product.collections
+        if pc.id == c.id
+          assign unlocks = true
+          break
+        endif
+      endfor
+      if unlocks
+        break
+      endif
+    endfor
+  else
+    for pc in product.collections
+      if pc.handle == 'interiorni-boi' or pc.handle == 'fasadni-boi'
+        assign unlocks = true
+        break
+      endif
+    endfor
+  endif
+
+  assign pct = settings.hm_kit_percent | default: 0
+  assign keep = 100 | minus: pct
+  assign pre_n = settings.hm_kit_preticked | default: 3
+  assign cur = product.selected_or_first_available_variant
+-%}
+{%- if settings.hm_kit_enabled and unlocks and kit != blank and kit.products_count > 0 -%}
+  {{ 'hameleon-kit.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'hameleon-kit.js' | asset_url }}" defer="defer"></script>
+  <div class="hm-kit" data-hm-kit data-form="{{ product_form_id }}" data-keep="{{ keep }}" data-money="{{ shop.money_format | escape }}" {{ block.shopify_attributes }}>
+    <div class="hm-kit__head">
+      <div>
+        <span class="hm-kit__eyebrow">Всичко за една стая</span>
+        <h3 class="hm-kit__title">Вземете <span class="hm-kit__grad">целия комплект</span></h3>
+      </div>
+      {%- if pct > 0 -%}<span class="hm-kit__save">−{{ pct }}% аксесоари</span>{%- endif -%}
+    </div>
+
+    <ul class="hm-kit__list" role="list">
+      <li class="hm-kit__it hm-kit__it--paint">
+        <span class="hm-kit__tick is-fixed" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg></span>
+        <span class="hm-kit__img">
+          {%- assign img = cur.image | default: product.featured_image -%}
+          {%- if img -%}{{ img | image_url: width: 120 | image_tag: loading: 'lazy', alt: '', width: 48, height: 48 }}{%- endif -%}
+        </span>
+        <span class="hm-kit__txt">
+          <span class="hm-kit__n">{{ product.title | remove_first: 'Vitex ' | escape }}</span>
+          <span class="hm-kit__k" data-hm-kit-paint-sub>Вашата боя{% if cur.title != 'Default Title' %} · {{ cur.title | escape }}{% endif %}</span>
+        </span>
+        <span class="hm-kit__p"><b data-hm-kit-paint-price>{{ cur.price | money }}</b></span>
+      </li>
+      {%- for p in kit.products limit: 4 -%}
+        {%- assign v = p.selected_or_first_available_variant -%}
+        {%- if v.available and p.id != product.id -%}
+          {%- liquid
+            assign cut = v.price | times: keep | divided_by: 100.0 | round
+            assign kind = p.metafields.custom.vid.value | default: p.type
+            assign name = p.title
+          -%}
+          <li class="hm-kit__it">
+            <label class="hm-kit__tick">
+              <input type="checkbox" data-hm-kit-item value="{{ v.id }}" data-price="{{ v.price }}"{% if forloop.index <= pre_n %} checked{% endif %}>
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg>
+              <span class="visually-hidden">Добави {{ name | escape }}</span>
+            </label>
+            <a class="hm-kit__img" href="{{ v.url }}" tabindex="-1" aria-hidden="true">
+              {%- assign img = v.image | default: p.featured_image -%}
+              {%- if img -%}{{ img | image_url: width: 120 | image_tag: loading: 'lazy', alt: '', width: 48, height: 48 }}{%- endif -%}
+            </a>
+            <span class="hm-kit__txt">
+              <a class="hm-kit__n" href="{{ v.url }}">{{ name | escape }}</a>
+              <span class="hm-kit__k">{{ kind | escape }}{% if v.title != 'Default Title' %} · {{ v.title | escape }}{% endif %}</span>
+            </span>
+            <span class="hm-kit__p">
+              {%- if pct > 0 -%}<s>{{ v.price | money }}</s><b class="is-cut">{{ cut | money }}</b>{%- else -%}<b>{{ v.price | money }}</b>{%- endif -%}
+            </span>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+
+    <div class="hm-kit__sum">
+      <span class="hm-kit__count" data-hm-kit-count>&nbsp;</span>
+      <span class="hm-kit__total"><s data-hm-kit-was></s><b data-hm-kit-total>&nbsp;</b></span>
+    </div>
+    <button type="button" class="hm-kit__go" data-hm-kit-go>
+      <span>Добави комплекта в количката</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+    </button>
+    <p class="hm-kit__note" data-hm-kit-note>Махнете отметката от това, което вече имате.</p>
+    <p class="hm-kit__err" data-hm-kit-err hidden>Не успяхме да добавим всичко. Опитайте отново или ни пишете.</p>
+    <script type="application/json" data-hm-kit-prices>
+      { {%- for v in product.variants -%}"{{ v.id }}": [{{ v.price | json }}, {{ v.title | json }}]{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%} }
+    </script>
+  </div>
+{%- endif -%}

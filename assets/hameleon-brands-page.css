@@ -1,0 +1,318 @@
+/*
+  Хамелеон: »Марки« page (sections/hameleon-brand-index.liquid).
+  Banner reuses .hm-chero from hameleon-collection.css.
+*/
+.hm-brandx {
+  padding: 1.6rem 0 6.4rem;
+}
+
+/* ---------- Banner + brand search ---------- */
+.hm-brandx__hero {
+  align-items: end;
+}
+
+.hm-brandx__find {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.hm-brandx__label {
+  font-family: var(--hm-font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.hm-brandx__field {
+  position: relative;
+}
+
+.hm-brandx__field svg {
+  position: absolute;
+  left: 1.6rem;
+  top: 50%;
+  width: 2rem;
+  height: 2rem;
+  transform: translateY(-50%);
+  color: var(--hm-text-muted);
+  pointer-events: none;
+}
+
+.hm-brandx__field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 5.6rem;
+  padding: 0 1.6rem 0 4.8rem;
+  border: 0;
+  border-radius: 1.4rem;
+  background: #ffffff;
+  color: var(--hm-text-strong);
+  font: 600 1.6rem/1.2 var(--hm-font-body);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.hm-brandx__field input:focus-visible {
+  outline: 3px solid var(--hm-brand-green);
+  outline-offset: 2px;
+}
+
+.hm-brandx__none {
+  margin: 0;
+  font-size: 1.4rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.hm-brandx__none a {
+  color: #ffffff;
+}
+
+/* ---------- Blocks ---------- */
+.hm-brandx__block {
+  margin-top: 4rem;
+}
+
+.hm-brandx__head {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 2rem;
+}
+
+.hm-brandx__h2 {
+  margin: 0;
+  font-family: var(--hm-font-display);
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--hm-text-strong);
+}
+
+/* ---------- Toolbar: letters + sorting ---------- */
+.hm-brandx__bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  gap: 1rem;
+  margin: 0 -1.5rem 2rem;
+  padding: 1.2rem 1.5rem;
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--hm-border);
+}
+
+.hm-brandx__az,
+.hm-brandx__sort {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hm-brandx__az::-webkit-scrollbar {
+  display: none;
+}
+
+.hm-brandx__az button,
+.hm-brandx__sort button {
+  flex: 0 0 auto;
+  min-width: 4rem;
+  height: 4rem;
+  padding: 0 1.2rem;
+  border-radius: 1rem;
+  border: 1px solid var(--hm-border);
+  background: #ffffff;
+  font: 700 1.4rem/1 var(--hm-font-display);
+  color: var(--hm-text-strong);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.hm-brandx__sort button {
+  border-radius: 99px;
+  font-size: 1.3rem;
+}
+
+.hm-brandx__az button:hover,
+.hm-brandx__sort button:hover {
+  border-color: var(--hm-primary);
+}
+
+.hm-brandx__az button.is-on,
+.hm-brandx__sort button.is-on {
+  background: var(--hm-primary);
+  border-color: var(--hm-primary);
+  color: #ffffff;
+}
+
+.hm-brandx__az button.is-off {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* ---------- Brand cards ---------- */
+.hm-brandx__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hm-brandx__grid > li[hidden] {
+  display: none;
+}
+
+.hm-brandx__card {
+  display: grid;
+  grid-template-rows: 7.2rem auto;
+  align-items: center;
+  justify-items: center;
+  gap: 0.8rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1.6rem 1.2rem 1.4rem;
+  border: 1px solid var(--hm-border);
+  border-radius: 1.6rem;
+  background: #ffffff;
+  box-shadow: var(--hm-shadow-sm);
+  color: var(--hm-text-muted);
+  text-decoration: none;
+  transition: transform 0.35s var(--hm-ease), box-shadow 0.35s var(--hm-ease), border-color 0.35s var(--hm-ease);
+}
+
+.hm-brandx__card:hover {
+  transform: translateY(-3px);
+  border-color: var(--hm-brand-green);
+  box-shadow: var(--hm-shadow-md);
+}
+
+.hm-brandx__img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.hm-brandx__img img {
+  max-width: 80%;
+  max-height: 6.4rem;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Brands without a logo file yet: the name set as a wordmark */
+.hm-brandx__word {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 100%;
+  font: 800 2.2rem/1.05 var(--hm-font-display);
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--hm-text-strong);
+  overflow-wrap: anywhere;
+}
+
+.hm-brandx__word.is-long {
+  font-size: 1.7rem;
+}
+
+.hm-brandx__word.is-xlong {
+  font-size: 1.4rem;
+}
+
+.hm-brandx__card--word .hm-brandx__img {
+  border-radius: 1rem;
+  background:
+    radial-gradient(12rem 6rem at 100% 0%, rgba(0, 170, 193, 0.12), transparent 70%),
+    radial-gradient(12rem 6rem at 0% 100%, rgba(25, 165, 74, 0.12), transparent 70%),
+    var(--hm-surface-sunken);
+  padding: 0 1rem;
+  box-sizing: border-box;
+}
+
+.hm-brandx__card:hover .hm-brandx__word {
+  color: var(--hm-link);
+}
+
+.hm-brandx__meta {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  text-align: center;
+}
+
+.hm-brandx__sub {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--hm-text-strong);
+}
+
+.hm-brandx__n {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+@media screen and (min-width: 750px) {
+  .hm-brandx {
+    padding-top: 2.4rem;
+  }
+
+  .hm-brandx__hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40rem);
+    gap: 4rem;
+  }
+
+  .hm-brandx__block {
+    margin-top: 4.8rem;
+  }
+
+  .hm-brandx__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    margin: 0 0 2.4rem;
+    padding: 1.2rem 0;
+  }
+
+  .hm-brandx__az {
+    flex-wrap: wrap;
+  }
+
+  .hm-brandx__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.6rem;
+  }
+}
+
+@media screen and (min-width: 1100px) {
+  .hm-brandx__grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-brandx__card,
+  .hm-brandx__az button,
+  .hm-brandx__sort button {
+    transition: none;
+  }
+
+  .hm-brandx__card:hover {
+    transform: none;
+  }
+}
+
+/* The brands strip above the footer repeats this page: hide it here. */
+body:has(.hm-brandx) .hm-brands {
+  display: none;
+}

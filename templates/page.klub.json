@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "club": {
+      "type": "hameleon-club",
+      "settings": {}
+    }
+  },
+  "order": [
+    "club"
+  ]
+}
